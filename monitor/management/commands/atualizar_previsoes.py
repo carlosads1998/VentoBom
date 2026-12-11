@@ -1,7 +1,10 @@
 import urllib.request
+import urllib.error
 import json
-from datetime import datetime
+import time
+from datetime import datetime, timedelta
 from django.core.management.base import BaseCommand
+from django.utils import timezone
 from django.utils.timezone import make_aware
 from monitor.models import Estado, Cidade, Pico, PrevisaoHoraria
 
@@ -39,6 +42,19 @@ CATALOGO_NACIONAL = [
     ("PA", "Pará", "Salinópolis", "salinopolis", "Praia do Atalaia", "praia-do-atalaia", -0.5961, -47.3197, 25),
 ]
 
+def fetch_json_com_retry(url, tentativas=3):
+    headers = {"User-Agent": "VentoBom/1.0 (https://ventobom.onrender.com)"}
+    for tentativa in range(tentativas):
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=20) as res:
+                return json.loads(res.read().decode())
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and tentativa < tentativas - 1:
+                time.sleep(15 * (tentativa + 1))
+                continue
+            raise
+
 class Command(BaseCommand):
     help = "Popula catálogo nacional e atualiza ondas, vento e maré em lote via Open-Meteo"
 
@@ -46,9 +62,9 @@ class Command(BaseCommand):
         for uf, est_nome, cid_nome, cid_slug, pico_nome, pico_slug, lat, lon, angulo in CATALOGO_NACIONAL:
             estado, _ = Estado.objects.get_or_create(sigla=uf, defaults={"nome": est_nome})
             cidade, _ = Cidade.objects.get_or_create(estado=estado, slug=cid_slug, defaults={"nome": cid_nome})
-            pico_existente = Pico.objects.filter(cidade=cidade, nome=pico_nome).first()
-            if pico_existente:
-                Pico.objects.filter(pk=pico_existente.pk).update(
+            pico_ex = Pico.objects.filter(cidade=cidade, nome=pico_nome).first()
+            if pico_ex:
+                Pico.objects.filter(pk=pico_ex.pk).update(
                     latitude=lat, longitude=lon, angulo_costa=angulo, ativo=True
                 )
             else:
@@ -64,10 +80,24 @@ class Command(BaseCommand):
                     }
                 )
 
-        picos = list(Pico.objects.filter(ativo=True).order_by("id"))
-        batch_size = 20
+        limite_recente = timezone.now() - timedelta(hours=2)
+        todos_picos = list(Pico.objects.filter(ativo=True).order_by("id"))
+        picos = [
+            p for p in todos_picos
+            if not PrevisaoHoraria.objects.filter(pico=p, atualizado_em__gte=limite_recente).exists()
+        ]
+
+        if not picos:
+            self.stdout.write(self.style.SUCCESS("Todos os picos já foram atualizados nas últimas 2 horas."))
+            return
+
+        batch_size = 10
+        atualizados = 0
 
         for start in range(0, len(picos), batch_size):
+            if start > 0:
+                time.sleep(2.5)
+
             lote = picos[start:start + batch_size]
             lats = ",".join(str(p.latitude) for p in lote)
             lons = ",".join(str(p.longitude) for p in lote)
@@ -85,9 +115,15 @@ class Command(BaseCommand):
                 f"&forecast_days=7&timezone=America%2FFortaleza"
             )
 
-            with urllib.request.urlopen(marine_url, timeout=20) as res_m, urllib.request.urlopen(weather_url, timeout=20) as res_w:
-                m_list = json.loads(res_m.read().decode())
-                w_list = json.loads(res_w.read().decode())
+            try:
+                m_list = fetch_json_com_retry(marine_url)
+                time.sleep(1.0)
+                w_list = fetch_json_com_retry(weather_url)
+            except urllib.error.HTTPError as e:
+                if e.code == 429:
+                    self.stdout.write(self.style.WARNING(f"Rate limit 429 no lote {start + 1}..{start + len(lote)}; parando para continuar no próximo ciclo."))
+                    break
+                raise
 
             if isinstance(m_list, dict):
                 m_list = [m_list]
@@ -129,4 +165,5 @@ class Command(BaseCommand):
                     "mare_altura_m",
                 ],
             )
-            self.stdout.write(self.style.SUCCESS(f"Lote {start + 1}..{start + len(lote)} sincronizado!"))
+            atualizados += len(lote)
+            self.stdout.write(self.style.SUCCESS(f"Lote {start + 1}..{start + len(lote)} sincronizado ({atualizados}/{len(picos)})!"))
