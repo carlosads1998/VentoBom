@@ -11,7 +11,96 @@
 <body class="bg-[#F4F7FA] text-slate-800 font-sans antialiased">
 
   <!-- Cabeçalho Widescreen -->
-  <header class="bg-white border-b border-slate-200/80 lg:sticky lg:top-0 z-30 shadow-xs">
+  <!-- MOBILE APP HEADER (lg:hidden) -->
+  <header class="lg:hidden bg-white border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="px-4 pt-3 pb-2.5 space-y-2.5">
+      <!-- Linha 1: Marca + Botão Alertas/Estado -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-2xl bg-sky-50 text-[#0284C7] flex items-center justify-center text-2xl font-black shadow-2xs">≋</span>
+          <div>
+            <span class="font-extrabold text-lg tracking-tight text-[#082F49] block leading-none">VentoBom</span>
+            <span class="text-[11px] text-slate-400 block mt-0.5">Previsão sem complicações</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <form method="get" class="inline">
+            <input type="hidden" name="esporte" value="{{ esporte }}" />
+            <input type="hidden" name="dia" value="{{ dia_offset }}" />
+            <select name="estado" onchange="this.form.submit()" aria-label="Estado"
+                    class="bg-slate-100 border border-slate-200 rounded-full px-2.5 py-1.5 text-xs font-extrabold text-slate-700">
+              {% for est in estados %}
+                <option value="{{ est.sigla }}" {% if est == estado_atual %}selected{% endif %}>{{ est.sigla }}</option>
+              {% endfor %}
+            </select>
+          </form>
+          <button type="button" onclick="abrirModalAlertaMobile()" aria-label="Alertas"
+                  class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-base active:scale-95 transition">
+            🔔
+          </button>
+        </div>
+      </div>
+
+      <!-- Linha 2: 4 Esportes + Toggle Nós (kt) / km/h -->
+      <div class="flex items-center justify-between gap-2">
+        <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <a href="?esporte=kite&estado={{ estado_atual.sigla }}&cidade={{ cidade_atual.slug }}&dia={{ dia_offset }}"
+             class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition {% if esporte == 'kite' %}bg-[#0284C7] text-white shadow-xs{% else %}bg-slate-100 text-slate-600{% endif %}">
+             🪁 Kite
+          </a>
+          <a href="?esporte=surf&estado={{ estado_atual.sigla }}&cidade={{ cidade_atual.slug }}&dia={{ dia_offset }}"
+             class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition {% if esporte == 'surf' %}bg-[#0284C7] text-white shadow-xs{% else %}bg-slate-100 text-slate-600{% endif %}">
+             🏄 Surf
+          </a>
+          <a href="?esporte=natacao&estado={{ estado_atual.sigla }}&cidade={{ cidade_atual.slug }}&dia={{ dia_offset }}"
+             class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition {% if esporte == 'natacao' %}bg-[#0284C7] text-white shadow-xs{% else %}bg-slate-100 text-slate-600{% endif %}">
+             🏊 Natação
+          </a>
+          <a href="?esporte=sup&estado={{ estado_atual.sigla }}&cidade={{ cidade_atual.slug }}&dia={{ dia_offset }}"
+             class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition {% if esporte == 'sup' %}bg-[#0284C7] text-white shadow-xs{% else %}bg-slate-100 text-slate-600{% endif %}">
+             🚣 SUP
+          </a>
+        </nav>
+
+        <!-- Toggle Instantâneo Nós (kt) / km/h -->
+        <div class="shrink-0 bg-slate-100 p-0.5 rounded-full border border-slate-200 flex items-center text-[11px] font-bold">
+          <button type="button" id="mob-unit-kt" onclick="setUnidadeVentoMobile('kt')"
+                  class="px-2 py-1 rounded-full transition text-slate-500">Nós (kt)</button>
+          <button type="button" id="mob-unit-kmh" onclick="setUnidadeVentoMobile('kmh')"
+                  class="px-2 py-1 rounded-full transition bg-white text-[#082F49] shadow-2xs">km/h</button>
+        </div>
+      </div>
+
+      <!-- Linha 3: Seletor Cidade/Praia + Seletor Dia -->
+      <div class="grid grid-cols-2 gap-2">
+        <form method="get" class="w-full">
+          <input type="hidden" name="esporte" value="{{ esporte }}" />
+          <input type="hidden" name="estado" value="{{ estado_atual.sigla }}" />
+          <input type="hidden" name="dia" value="{{ dia_offset }}" />
+          <select name="cidade" onchange="this.form.submit()"
+                  class="w-full bg-white border border-slate-200 rounded-full px-3 py-1.5 text-xs font-bold text-slate-700 truncate shadow-2xs">
+            <option value="">📍 Todas ({{ estado_atual.sigla }})</option>
+            {% for cid in cidades %}
+              <option value="{{ cid.slug }}" {% if cid == cidade_atual %}selected{% endif %}>📍 {{ cid.nome }}</option>
+            {% endfor %}
+          </select>
+        </form>
+
+        <select onchange="if(this.value) window.location.href=this.value"
+                class="w-full bg-white border border-slate-200 rounded-full px-3 py-1.5 text-xs font-bold text-slate-700 truncate shadow-2xs">
+          {% for d in dias_navegacao %}
+            <option value="?esporte={{ esporte }}&estado={{ estado_atual.sigla }}&cidade={{ cidade_atual.slug }}&dia={{ d.offset }}"
+                    {% if d.offset == dia_offset %}selected{% endif %}>
+              🗓️ {{ d.rotulo }} ({{ d.data_curta }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- DESKTOP HEADER ORIGINAL (100% intocado) -->
+  <header class="hidden lg:block bg-white border-b border-slate-200/80 lg:sticky lg:top-0 z-30 shadow-xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
       <div class="flex items-center justify-between gap-6">
         <div class="flex items-center gap-2">
@@ -84,31 +173,221 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <!-- Melhores Praias Hoje -->
-        <section class="lg:hidden mb-4 bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Melhores praias ({{ dia_selecionado.rotulo }})</h2>
-            <span class="text-[11px] text-slate-400">Toque para alternar</span>
+    <!-- ================= MOBILE NATIVE APP EXPERIENCE (lg:hidden) ================= -->
+    <div id="mobile-app-shell" class="lg:hidden space-y-4 pb-24">
+      {% if top5 %}
+        {% with p0=top5.0 %}
+        <!-- 1. HERO CARD DINÂMICO (Azul Oceano >= 7.0 | Âmbar Suave < 7.0) -->
+        <section id="mob-hero-card"
+                 class="rounded-3xl p-5 shadow-md transition-all duration-300 relative overflow-hidden {% if p0.score >= 7.0 %}bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#0C4A6E] text-white{% else %}bg-gradient-to-br from-[#FEF3C7] via-[#FDE68A]/80 to-[#FCD34D]/60 text-slate-900 border border-amber-300{% endif %}">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1.5 min-w-0">
+              <div>
+                <h1 id="mob-hero-nome" class="text-lg font-extrabold leading-tight truncate">{{ p0.nome }}</h1>
+                <p id="mob-hero-cidade" class="text-xs opacity-80 font-medium">{{ p0.cidade }} • Modo {{ esporte|title }}</p>
+              </div>
+
+              <span id="mob-hero-selo"
+                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide uppercase {% if p0.score >= 7.0 %}bg-black/25 text-emerald-300{% else %}bg-amber-900/10 text-amber-900{% endif %}">
+                <span class="w-2 h-2 rounded-full {% if p0.score >= 7.0 %}bg-emerald-400{% else %}bg-amber-500{% endif %}"></span>
+                <span id="mob-hero-selo-txt">{{ p0.selo_hero }}</span>
+              </span>
+
+              <p id="mob-hero-frase" class="text-sm font-medium leading-snug pt-1 opacity-95">
+                {{ p0.traducao_1_linha }}
+              </p>
+            </div>
+
+            <!-- Nota Circular Gigante -->
+            <div id="mob-hero-score-ring"
+                 class="shrink-0 w-20 h-20 rounded-full flex flex-col items-center justify-center border-2 {% if p0.score >= 7.0 %}bg-white/15 border-white/30 text-white{% else %}bg-white/80 border-amber-300 text-amber-700{% endif %}">
+              <div class="flex items-baseline leading-none">
+                <span id="mob-hero-score" class="text-2xl font-black">{{ p0.score|floatformat:1 }}</span>
+                <span class="text-[11px] font-bold opacity-75 ml-0.5">/10</span>
+              </div>
+            </div>
           </div>
 
-          <div class="space-y-2">
-            {% for pico in top5 %}
-              <button type="button" data-index="{{ forloop.counter0 }}" id="card-pico-{{ forloop.counter0 }}"
-                      class="pico-card w-full text-left p-3.5 rounded-2xl border transition flex items-center justify-between gap-3
-                      {% if forloop.first %}bg-[#082F49] text-white border-[#082F49] shadow-sm{% else %}bg-slate-50/70 text-slate-800 border-slate-200/80 hover:border-sky-400{% endif %}">
-                <div>
-                  <div class="font-bold text-sm flex items-center gap-1.5">
-                    <span>📍 {{ pico.nome }}</span>
-                  </div>
-                  <p class="text-[11px] opacity-75 mt-0.5">{{ pico.cidade }} • {{ pico.melhor_horario_texto }}</p>
-                </div>
-                <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold text-white bg-slate-500" data-bg="{{ pico.badge_hex }}">
-                  {{ pico.score }}
+          <!-- Pílulas de Janela + Equipamento -->
+          <div class="flex flex-wrap gap-2 mt-4">
+            <span id="mob-pill-janela"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold {% if p0.score >= 7.0 %}bg-white/15 text-white{% else %}bg-white/90 text-slate-800 shadow-2xs{% endif %}">
+              ⏰ <span id="mob-hero-janela">{{ p0.melhor_horario_texto }}</span>
+            </span>
+            <span id="mob-pill-equip"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold {% if p0.score >= 7.0 %}bg-white/15 text-white{% else %}bg-white/90 text-slate-800 shadow-2xs{% endif %}">
+              🏄 <span id="mob-hero-equip">{{ p0.equipamento_curto }}</span>
+            </span>
+          </div>
+
+          <!-- Faixa de Alerta na Base -->
+          <div id="mob-hero-alerta-box"
+               class="mt-3 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-2 {% if p0.score >= 7.0 %}bg-black/20 text-white/95{% else %}bg-white/85 text-amber-950{% endif %}">
+            <span id="mob-hero-alerta-ico">{% if p0.score >= 7.0 %}✅{% else %}⚠️{% endif %}</span>
+            <span id="mob-hero-alerta">{{ p0.alerta_hero }}</span>
+          </div>
+        </section>
+
+        <!-- 2. HORÁRIOS DE HOJE • TOQUE PARA VER -->
+        <section class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Horários de hoje • Toque para ver</h2>
+            <span class="text-[11px] text-slate-400">Deslize →</span>
+          </div>
+
+          <div id="mob-horas-strip" class="flex items-center gap-2 overflow-x-auto pb-1">
+            {% for pt in p0.pontos_horarios %}
+              <button type="button" onclick="selecionarHoraMobile({{ forloop.counter0 }})"
+                      data-hidx="{{ forloop.counter0 }}"
+                      class="mob-hora-btn shrink-0 flex flex-col items-center gap-1.5 px-2.5 py-2 rounded-2xl border transition {% if pt.is_melhor %}border-[#0284C7] bg-sky-50/70{% else %}border-slate-100 bg-slate-50/60{% endif %}">
+                <span class="text-xs font-extrabold text-slate-700">{{ pt.hora }}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold text-white shadow-2xs"
+                      style="background-color: {{ pt.badge_hex }};">
+                  {{ pt.score|floatformat:1 }}{% if pt.is_melhor %} ★{% endif %}
                 </span>
               </button>
             {% endfor %}
           </div>
         </section>
+
+        <!-- 3. GRADE 2x2 DE LEITURA RÁPIDA -->
+        <section class="grid grid-cols-2 gap-2.5">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs flex items-start gap-2.5">
+            <span class="text-xl shrink-0 mt-0.5">🌊</span>
+            <div class="min-w-0">
+              <span class="text-xs font-extrabold text-slate-800 block">Ondas</span>
+              <span id="mob-card-ondas" class="text-[11px] text-slate-500 leading-snug block mt-0.5">
+                {{ p0.onda_atual|floatformat:1 }}m ({{ p0.onda_bussola }})
+              </span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs flex items-start gap-2.5">
+            <span class="text-xl shrink-0 mt-0.5">💨</span>
+            <div class="min-w-0">
+              <span class="text-xs font-extrabold text-slate-800 block">Vento</span>
+              <span id="mob-card-vento" data-kmh="{{ p0.vento_atual }}" data-rajada="{{ p0.rajada_atual }}"
+                    class="text-[11px] text-slate-500 leading-snug block mt-0.5">
+                {{ p0.vento_atual|floatformat:0 }} km/h (raj. {{ p0.rajada_atual|floatformat:0 }})
+              </span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs flex items-start gap-2.5">
+            <span class="text-xl shrink-0 mt-0.5">💪</span>
+            <div class="min-w-0">
+              <span class="text-xs font-extrabold text-slate-800 block">Força do mar</span>
+              <span id="mob-card-forca" class="text-[11px] text-slate-500 leading-snug block mt-0.5">
+                {% if p0.pontos_horarios %}{{ p0.pontos_horarios.0.forca_onda_frase }}{% else %}{{ p0.potencia_atual }} kW/m{% endif %}
+              </span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs flex items-start gap-2.5">
+            <span class="text-xl shrink-0 mt-0.5">📈</span>
+            <div class="min-w-0">
+              <span class="text-xs font-extrabold text-slate-800 block">Maré</span>
+              <span id="mob-card-mare" class="text-[11px] text-slate-500 leading-snug block mt-0.5">
+                {{ p0.mare_atual|floatformat:1 }}m • {% if p0.pontos_horarios %}{{ p0.pontos_horarios.0.mare_frase }}{% else %}Estável{% endif %}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. PICOS PRÓXIMOS (RANKING DE HOJE) -->
+        <section id="mob-ranking-sec" class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+              Picos próximos (Ranking {{ dia_selecionado.rotulo }})
+            </h2>
+            <span class="text-[11px] text-slate-400">Toque para abrir</span>
+          </div>
+
+          <div class="space-y-2">
+            {% for pico in top5 %}
+              <button type="button" onclick="selecionarPicoMobile({{ forloop.counter0 }})"
+                      data-mob-pidx="{{ forloop.counter0 }}"
+                      class="mob-pico-row w-full text-left bg-white rounded-2xl border px-3.5 py-3 shadow-2xs flex items-center justify-between gap-2 transition active:scale-[0.99] {% if forloop.first %}border-[#0284C7] ring-1 ring-[#0284C7]/30{% else %}border-slate-200/80{% endif %}">
+                <div class="min-w-0 flex items-center gap-2">
+                  <span class="text-rose-500 text-xs shrink-0">📍</span>
+                  <div class="min-w-0">
+                    <span class="text-xs font-extrabold text-slate-800 truncate block">
+                      {{ pico.nome }} <span class="font-normal text-slate-400">• {{ pico.cidade }}</span>
+                    </span>
+                    <span class="text-[11px] text-slate-400 block truncate">{{ pico.melhor_horario_texto }}</span>
+                  </div>
+                </div>
+                <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold text-white"
+                      style="background-color: {% if pico.score >= 7.0 %}#0284C7{% else %}{{ pico.badge_hex }}{% endif %};">
+                  {{ pico.score|floatformat:1 }}
+                </span>
+              </button>
+            {% endfor %}
+          </div>
+        </section>
+
+        <!-- 5. SANFONA GRÁFICOS DETALHADOS -->
+        <button type="button" onclick="alternarGraficosMobile()"
+                class="w-full bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 shadow-2xs flex items-center justify-between text-xs font-extrabold text-slate-700 active:scale-[0.99] transition">
+          <span class="flex items-center gap-2">📊 Ver gráficos detalhados (altura, período, vento)</span>
+          <span id="mob-graficos-seta" class="text-slate-400 transition-transform">⌄</span>
+        </button>
+        {% endwith %}
+      {% else %}
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 text-center text-sm text-slate-500">
+          Nenhuma previsão disponível para este filtro no momento.
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- BARRA INFERIOR FIXA ESTILO APP (lg:hidden) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-lg">
+      <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
+              class="flex flex-col items-center gap-0.5 px-3 py-1 text-[#0284C7] font-extrabold text-[11px]">
+        <span class="text-lg leading-none">≋</span>
+        <span>Previsão</span>
+      </button>
+      <button type="button" onclick="document.getElementById('mob-ranking-sec')?.scrollIntoView({behavior: 'smooth'})"
+              class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500 hover:text-[#0284C7] font-bold text-[11px]">
+        <span class="text-lg leading-none">📍</span>
+        <span>Picos</span>
+      </button>
+      <button type="button" onclick="alternarGraficosMobile(true)"
+              class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500 hover:text-[#0284C7] font-bold text-[11px]">
+        <span class="text-lg leading-none">📊</span>
+        <span>Gráficos</span>
+      </button>
+      <button type="button" onclick="abrirModalAlertaMobile()"
+              class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500 hover:text-[#0284C7] font-bold text-[11px]">
+        <span class="text-lg leading-none">🔔</span>
+        <span>Alertas</span>
+      </button>
+    </nav>
+
+    <!-- MODAL LEVE DE ALERTA LOCAL (SALVO NO NAVEGADOR) -->
+    <div id="mob-modal-alerta" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+      <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-[#082F49]">🔔 Alerta de Condição Ideal</h3>
+          <button type="button" onclick="fecharModalAlertaMobile()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+        </div>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Destacamos automaticamente no topo quando a praia atingir a nota mínima escolhida para <strong>{{ esporte|title }}</strong>.
+        </p>
+        <div class="space-y-2">
+          <label class="text-xs font-bold text-slate-700 block">Nota mínima ideal (0 a 10)</label>
+          <input id="mob-alerta-nota" type="number" step="0.5" min="5" max="10" value="7.5"
+                 class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-sm font-bold text-slate-800" />
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="salvarAlertaMobile()"
+                  class="flex-1 bg-[#0284C7] text-white font-extrabold text-xs py-3 rounded-2xl shadow-xs">
+            Salvar alerta neste aparelho
+          </button>
+        </div>
+        <p id="mob-alerta-status" class="text-xs font-semibold text-emerald-600 hidden"></p>
+      </div>
+    </div>
 
 
     {% if top5 %}
@@ -747,6 +1026,184 @@ if (btnCheckin) {
       });
     });
   });
+
+
+// ================= INTERATIVIDADE MOBILE APP (NÃO AFETA DESKTOP) =================
+let MOB_PICO_IDX = 0;
+let MOB_UNIDADE = localStorage.getItem("ventobom_unidade") || "kmh";
+
+function formatarVentoMobile(kmh, rajadaKmh) {
+  const v = Number(kmh || 0);
+  const r = Number(rajadaKmh || 0);
+  if (MOB_UNIDADE === "kt") {
+    const vKt = Math.round(v * 0.539957);
+    const rKt = Math.round(r * 0.539957);
+    return rKt > vKt ? `${vKt} nós (raj. ${rKt} kt)` : `${vKt} nós (kt)`;
+  }
+  return r > v ? `${Math.round(v)} km/h (raj. ${Math.round(r)})` : `${Math.round(v)} km/h`;
+}
+
+function setUnidadeVentoMobile(un) {
+  MOB_UNIDADE = un;
+  localStorage.setItem("ventobom_unidade", un);
+  const btnKt = document.getElementById("mob-unit-kt");
+  const btnKmh = document.getElementById("mob-unit-kmh");
+  if (btnKt && btnKmh) {
+    btnKt.className = un === "kt"
+      ? "px-2 py-1 rounded-full transition bg-white text-[#082F49] shadow-2xs"
+      : "px-2 py-1 rounded-full transition text-slate-500";
+    btnKmh.className = un === "kmh"
+      ? "px-2 py-1 rounded-full transition bg-white text-[#082F49] shadow-2xs"
+      : "px-2 py-1 rounded-full transition text-slate-500";
+  }
+  const ventoEl = document.getElementById("mob-card-vento");
+  if (ventoEl) {
+    ventoEl.textContent = formatarVentoMobile(ventoEl.dataset.kmh, ventoEl.dataset.rajada);
+  }
+}
+
+function aplicarTemaHeroMobile(score) {
+  const card = document.getElementById("mob-hero-card");
+  const ring = document.getElementById("mob-hero-score-ring");
+  const selo = document.getElementById("mob-hero-selo");
+  const alertaBox = document.getElementById("mob-hero-alerta-box");
+  const alertaIco = document.getElementById("mob-hero-alerta-ico");
+  const pJanela = document.getElementById("mob-pill-janela");
+  const pEquip = document.getElementById("mob-pill-equip");
+  if (!card) return;
+
+  const bom = Number(score) >= 7.0;
+  card.className = bom
+    ? "rounded-3xl p-5 shadow-md transition-all duration-300 relative overflow-hidden bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#0C4A6E] text-white"
+    : "rounded-3xl p-5 shadow-md transition-all duration-300 relative overflow-hidden bg-gradient-to-br from-[#FEF3C7] via-[#FDE68A]/80 to-[#FCD34D]/60 text-slate-900 border border-amber-300";
+
+  if (ring) {
+    ring.className = bom
+      ? "shrink-0 w-20 h-20 rounded-full flex flex-col items-center justify-center border-2 bg-white/15 border-white/30 text-white"
+      : "shrink-0 w-20 h-20 rounded-full flex flex-col items-center justify-center border-2 bg-white/80 border-amber-300 text-amber-700";
+  }
+  if (selo) {
+    selo.className = bom
+      ? "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide uppercase bg-black/25 text-emerald-300"
+      : "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide uppercase bg-amber-900/10 text-amber-900";
+  }
+  const pillCls = bom
+    ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 text-white"
+    : "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white/90 text-slate-800 shadow-2xs";
+  if (pJanela) pJanela.className = pillCls;
+  if (pEquip) pEquip.className = pillCls;
+  if (alertaBox) {
+    alertaBox.className = bom
+      ? "mt-3 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-2 bg-black/20 text-white/95"
+      : "mt-3 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-2 bg-white/85 text-amber-950";
+  }
+  if (alertaIco) alertaIco.textContent = bom ? "✅" : "⚠️";
+}
+
+function selecionarHoraMobile(hIdx) {
+  if (typeof TOP5_DATA === "undefined" || !TOP5_DATA[MOB_PICO_IDX]) return;
+  const pico = TOP5_DATA[MOB_PICO_IDX];
+  const pt = pico.pontos_horarios[hIdx];
+  if (!pt) return;
+
+  document.getElementById("mob-hero-score").textContent = Number(pt.score).toFixed(1);
+  document.getElementById("mob-hero-selo-txt").textContent = pt.selo_hero;
+  document.getElementById("mob-hero-frase").textContent = pt.traducao_1_linha;
+  document.getElementById("mob-hero-equip").textContent = pt.equipamento_curto;
+  document.getElementById("mob-hero-alerta").textContent = pt.alerta_hero;
+  aplicarTemaHeroMobile(pt.score);
+
+  document.getElementById("mob-card-ondas").textContent = `${pt.altura_corpo || (pt.onda + "m")} (${pt.onda}m ${pt.onda_bussola})`;
+  const ventoEl = document.getElementById("mob-card-vento");
+  ventoEl.dataset.kmh = pt.vento;
+  ventoEl.dataset.rajada = pt.rajada;
+  ventoEl.textContent = formatarVentoMobile(pt.vento, pt.rajada);
+  document.getElementById("mob-card-forca").textContent = pt.forca_onda_frase || `${pt.potencia} kW/m`;
+  document.getElementById("mob-card-mare").textContent = `${pt.mare}m • ${pt.mare_frase}`;
+
+  document.querySelectorAll(".mob-hora-btn").forEach((b, i) => {
+    b.className = i === hIdx
+      ? "mob-hora-btn shrink-0 flex flex-col items-center gap-1.5 px-2.5 py-2 rounded-2xl border transition border-[#0284C7] bg-sky-50 shadow-2xs"
+      : "mob-hora-btn shrink-0 flex flex-col items-center gap-1.5 px-2.5 py-2 rounded-2xl border transition border-slate-100 bg-slate-50/60";
+  });
+}
+
+function selecionarPicoMobile(idx) {
+  if (typeof TOP5_DATA === "undefined" || !TOP5_DATA[idx]) return;
+  MOB_PICO_IDX = idx;
+  const pico = TOP5_DATA[idx];
+
+  document.getElementById("mob-hero-nome").textContent = pico.nome;
+  document.getElementById("mob-hero-cidade").textContent = `${pico.cidade}`;
+  document.getElementById("mob-hero-janela").textContent = pico.melhor_horario_texto;
+
+  // Reconstrói faixa de horários do pico selecionado
+  const strip = document.getElementById("mob-horas-strip");
+  if (strip && pico.pontos_horarios) {
+    strip.innerHTML = pico.pontos_horarios.map((pt, i) => `
+      <button type="button" onclick="selecionarHoraMobile(${i})" data-hidx="${i}"
+              class="mob-hora-btn shrink-0 flex flex-col items-center gap-1.5 px-2.5 py-2 rounded-2xl border transition ${pt.is_melhor ? 'border-[#0284C7] bg-sky-50/70' : 'border-slate-100 bg-slate-50/60'}">
+        <span class="text-xs font-extrabold text-slate-700">${pt.hora}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold text-white shadow-2xs" style="background-color: ${pt.badge_hex};">
+          ${Number(pt.score).toFixed(1)}${pt.is_melhor ? ' ★' : ''}
+        </span>
+      </button>
+    `).join("");
+  }
+
+  // Destaca linha ativa no ranking
+  document.querySelectorAll(".mob-pico-row").forEach((row, i) => {
+    row.className = i === idx
+      ? "mob-pico-row w-full text-left bg-white rounded-2xl border px-3.5 py-3 shadow-2xs flex items-center justify-between gap-2 transition active:scale-[0.99] border-[#0284C7] ring-1 ring-[#0284C7]/30"
+      : "mob-pico-row w-full text-left bg-white rounded-2xl border px-3.5 py-3 shadow-2xs flex items-center justify-between gap-2 transition active:scale-[0.99] border-slate-200/80";
+  });
+
+  // Atualiza também os gráficos e o estado global
+  if (typeof selecionarPico === "function") selecionarPico(idx);
+  selecionarHoraMobile(pico.melhor_idx || 0);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function alternarGraficosMobile(forcarAbrir = false) {
+  const gaveta = document.getElementById("gaveta-detalhes-tecnicos");
+  const seta = document.getElementById("mob-graficos-seta");
+  if (!gaveta) return;
+  const abrir = forcarAbrir ? true : gaveta.classList.contains("hidden");
+  gaveta.classList.toggle("hidden", !abrir);
+  if (seta) seta.style.transform = abrir ? "rotate(180deg)" : "rotate(0deg)";
+  if (abrir) {
+    if (typeof TOP5_DATA !== "undefined" && TOP5_DATA[MOB_PICO_IDX] && typeof renderizarGraficos === "function") {
+      renderizarGraficos(TOP5_DATA[MOB_PICO_IDX]);
+    }
+    gaveta.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function abrirModalAlertaMobile() {
+  const m = document.getElementById("mob-modal-alerta");
+  const salvo = localStorage.getItem("ventobom_alerta_nota");
+  if (salvo) document.getElementById("mob-alerta-nota").value = salvo;
+  if (m) m.classList.remove("hidden");
+}
+
+function fecharModalAlertaMobile() {
+  document.getElementById("mob-modal-alerta")?.classList.add("hidden");
+}
+
+function salvarAlertaMobile() {
+  const val = document.getElementById("mob-alerta-nota").value;
+  localStorage.setItem("ventobom_alerta_nota", val);
+  const st = document.getElementById("mob-alerta-status");
+  if (st) {
+    st.textContent = `Alerta salvo! Avisaremos visualmente quando a nota passar de ${val}/10.`;
+    st.classList.remove("hidden");
+  }
+  setTimeout(fecharModalAlertaMobile, 1200);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  setUnidadeVentoMobile(MOB_UNIDADE);
+});
 
 </script>
 </body>
