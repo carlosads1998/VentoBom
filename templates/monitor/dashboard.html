@@ -1,0 +1,380 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VentoBom — Inteligência Marítima</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-[#F4F7FA] text-slate-800 font-sans antialiased">
+
+  <!-- Cabeçalho Widescreen -->
+  <header class="bg-white border-b border-slate-200/80 lg:sticky lg:top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex items-center justify-between gap-6">
+        <div class="flex items-center gap-2">
+          <span class="text-[#0E7490] text-2xl font-extrabold">≋</span>
+          <div>
+            <span class="font-extrabold text-xl tracking-tight text-[#082F49] block leading-none">VentoBom</span>
+            <span class="text-[10px] text-slate-400 hidden sm:block">O mar tem condições. Você tem a informação.</span>
+          </div>
+        </div>
+
+        <!-- 4 Pílulas de Modalidade -->
+        <nav class="flex flex-wrap gap-1.5">
+          <a href="?esporte=kite&estado={{ estado_atual.sigla }}&cidade={{ cidade_atual.slug }}&dia={{ dia_offset }}"
+             class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition {% if esporte == 'kite' %}bg-[#0284C7] text-white shadow-sm{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+             🪁 Kite
+          </a>
+          <a href="?esporte=surf&estado={{ estado_atual.sigla }}&cidade={{ cidade_atual.slug }}&dia={{ dia_offset }}"
+             class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition {% if esporte == 'surf' %}bg-[#0284C7] text-white shadow-sm{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+             🏄 Surf
+          </a>
+          <a href="?esporte=natacao&estado={{ estado_atual.sigla }}&cidade={{ cidade_atual.slug }}&dia={{ dia_offset }}"
+             class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition {% if esporte == 'natacao' %}bg-[#0284C7] text-white shadow-sm{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+             🏊 Natação
+          </a>
+          <a href="?esporte=sup&estado={{ estado_atual.sigla }}&cidade={{ cidade_atual.slug }}&dia={{ dia_offset }}"
+             class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition {% if esporte == 'sup' %}bg-[#0284C7] text-white shadow-sm{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+             🚣 SUP
+          </a>
+        </nav>
+      </div>
+
+      <!-- Busca de Praia + Localização -->
+      <form method="get" class="flex flex-wrap items-center gap-2">
+        <input type="hidden" name="esporte" value="{{ esporte }}" />
+        <input type="hidden" name="dia" value="{{ dia_offset }}" />
+        <input type="text" name="q" value="{{ busca }}" placeholder="Buscar praia..."
+               class="bg-slate-100 border border-slate-200 rounded-full px-3.5 py-1.5 text-xs text-slate-700 placeholder-slate-400 w-full sm:w-44 focus:ring-2 focus:ring-sky-500 outline-none" />
+        <select name="estado" onchange="this.form.submit()" class="bg-slate-100 border border-slate-200 rounded-full px-3 py-1.5 text-xs font-bold text-slate-700">
+          {% for est in estados %}
+            <option value="{{ est.sigla }}" {% if est == estado_atual %}selected{% endif %}>{{ est.sigla }} - {{ est.nome }}</option>
+          {% endfor %}
+        </select>
+        <select name="cidade" onchange="this.form.submit()" class="bg-slate-100 border border-slate-200 rounded-full px-3 py-1.5 text-xs font-bold text-slate-700">
+          <option value="">Todas as cidades</option>
+          {% for cid in cidades %}
+            <option value="{{ cid.slug }}" {% if cid == cidade_atual %}selected{% endif %}>{{ cid.nome }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+
+    <!-- Barra de Dias em Largura Total -->
+    <div class="bg-slate-50/80 border-t border-slate-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3 overflow-x-auto">
+        <div class="flex items-center gap-2">
+          {% for d in dias_navegacao %}
+            <a href="?esporte={{ esporte }}&estado={{ estado_atual.sigla }}&cidade={{ cidade_atual.slug }}&dia={{ d.offset }}"
+               class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5
+               {% if d.offset == dia_offset %}bg-white border-2 border-[#0284C7] text-[#082F49] shadow-xs{% else %}text-slate-500 hover:bg-white/80{% endif %}">
+              <span class="inline-block w-2 h-2 rounded-full bg-slate-400" data-bg="{{ d.badge_hex }}"></span>
+              <span>{{ d.rotulo }}</span>
+            </a>
+          {% endfor %}
+        </div>
+        <span class="text-[11px] text-slate-400 whitespace-nowrap hidden md:inline">
+          Previsão sincronizada • Clique em qualquer praia ao lado para comparar
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    {% if top5 %}
+    <!-- GRID WIDESCREEN DE 12 COLUNAS -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- COLUNA ESQUERDA (7/12): HERO CARD + LINHA DO TEMPO + GUIA RÁPIDO DA SESSÃO -->
+      <div class="lg:col-span-7 space-y-5">
+
+        <!-- HERO CARD: DECISÃO EM 3 SEGUNDOS -->
+        <section id="hero-card" data-bg="{{ top5.0.badge_hex }}" class="rounded-3xl p-6 sm:p-7 shadow-md transition-colors duration-300 bg-[#2980B9] text-white space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/15 pb-5">
+            <div class="space-y-1.5">
+              <span class="text-xs font-bold uppercase tracking-widest opacity-90 block" id="hero-pico-label">
+                {{ top5.0.nome }} • {{ top5.0.cidade }}
+              </span>
+              <span id="hero-selo" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/20 text-xs font-extrabold uppercase tracking-wider">
+                ● {{ top5.0.selo_hero }}
+              </span>
+              <p class="text-base sm:text-lg font-medium pt-1 leading-snug" id="hero-frase">
+                {{ top5.0.traducao_1_linha }}
+              </p>
+            </div>
+
+            <div class="shrink-0 text-left sm:text-right">
+              <div class="text-5xl sm:text-6xl font-extrabold tracking-tight leading-none" id="hero-nota">
+                {{ top5.0.score }}<span class="text-2xl font-semibold opacity-80">/10</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pílula de Alerta Prático -->
+          <div class="bg-black/20 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2 text-amber-100">
+            <span>⚠️</span>
+            <span id="hero-alerta">{{ top5.0.alerta_hero }}</span>
+          </div>
+        </section>
+
+        <!-- LINHA DO TEMPO INTERATIVA COM TRADUÇÃO HUMANA -->
+        <section class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Melhores horários ({{ dia_selecionado.rotulo }})</h2>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0284C7]" id="scrubber-hora-badge">Agora</span>
+          </div>
+
+          <input type="range" id="scrubber-slider" min="0" max="7" value="0"
+                 class="w-full accent-[#0284C7] cursor-pointer h-2 bg-slate-200 rounded-lg" />
+
+          <div id="scrubber-pills" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5"></div>
+
+          <!-- Leituras Traduzidas da Hora Selecionada -->
+          <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
+              <span class="text-base">💨</span>
+              <div>
+                <span class="text-[11px] font-bold uppercase text-slate-400 block">Vento</span>
+                <strong class="text-slate-800" id="trad-vento">{{ top5.0.pontos_horarios.0.vento_simples }}</strong>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
+              <span class="text-base">🧭</span>
+              <div>
+                <span class="text-[11px] font-bold uppercase text-slate-400 block">Como o vento bate</span>
+                <strong class="text-slate-800" id="trad-direcao">{{ top5.0.pontos_horarios.0.vento_frase }}</strong>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
+              <span class="text-base">🌊</span>
+              <div>
+                <span class="text-[11px] font-bold uppercase text-slate-400 block">Ondas</span>
+                <strong class="text-slate-800" id="trad-ondas">{{ top5.0.pontos_horarios.0.altura_corpo }}</strong>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
+              <span class="text-base">📈</span>
+              <div>
+                <span class="text-[11px] font-bold uppercase text-slate-400 block">Maré</span>
+                <strong class="text-slate-800" id="trad-mare">{{ top5.0.pontos_horarios.0.mare_frase }}</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BLOCO COMPACTO: GUIA RÁPIDO DA SESSÃO (Preenche o espaço à esquerda sem exigir clique extra) -->
+        <section class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-100 space-y-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 flex items-center gap-1.5">
+              <span>🕒</span> Melhor janela do dia
+            </span>
+            <p class="text-sm font-bold text-slate-900" id="hero-melhor-horario">{{ top5.0.melhor_horario_texto }}</p>
+            <p class="text-xs text-slate-600">Período contínuo com o melhor equilíbrio entre vento e formação das séries.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+              <span>🎒</span> O que levar / dica de equipamento
+            </span>
+            <p class="text-xs font-semibold text-slate-800 leading-relaxed" id="hero-equipamento">{{ top5.0.equipamento_curto }}</p>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- COLUNA DIREITA (5/12): RANKING DE PRAIAS + RELATOS AO VIVO -->
+      <div class="lg:col-span-5 space-y-5">
+
+        <!-- Melhores Praias Hoje -->
+        <section class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Melhores praias ({{ dia_selecionado.rotulo }})</h2>
+            <span class="text-[11px] text-slate-400">Toque para alternar</span>
+          </div>
+
+          <div class="space-y-2">
+            {% for pico in top5 %}
+              <button type="button" data-index="{{ forloop.counter0 }}" id="card-pico-{{ forloop.counter0 }}"
+                      class="pico-card w-full text-left p-3.5 rounded-2xl border transition flex items-center justify-between gap-3
+                      {% if forloop.first %}bg-[#082F49] text-white border-[#082F49] shadow-sm{% else %}bg-slate-50/70 text-slate-800 border-slate-200/80 hover:border-sky-400{% endif %}">
+                <div>
+                  <div class="font-bold text-sm flex items-center gap-1.5">
+                    <span>📍 {{ pico.nome }}</span>
+                  </div>
+                  <p class="text-[11px] opacity-75 mt-0.5">{{ pico.cidade }} • {{ pico.melhor_horario_texto }}</p>
+                </div>
+                <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold text-white bg-slate-500" data-bg="{{ pico.badge_hex }}">
+                  {{ pico.score }}
+                </span>
+              </button>
+            {% endfor %}
+          </div>
+        </section>
+
+        <!-- Prova Social: Leitura real de quem está na água agora -->
+        <section class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Leitura real de quem está na água agora</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">Relatos ao vivo na praia — complementam a previsão automática</p>
+            </div>
+            <button type="button" id="btn-abrir-form-checkin"
+                    class="shrink-0 px-3 py-1.5 rounded-full bg-[#0284C7] hover:bg-sky-700 text-white text-xs font-bold transition shadow-xs">
+              + Contar como está
+            </button>
+          </div>
+
+          <div id="form-checkin-box" class="hidden bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2">
+            <input type="text" id="checkin-autor" placeholder="Seu nome (ex: Lucas)"
+                   class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-sky-500" />
+            <input type="text" id="checkin-texto" placeholder="Ex: Vento lateral gostoso e mar organizado"
+                   class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-sky-500" />
+            <button type="button" id="btn-enviar-checkin"
+                    class="w-full py-2 rounded-xl bg-[#082F49] text-white text-xs font-bold hover:bg-sky-900 transition">
+              Publicar relato ao vivo
+            </button>
+          </div>
+
+          <div id="lista-checkins" class="space-y-2.5 text-xs"></div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- BOTÃO RODAPÉ: VER DETALHES TÉCNICOS (Largura total) -->
+    <div class="text-center pt-2">
+      <button type="button" id="btn-detalhes-tecnicos"
+              class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold shadow-xs transition">
+        <span>▼ Ver detalhes técnicos (altura, período e gráficos)</span>
+      </button>
+    </div>
+
+        <!-- GAVETA TÉCNICA RECOLHIDA POR PADRÃO (Visual Ultra-Humanizado) -->
+    <section id="gaveta-detalhes-tecnicos" class="hidden bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-xs space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-4 gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 block">O mar sem complicações</span>
+          <h3 class="font-extrabold text-slate-900 text-xl sm:text-2xl mt-0.5">Como vai estar o mar — <span id="detalhe-nome">{{ top5.0.nome }}</span></h3>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs font-bold">
+            ☀️ Previsão para {{ dia_selecionado.rotulo }}
+          </span>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/80">
+            <button type="button" id="btn-unit-kt" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#0284C7] text-white shadow-xs transition">Nós (kt)</button>
+            <button type="button" id="btn-unit-kmh" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">km/h</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+        <!-- Card 1: Altura das Ondas -->
+        <div class="bg-[#F8FAFC] rounded-2xl p-4 border border-slate-200/80 flex flex-col justify-between space-y-4">
+          <div>
+            <h4 class="font-extrabold text-slate-600 text-xs uppercase tracking-wider mb-1.5">ALTURA DAS ONDAS</h4>
+            <div class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5" id="detalhe-onda-resumo">
+              <span>🌊</span> <span>Na cintura • Ondas calmas</span>
+            </div>
+          </div>
+          <div class="h-48 pt-2">
+            <canvas id="waveChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Card 2: Vento e Trancos (Rajadas) -->
+        <div class="bg-[#F8FAFC] rounded-2xl p-4 border border-slate-200/80 flex flex-col justify-between space-y-3">
+          <div>
+            <h4 class="font-extrabold text-slate-600 text-xs uppercase tracking-wider mb-1.5">VENTO E TRANCOS (RAJADAS)</h4>
+            <div class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5" id="detalhe-vento-resumo">
+              <span>💨</span> <span>Vento gostoso • Vem de lado</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-[10px] font-semibold text-slate-500 mt-2.5">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#2185B8] inline-block"></span>Vento constante (azul)</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#F59E0B] inline-block"></span>Trancos de vento (laranja)</span>
+            </div>
+          </div>
+          <div class="h-36">
+            <canvas id="windChart"></canvas>
+          </div>
+          <div id="wind-arrows-row" class="grid grid-cols-8 gap-0.5 pt-1.5 border-t border-slate-200/80 text-center text-[9px] text-slate-600"></div>
+        </div>
+
+        <!-- Card 3: Força da Onda -->
+        <div class="bg-[#F8FAFC] rounded-2xl p-4 border border-slate-200/80 flex flex-col justify-between space-y-4">
+          <div>
+            <h4 class="font-extrabold text-slate-600 text-xs uppercase tracking-wider mb-1.5">FORÇA DA ONDA</h4>
+            <div class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5" id="detalhe-forca-resumo">
+              <span>💪</span> <span>Fraca (fácil) • Boa para praticar</span>
+            </div>
+          </div>
+
+          <!-- Termómetro Simplificado em 3 Etapas -->
+          <div class="py-2 space-y-2">
+            <div class="text-center">
+              <span id="power-stage-badge" class="inline-block px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 text-xs font-extrabold text-slate-800 shadow-2xs">
+                Fraca (fácil)
+              </span>
+            </div>
+            <div class="relative h-3 rounded-full bg-gradient-to-r from-[#22C55E] via-[#FACC15] to-[#EF4444]">
+              <span id="power-gauge-dot" style="left: 18%;" class="absolute -top-1 w-5 h-5 rounded-full bg-white border-4 border-slate-700 shadow-sm transition-all duration-300"></span>
+            </div>
+            <div class="grid grid-cols-3 text-[10px] font-bold text-slate-600 text-center pt-0.5">
+              <span>Fraca<br/><span class="font-normal text-slate-400">(fácil)</span></span>
+              <span>Moderada</span>
+              <span>Pesada<br/><span class="font-normal text-slate-400">(cuidado)</span></span>
+            </div>
+          </div>
+
+          <!-- Ilustração de Onda + Dica Prática -->
+          <div class="bg-white rounded-xl p-3 border border-slate-200/70 text-center space-y-1">
+            <div class="text-2xl leading-none text-sky-600">🌊</div>
+            <p class="text-xs font-semibold text-slate-700 leading-snug" id="detalhe-forca-dica">
+              Onda tranquila, boa para quem está aprendendo
+            </p>
+          </div>
+        </div>
+
+        <!-- Card 4: Nível da Maré -->
+        <div class="bg-[#F8FAFC] rounded-2xl p-4 border border-slate-200/80 flex flex-col justify-between space-y-3">
+          <div>
+            <h4 class="font-extrabold text-slate-600 text-xs uppercase tracking-wider mb-1.5">NÍVEL DA MARÉ</h4>
+            <div class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5" id="detalhe-mare-resumo">
+              <span>⚓</span> <span>Maré subindo • Mais funda às 17h</span>
+            </div>
+          </div>
+          <div class="h-36">
+            <canvas id="tideChart"></canvas>
+          </div>
+          <div class="bg-white rounded-xl py-2 px-3 text-center border border-slate-200/70">
+            <span class="text-[10px] text-slate-400 block">Melhor hora para entrar:</span>
+            <strong class="text-xs text-slate-800" id="detalhe-janela-mare">{{ top5.0.melhor_horario_texto }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-center text-[11px] text-slate-400 pt-1">
+        Fonte: VentoBom Oceanografia e Open-Meteo • Dados atualizados
+      </p>
+    </section>
+    {% endif %}
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-center text-[11px] text-slate-400 space-y-1">
+    <p><strong>VentoBom</strong> • Previsão automatizada para apoio à decisão.</p>
+    <p>Sempre avalie as condições locais e siga as orientações dos guarda-vidas antes de entrar na água.</p>
+  </footer>
+
+
+  {{ top5|json_script:"top5-data" }}
+  <script>
+    const TOP5_DATA = JSON.parse(document.getElementById("top5-data").textContent);
+  </script>
+  <script src="{% static 'js/charts.js' %}"></script>
+</body>
+</html>
