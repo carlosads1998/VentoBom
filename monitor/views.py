@@ -52,7 +52,7 @@ def dashboard(request):
         })
 
     pico_ids = [p.id for p in picos]
-    cache_key = f"dash_rank:{esporte}:{dia_offset}:{estado_sel}:{cidade_sel}:{busca_q.strip().lower()}:{agora_local.strftime('%Y%m%d%H')}"
+    cache_key = f"dash_rank:{request.GET.urlencode()}:{agora_local.strftime('%Y%m%d%H')}"
     ranking = cache.get(cache_key)
 
     if ranking is None:
