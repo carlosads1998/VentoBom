@@ -80,16 +80,9 @@ class Command(BaseCommand):
                     }
                 )
 
-        limite_recente = timezone.now() - timedelta(hours=2)
-        todos_picos = list(Pico.objects.filter(ativo=True).order_by("id"))
-        picos = [
-            p for p in todos_picos
-            if not PrevisaoHoraria.objects.filter(pico=p, atualizado_em__gte=limite_recente).exists()
-        ]
-
-        if not picos:
-            self.stdout.write(self.style.SUCCESS("Todos os picos já foram atualizados nas últimas 2 horas."))
-            return
+        picos_ce = list(Pico.objects.filter(ativo=True, cidade__estado__sigla="CE").order_by("id"))
+        picos_outros = list(Pico.objects.filter(ativo=True).exclude(cidade__estado__sigla="CE").order_by("id"))
+        picos = picos_ce + picos_outros
 
         batch_size = 10
         atualizados = 0
