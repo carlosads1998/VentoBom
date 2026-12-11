@@ -1,3 +1,4 @@
+import math
 from django.core.cache import cache
 import urllib.request
 import urllib.error
@@ -93,19 +94,28 @@ class Command(BaseCommand):
                 time.sleep(2.5)
 
             lote = picos[start:start + batch_size]
-            lats = ",".join(str(p.latitude) for p in lote)
-            lons = ",".join(str(p.longitude) for p in lote)
+            # Coordenadas na praia para vento e ~1.6 km mar adentro (offshore) para leitura limpa da grade marítima
+            w_lats = ",".join(str(p.latitude) for p in lote)
+            w_lons = ",".join(str(p.longitude) for p in lote)
+            m_lats_list, m_lons_list = [], []
+            for p in lote:
+                rad = math.radians(float(p.angulo_costa or 65))
+                m_lats_list.append(f"{float(p.latitude) + 0.015 * math.cos(rad):.4f}")
+                m_lons_list.append(f"{float(p.longitude) + 0.015 * math.sin(rad):.4f}")
+            m_lats = ",".join(m_lats_list)
+            m_lons = ",".join(m_lons_list)
 
             marine_url = (
                 f"https://marine-api.open-meteo.com/v1/marine?"
-                f"latitude={lats}&longitude={lons}"
-                f"&hourly=wave_height,wave_period,wave_direction,sea_level_height_msl"
+                f"latitude={m_lats}&longitude={m_lons}"
+                f"&hourly=wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction,sea_level_height_msl"
                 f"&forecast_days=7&timezone=America%2FFortaleza"
             )
             weather_url = (
                 f"https://api.open-meteo.com/v1/forecast?"
-                f"latitude={lats}&longitude={lons}"
+                f"latitude={w_lats}&longitude={w_lons}"
                 f"&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m"
+                f"&models=ecmwf_ifs025"
                 f"&forecast_days=7&timezone=America%2FFortaleza"
             )
 
@@ -137,14 +147,35 @@ class Command(BaseCommand):
                     raw_val = (m_data.get("sea_level_height_msl") or [None] * len(times))[i]
                     mare_norm = round((raw_val - min_tide) + 0.2, 2) if raw_val is not None else None
 
+                    w_h = (m_data.get("wave_height") or [None] * len(times))[i]
+                    w_p = (m_data.get("wave_period") or [None] * len(times))[i]
+                    w_d = (m_data.get("wave_direction") or [None] * len(times))[i]
+                    sw_h = (m_data.get("swell_wave_height") or [None] * len(times))[i]
+                    sw_p = (m_data.get("swell_wave_period") or [None] * len(times))[i]
+                    sw_d = (m_data.get("swell_wave_direction") or [None] * len(times))[i]
+
+                    # Quando há swell definido (>= 0.4m), usa período e direção do swell primário para maior fidelidade
+                    if sw_h is not None and sw_h >= 0.4 and sw_p is not None:
+                        onda_per_final = round(sw_p)
+                        onda_dir_final = round(sw_d) if sw_d is not None else w_d
+                    else:
+                        onda_per_final = round(w_p) if w_p is not None else None
+                        onda_dir_final = round(w_d) if w_d is not None else None
+
+                    v_spd = (w_data.get("wind_speed_10m") or [None] * len(times))[i]
+                    v_gst = (w_data.get("wind_gusts_10m") or [None] * len(times))[i]
+                    if v_spd is not None and v_gst is not None:
+                        # Calibra rajada para camada limite marítima (evita superestimativa terrestre)
+                        v_gst = round(max(v_spd, min(v_gst, v_spd * 1.35)), 1)
+
                     objetos.append(PrevisaoHoraria(
                         pico=pico,
                         data_hora=dt,
-                        onda_altura_m=(m_data.get("wave_height") or [None] * len(times))[i],
-                        onda_periodo_s=(m_data.get("wave_period") or [None] * len(times))[i],
-                        onda_direcao_graus=(m_data.get("wave_direction") or [None] * len(times))[i],
-                        vento_velocidade_kmh=(w_data.get("wind_speed_10m") or [None] * len(times))[i],
-                        vento_rajada_kmh=(w_data.get("wind_gusts_10m") or [None] * len(times))[i],
+                        onda_altura_m=round(w_h, 2) if w_h is not None else None,
+                        onda_periodo_s=onda_per_final,
+                        onda_direcao_graus=onda_dir_final,
+                        vento_velocidade_kmh=round(v_spd, 1) if v_spd is not None else None,
+                        vento_rajada_kmh=v_gst,
                         vento_direcao_graus=(w_data.get("wind_direction_10m") or [None] * len(times))[i],
                         mare_altura_m=mare_norm,
                     ))
