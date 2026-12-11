@@ -1,3 +1,4 @@
+from django.core.cache import cache
 import urllib.request
 import urllib.error
 import json
@@ -160,3 +161,5 @@ class Command(BaseCommand):
             )
             atualizados += len(lote)
             self.stdout.write(self.style.SUCCESS(f"Lote {start + 1}..{start + len(lote)} sincronizado ({atualizados}/{len(picos)})!"))
+
+        cache.clear()

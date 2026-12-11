@@ -1,4 +1,5 @@
-from datetime import timedelta
+from django.core.cache import cache
+from datetime import datetime, timedelta
 from django.shortcuts import render
 from django.utils import timezone
 from django.db.models import Q
@@ -48,135 +49,169 @@ def dashboard(request):
             "offset": d,
             "rotulo": rotulo,
             "data_curta": dt_d.strftime("%d/%m"),
-        })
+      pico_ids = [p.id for p in picos]
+    cache_key = f"dash_rank:{esporte}:{dia_offset}:{estado_sel}:{cidade_sel}:{busca_q.strip().lower()}:{agora_local.strftime('%Y%m%d%H')}"
+    ranking = cache.get(cache_key)
 
-    ranking = []
-    for pico in picos:
-        is_lagoa = any(k in pico.nome.lower() for k in ["lagoa", "ilha do guajiru", "foz", "barra grande"])
-        qs_dia = PrevisaoHoraria.objects.filter(pico=pico, data_hora__date=data_alvo).order_by("data_hora")
-        if dia_offset == 0:
-            prev_atual = qs_dia.filter(data_hora__gte=timezone.now()).first() or qs_dia.last()
-            serie = list(qs_dia.filter(data_hora__gte=prev_atual.data_hora)[:8]) if prev_atual else []
-        else:
-            prev_atual = qs_dia.filter(data_hora__hour__gte=7).first() or qs_dia.first()
-            serie = list(qs_dia.filter(data_hora__hour__gte=6, data_hora__hour__lte=18)[::2])
+    if ranking is None:
+        dt_inicio_semana = timezone.make_aware(
+            datetime.combine(agora_local.date(), datetime.min.time()),
+            timezone.get_current_timezone(),
+        )
+        dt_fim_semana = dt_inicio_semana + timedelta(days=len(dias_navegacao) + 1)
 
-        if prev_atual:
-            avaliacao = calcular_score(prev_atual, esporte, pico.angulo_costa, is_lagoa=is_lagoa)
-            onda_atual = float(prev_atual.onda_altura_m or 0)
-            periodo_atual = prev_atual.onda_periodo_s or 0
-            potencia_atual = calcular_potencia_kw(onda_atual, periodo_atual)
-            mare_atual = float(prev_atual.mare_altura_m or 0)
+        todas_prevs = list(
+            PrevisaoHoraria.objects.filter(
+                pico_id__in=pico_ids,
+                data_hora__gte=dt_inicio_semana,
+                data_hora__lt=dt_fim_semana,
+            ).order_by("pico_id", "data_hora")
+        )
 
-            labels, ondas_lista, vento_lista, rajada_lista, potencia_lista, mare_lista, pontos_horarios = [], [], [], [], [], [], []
-            melhor_idx = 0
-            melhor_score_hora = -1.0
+        prevs_por_pico_dia = {}
+        for pr in todas_prevs:
+            d_loc = timezone.localtime(pr.data_hora).date()
+            prevs_por_pico_dia.setdefault((pr.pico_id, d_loc), []).append(pr)
 
-            for idx_h, p in enumerate(serie):
-                h_str = timezone.localtime(p.data_hora).strftime("%Hh")
-                alt = float(p.onda_altura_m or 0)
-                per = p.onda_periodo_s or 0
-                pot = calcular_potencia_kw(alt, per)
-                mar = float(p.mare_altura_m or 0)
-                v_kmh = float(p.vento_velocidade_kmh or 0)
-                r_kmh = float(p.vento_rajada_kmh or 0)
-                av_h = calcular_score(p, esporte, pico.angulo_costa, is_lagoa=is_lagoa)
+        agora_ts = timezone.now()
+        ranking = []
+        for pico in picos:
+            is_lagoa = any(k in pico.nome.lower() for k in ["lagoa", "ilha do guajiru", "foz", "barra grande"])
+            lista_dia = prevs_por_pico_dia.get((pico.id, data_alvo), [])
+            if not lista_dia:
+                continue
 
-                if av_h["score"] > melhor_score_hora:
-                    melhor_score_hora = av_h["score"]
-                    melhor_idx = idx_h
-
-                if idx_h + 1 < len(serie):
-                    prox_mar = float(serie[idx_h + 1].mare_altura_m or 0)
-                    mare_frase = "Subindo (ficando mais fundo)" if prox_mar >= mar else "Baixando (vazando)"
-                else:
-                    mare_frase = "Estável"
-
-                labels.append(h_str)
-                ondas_lista.append(alt)
-                vento_lista.append(v_kmh)
-                rajada_lista.append(r_kmh)
-                potencia_lista.append(pot)
-                mare_lista.append(mar)
-
-                pontos_horarios.append({
-                    "hora": h_str,
-                    "score": av_h["score"],
-                    "selo_hero": av_h["selo_hero"],
-                    "rotulo_curto": av_h["rotulo_curto"],
-                                        "badge_hex": av_h["badge_hex"],
-                    "traducao_1_linha": av_h["traducao_1_linha"],
-                    "equipamento_curto": av_h["equipamento_curto"],
-                    "alerta_hero": av_h["alerta_hero"],
-                    "altura_corpo": av_h["altura_corpo"],
-                    "vento_frase": av_h["vento_frase"],
-                    "vento_simples": av_h["vento_simples"],
-                    "mare_frase": mare_frase,
-                    "forca_onda_frase": av_h["forca_onda_frase"],
-                    "periodo_frase": av_h["periodo_frase"],
-                    "positivos": av_h["positivos"],
-                    "negativos": av_h["negativos"],
-                    "onda": alt,
-                    "onda_bussola": graus_para_bussola(p.onda_direcao_graus),
-                    "vento": v_kmh,
-                    "rajada": r_kmh,
-                    "potencia": pot,
-                    "mare": mar,
-                })
-
-            if pontos_horarios:
-                pontos_horarios[melhor_idx]["is_melhor"] = True
-                h_melhor = serie[melhor_idx].data_hora
-                h_ini = timezone.localtime(h_melhor).strftime("%H:00")
-                h_fim = (timezone.localtime(h_melhor) + timedelta(hours=2)).strftime("%H:00")
-                melhor_horario_texto = f"Melhor horário: {h_ini} – {h_fim}"
+            if dia_offset == 0:
+                futuras = [p for p in lista_dia if p.data_hora >= agora_ts]
+                prev_atual = futuras[0] if futuras else lista_dia[-1]
+                serie = [p for p in lista_dia if p.data_hora >= prev_atual.data_hora][:8]
             else:
-                melhor_horario_texto = "Melhor horário: Manhã"
+                manha = [p for p in lista_dia if timezone.localtime(p.data_hora).hour >= 7]
+                prev_atual = manha[0] if manha else lista_dia[0]
+                dia_util = [p for p in lista_dia if 6 <= timezone.localtime(p.data_hora).hour <= 18]
+                serie = dia_util[::2]
 
-            resumo_semana = []
-            for d_info in dias_navegacao:
-                dt_loop = (agora_local + timedelta(days=d_info["offset"])).date()
-                p_ref = PrevisaoHoraria.objects.filter(pico=pico, data_hora__date=dt_loop, data_hora__hour__gte=9).first()
-                if p_ref:
-                    av_d = calcular_score(p_ref, esporte, pico.angulo_costa, is_lagoa=is_lagoa)
-                    resumo_semana.append({
-                        "rotulo": d_info["rotulo"],
-                        "data_curta": d_info["data_curta"],
-                        "onda": float(p_ref.onda_altura_m or 0),
-                        "vento": float(p_ref.vento_velocidade_kmh or 0),
-                        "score": av_d["score"],
-                        "badge_hex": av_d["badge_hex"],
+            if prev_atual:
+                avaliacao = calcular_score(prev_atual, esporte, pico.angulo_costa, is_lagoa=is_lagoa)
+                onda_atual = float(prev_atual.onda_altura_m or 0)
+                periodo_atual = prev_atual.onda_periodo_s or 0
+                potencia_atual = calcular_potencia_kw(onda_atual, periodo_atual)
+                mare_atual = float(prev_atual.mare_altura_m or 0)
+
+                labels, ondas_lista, vento_lista, rajada_lista, potencia_lista, mare_lista, pontos_horarios = [], [], [], [], [], [], []
+                melhor_idx = 0
+                melhor_score_hora = -1.0
+
+                for idx_h, p in enumerate(serie):
+                    h_str = timezone.localtime(p.data_hora).strftime("%Hh")
+                    alt = float(p.onda_altura_m or 0)
+                    per = p.onda_periodo_s or 0
+                    pot = calcular_potencia_kw(alt, per)
+                    mar = float(p.mare_altura_m or 0)
+                    v_kmh = float(p.vento_velocidade_kmh or 0)
+                    r_kmh = float(p.vento_rajada_kmh or 0)
+                    av_h = calcular_score(p, esporte, pico.angulo_costa, is_lagoa=is_lagoa)
+
+                    if av_h["score"] > melhor_score_hora:
+                        melhor_score_hora = av_h["score"]
+                        melhor_idx = idx_h
+
+                    if idx_h + 1 < len(serie):
+                        prox_mar = float(serie[idx_h + 1].mare_altura_m or 0)
+                        mare_frase = "Subindo (ficando mais fundo)" if prox_mar >= mar else "Baixando (vazando)"
+                    else:
+                        mare_frase = "Estável"
+
+                    labels.append(h_str)
+                    ondas_lista.append(alt)
+                    vento_lista.append(v_kmh)
+                    rajada_lista.append(r_kmh)
+                    potencia_lista.append(pot)
+                    mare_lista.append(mar)
+
+                    pontos_horarios.append({
+                        "hora": h_str,
+                        "score": av_h["score"],
+                        "selo_hero": av_h["selo_hero"],
+                        "rotulo_curto": av_h["rotulo_curto"],
+                        "badge_hex": av_h["badge_hex"],
+                        "traducao_1_linha": av_h["traducao_1_linha"],
+                        "equipamento_curto": av_h["equipamento_curto"],
+                        "alerta_hero": av_h["alerta_hero"],
+                        "altura_corpo": av_h["altura_corpo"],
+                        "vento_frase": av_h["vento_frase"],
+                        "vento_simples": av_h["vento_simples"],
+                        "mare_frase": mare_frase,
+                        "forca_onda_frase": av_h["forca_onda_frase"],
+                        "periodo_frase": av_h["periodo_frase"],
+                        "positivos": av_h["positivos"],
+                        "negativos": av_h["negativos"],
+                        "onda": alt,
+                        "onda_bussola": graus_para_bussola(p.onda_direcao_graus),
+                        "vento": v_kmh,
+                        "rajada": r_kmh,
+                        "potencia": pot,
+                        "mare": mar,
                     })
 
-            ranking.append({
-                "id": pico.id,
-                "nome": pico.nome,
-                "cidade": f"{pico.cidade.nome}, {pico.cidade.estado.sigla}",
-                "score": avaliacao["score"],
-                "selo_hero": avaliacao["selo_hero"],
-                                "badge_hex": avaliacao["badge_hex"],
-                "traducao_1_linha": avaliacao["traducao_1_linha"],
-                "equipamento_curto": avaliacao["equipamento_curto"],
-                "alerta_hero": avaliacao["alerta_hero"],
-                "melhor_horario_texto": melhor_horario_texto,
-                "melhor_idx": melhor_idx,
-                "onda_atual": onda_atual,
-                "onda_bussola": graus_para_bussola(prev_atual.onda_direcao_graus),
-                "vento_atual": float(prev_atual.vento_velocidade_kmh or 0),
-                "rajada_atual": float(prev_atual.vento_rajada_kmh or 0),
-                "potencia_atual": potencia_atual,
-                "mare_atual": mare_atual,
-                "pontos_horarios": pontos_horarios,
-                "resumo_semana": resumo_semana,
-                "grafico": {
-                    "labels": labels,
-                    "ondas": ondas_lista,
-                    "vento": vento_lista,
-                    "rajada": rajada_lista,
-                    "potencia": potencia_lista,
-                    "mare": mare_lista,
-                }
-            })
+                if pontos_horarios:
+                    pontos_horarios[melhor_idx]["is_melhor"] = True
+                    h_melhor = serie[melhor_idx].data_hora
+                    h_ini = timezone.localtime(h_melhor).strftime("%H:00")
+                    h_fim = (timezone.localtime(h_melhor) + timedelta(hours=2)).strftime("%H:00")
+                    melhor_horario_texto = f"Melhor horário: {h_ini} – {h_fim}"
+                else:
+                    melhor_horario_texto = "Melhor horário: Manhã"
+
+                resumo_semana = []
+                for d_info in dias_navegacao:
+                    dt_loop = (agora_local + timedelta(days=d_info["offset"])).date()
+                    lista_d_loop = prevs_por_pico_dia.get((pico.id, dt_loop), [])
+                    p_ref = next((x for x in lista_d_loop if timezone.localtime(x.data_hora).hour >= 9), None)
+                    if p_ref:
+                        av_d = calcular_score(p_ref, esporte, pico.angulo_costa, is_lagoa=is_lagoa)
+                        resumo_semana.append({
+                            "rotulo": d_info["rotulo"],
+                            "data_curta": d_info["data_curta"],
+                            "onda": float(p_ref.onda_altura_m or 0),
+                            "vento": float(p_ref.vento_velocidade_kmh or 0),
+                            "score": av_d["score"],
+                            "badge_hex": av_d["badge_hex"],
+                        })
+
+                ranking.append({
+                    "id": pico.id,
+                    "nome": pico.nome,
+                    "cidade": f"{pico.cidade.nome}, {pico.cidade.estado.sigla}",
+                    "score": avaliacao["score"],
+                    "selo_hero": avaliacao["selo_hero"],
+                    "badge_hex": avaliacao["badge_hex"],
+                    "traducao_1_linha": avaliacao["traducao_1_linha"],
+                    "equipamento_curto": avaliacao["equipamento_curto"],
+                    "alerta_hero": avaliacao["alerta_hero"],
+                    "melhor_horario_texto": melhor_horario_texto,
+                    "melhor_idx": melhor_idx,
+                    "onda_atual": onda_atual,
+                    "onda_bussola": graus_para_bussola(prev_atual.onda_direcao_graus),
+                    "vento_atual": float(prev_atual.vento_velocidade_kmh or 0),
+                    "rajada_atual": float(prev_atual.vento_rajada_kmh or 0),
+                    "potencia_atual": potencia_atual,
+                    "mare_atual": mare_atual,
+                    "pontos_horarios": pontos_horarios,
+                    "resumo_semana": resumo_semana,
+                    "grafico": {
+                        "labels": labels,
+                        "ondas": ondas_lista,
+                        "vento": vento_lista,
+                        "rajada": rajada_lista,
+                        "potencia": potencia_lista,
+                        "mare": mare_lista,
+                    }
+                })
+
+        ranking.sort(key=lambda x: x["score"], reverse=True)
+        cache.set(cache_key, ranking, 1800)
+
 
     ranking.sort(key=lambda x: x["score"], reverse=True)
     top5 = ranking[:5]
