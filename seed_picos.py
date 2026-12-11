@@ -40,13 +40,23 @@ PICOS_INICIAIS = [
     ("PI", "Piauí", "Cajueiro da Praia", "Barra Grande (Kite)", -2.9234, -41.4048, 95),
 ]
 
+
+# Remove eventuais picos duplicados (mesma cidade e mesmo nome)
+vistos = set()
+for p in Pico.objects.order_by("id"):
+    chave = (p.cidade_id, p.nome.strip().lower())
+    if chave in vistos:
+        p.delete()
+    else:
+        vistos.add(chave)
+
 for uf, nome_uf, nome_cid, nome_pico, lat, lon, ang in PICOS_INICIAIS:
     est, _ = Estado.objects.get_or_create(sigla=uf, defaults={"nome": nome_uf})
     cid, _ = Cidade.objects.get_or_create(estado=est, slug=slugify(nome_cid), defaults={"nome": nome_cid})
-    Pico.objects.get_or_create(
-        cidade=cid,
-        nome=nome_pico,
-        defaults={"latitude": lat, "longitude": lon, "angulo_costa": ang, "ativo": True},
-    )
+    pico_ex = Pico.objects.filter(cidade=cid, nome=nome_pico).first()
+    if pico_ex:
+        Pico.objects.filter(pk=pico_ex.pk).update(latitude=lat, longitude=lon, angulo_costa=ang, ativo=True)
+    else:
+        Pico.objects.create(cidade=cid, nome=nome_pico, latitude=lat, longitude=lon, angulo_costa=ang, ativo=True)
 
 print(f"Seed concluído: {Pico.objects.count()} picos ativos.")

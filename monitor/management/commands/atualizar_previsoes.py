@@ -46,17 +46,23 @@ class Command(BaseCommand):
         for uf, est_nome, cid_nome, cid_slug, pico_nome, pico_slug, lat, lon, angulo in CATALOGO_NACIONAL:
             estado, _ = Estado.objects.get_or_create(sigla=uf, defaults={"nome": est_nome})
             cidade, _ = Cidade.objects.get_or_create(estado=estado, slug=cid_slug, defaults={"nome": cid_nome})
-            Pico.objects.update_or_create(
-                cidade=cidade,
-                slug=pico_slug,
-                defaults={
-                    "nome": pico_nome,
-                    "latitude": lat,
-                    "longitude": lon,
-                    "angulo_costa": angulo,
-                    "ativo": True,
-                }
-            )
+            pico_existente = Pico.objects.filter(cidade=cidade, nome=pico_nome).first()
+            if pico_existente:
+                Pico.objects.filter(pk=pico_existente.pk).update(
+                    latitude=lat, longitude=lon, angulo_costa=angulo, ativo=True
+                )
+            else:
+                Pico.objects.update_or_create(
+                    cidade=cidade,
+                    slug=pico_slug,
+                    defaults={
+                        "nome": pico_nome,
+                        "latitude": lat,
+                        "longitude": lon,
+                        "angulo_costa": angulo,
+                        "ativo": True,
+                    }
+                )
 
         picos = list(Pico.objects.filter(ativo=True).order_by("id"))
         batch_size = 20
