@@ -237,12 +237,11 @@
 
           <div id="mob-horas-strip" class="flex items-center gap-2 overflow-x-auto pb-1">
             {% for pt in p0.pontos_horarios %}
-              <button type="button" onclick="selecionarHoraMobile({{ forloop.counter0 }})"
-                      data-hidx="{{ forloop.counter0 }}"
+              <button type="button" data-hidx="{{ forloop.counter0 }}" onclick="selecionarHoraMobile(Number(this.dataset.hidx))"
                       class="mob-hora-btn shrink-0 flex flex-col items-center gap-1.5 px-2.5 py-2 rounded-2xl border transition {% if pt.is_melhor %}border-[#0284C7] bg-sky-50/70{% else %}border-slate-100 bg-slate-50/60{% endif %}">
                 <span class="text-xs font-extrabold text-slate-700">{{ pt.hora }}</span>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold text-white shadow-2xs"
-                      style="background-color: {{ pt.badge_hex }};">
+                      data-bg="{{ pt.badge_hex }}">
                   {{ pt.score|floatformat:1 }}{% if pt.is_melhor %} ★{% endif %}
                 </span>
               </button>
@@ -305,8 +304,7 @@
 
           <div class="space-y-2">
             {% for pico in top5 %}
-              <button type="button" onclick="selecionarPicoMobile({{ forloop.counter0 }})"
-                      data-mob-pidx="{{ forloop.counter0 }}"
+              <button type="button" data-mob-pidx="{{ forloop.counter0 }}" onclick="selecionarPicoMobile(Number(this.dataset.mobPidx))"
                       class="mob-pico-row w-full text-left bg-white rounded-2xl border px-3.5 py-3 shadow-2xs flex items-center justify-between gap-2 transition active:scale-[0.99] {% if forloop.first %}border-[#0284C7] ring-1 ring-[#0284C7]/30{% else %}border-slate-200/80{% endif %}">
                 <div class="min-w-0 flex items-center gap-2">
                   <span class="text-rose-500 text-xs shrink-0">📍</span>
@@ -318,7 +316,7 @@
                   </div>
                 </div>
                 <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold text-white"
-                      style="background-color: {% if pico.score >= 7.0 %}#0284C7{% else %}{{ pico.badge_hex }}{% endif %};">
+                      data-bg="{% if pico.score >= 7.0 %}#0284C7{% else %}{{ pico.badge_hex }}{% endif %}">
                   {{ pico.score|floatformat:1 }}
                 </span>
               </button>
@@ -1202,6 +1200,9 @@ function salvarAlertaMobile() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("[data-bg]").forEach(el => {
+    if (el.dataset.bg) el.style.backgroundColor = el.dataset.bg;
+  });
   setUnidadeVentoMobile(MOB_UNIDADE);
 });
 
