@@ -49,7 +49,9 @@ def dashboard(request):
             "offset": d,
             "rotulo": rotulo,
             "data_curta": dt_d.strftime("%d/%m"),
-      pico_ids = [p.id for p in picos]
+        })
+
+    pico_ids = [p.id for p in picos]
     cache_key = f"dash_rank:{esporte}:{dia_offset}:{estado_sel}:{cidade_sel}:{busca_q.strip().lower()}:{agora_local.strftime('%Y%m%d%H')}"
     ranking = cache.get(cache_key)
 
