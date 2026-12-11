@@ -207,5 +207,8 @@ def cron_atualizar(request):
     token_esperado = os.environ.get("CRON_TOKEN", "marecerta2026")
     if request.GET.get("token") != token_esperado:
         return JsonResponse({"erro": "Token inválido"}, status=403)
-    call_command("atualizar_previsoes")
-    return JsonResponse({"status": "Previsões atualizadas com sucesso!"})
+    try:
+        call_command("atualizar_previsoes")
+        return JsonResponse({"status": "Previsões atualizadas com sucesso!"})
+    except Exception as exc:
+        return JsonResponse({"erro": str(exc)}, status=500)
