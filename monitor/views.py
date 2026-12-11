@@ -200,15 +200,28 @@ def dashboard(request):
 
 
 import os
+import threading
 from django.http import JsonResponse
 from django.core.management import call_command
 
+_ATUALIZACAO_EM_ANDAMENTO = False
+
+def _rodar_atualizacao_bg():
+    global _ATUALIZACAO_EM_ANDAMENTO
+    try:
+        call_command("atualizar_previsoes")
+    except Exception as exc:
+        print(f"Erro na atualização em segundo plano: {exc}")
+    finally:
+        _ATUALIZACAO_EM_ANDAMENTO = False
+
 def cron_atualizar(request):
+    global _ATUALIZACAO_EM_ANDAMENTO
     token_esperado = os.environ.get("CRON_TOKEN", "marecerta2026")
     if request.GET.get("token") != token_esperado:
         return JsonResponse({"erro": "Token inválido"}, status=403)
-    try:
-        call_command("atualizar_previsoes")
-        return JsonResponse({"status": "Previsões atualizadas com sucesso!"})
-    except Exception as exc:
-        return JsonResponse({"erro": str(exc)}, status=500)
+    if _ATUALIZACAO_EM_ANDAMENTO:
+        return JsonResponse({"status": "Atualização já está em andamento em segundo plano."})
+    _ATUALIZACAO_EM_ANDAMENTO = True
+    threading.Thread(target=_rodar_atualizacao_bg, daemon=True).start()
+    return JsonResponse({"status": "Atualização iniciada em segundo plano!"})
