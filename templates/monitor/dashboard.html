@@ -2659,6 +2659,214 @@ setTimeout(desenharCurvasMareAtivas, 80);
   window.addEventListener("resize", atualizarCurvasAgora);
 })();
 </script>
+
+<script>
+(function() {
+  function forcarDesenhoCanvasTecnicos(pico) {
+    if (!pico || typeof Chart === "undefined") return;
+    const graf = pico.grafico || {};
+    const labels = Array.isArray(graf.labels) && graf.labels.length ? graf.labels : ["06h","09h","12h","15h","18h","21h"];
+    const ehLagoa = Boolean(pico.is_lagoa) || (pico.nome || "").toLowerCase().includes("lagoa");
+
+    // 1. Altura das ondas
+    const cWave = document.getElementById("waveChart");
+    if (cWave) {
+      const existingW = Chart.getChart(cWave);
+      if (existingW) existingW.destroy();
+      if (typeof waveChartInstance !== "undefined" && waveChartInstance) {
+        try { waveChartInstance.destroy(); } catch(e) {}
+      }
+      const ondasData = ehLagoa ? labels.map(() => 0) : (Array.isArray(graf.ondas) ? graf.ondas : []);
+      window.waveChartInstance = new Chart(cWave, {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [{
+            data: ondasData,
+            backgroundColor: "#4FA3C7",
+            borderRadius: 6,
+            barPercentage: 0.65
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+            y: {
+              beginAtZero: true,
+              suggestedMax: 2.0,
+              border: { display: false },
+              ticks: {
+                font: { size: 9 },
+                stepSize: 0.4,
+                callback: (v) => {
+                  if (Math.abs(v - 0.4) < 0.05) return "No joelho (0.4m)";
+                  if (Math.abs(v - 0.8) < 0.05) return "Na cintura (0.8m)";
+                  if (Math.abs(v - 1.2) < 0.05) return "No peito (1.2m)";
+                  if (Math.abs(v - 1.6) < 0.05) return "Na cabeça (1.8m)";
+                  return "";
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // 2. Vento & Rajadas
+    const cWind = document.getElementById("windChart");
+    if (cWind) {
+      const existingWi = Chart.getChart(cWind);
+      if (existingWi) existingWi.destroy();
+      if (typeof windChartInstance !== "undefined" && windChartInstance) {
+        try { windChartInstance.destroy(); } catch(e) {}
+      }
+      const unAtual = (typeof getUnidadeVentoAtiva === "function") ? getUnidadeVentoAtiva() : "kmh";
+      const fator = unAtual === "kt" ? (1 / 1.852) : 1;
+      const vRaw = Array.isArray(graf.vento) ? graf.vento : [];
+      const rRaw = Array.isArray(graf.rajada) ? graf.rajada : [];
+      const vSerie = vRaw.map(v => +(Number(v || 0) * fator).toFixed(1));
+      const deltaRajada = rRaw.map((r, i) => +Math.max(0, (Number(r || 0) - Number(vRaw[i] || 0)) * fator).toFixed(1));
+
+      window.windChartInstance = new Chart(cWind, {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [
+            { label: "Vento constante", data: vSerie, backgroundColor: "#2185B8", borderRadius: 4, barPercentage: 0.65 },
+            { label: "Rajadas", data: deltaRajada, backgroundColor: "#F59E0B", borderRadius: 4, barPercentage: 0.65 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10 } } },
+            y: { stacked: true, beginAtZero: true, border: { display: false }, ticks: { display: false }, grid: { color: "#e2e8f0" } }
+          }
+        }
+      });
+    }
+
+    // 3. Tabela de Marés
+    const cTide = document.getElementById("tideChart");
+    if (cTide) {
+      const existingTi = Chart.getChart(cTide);
+      if (existingTi) existingTi.destroy();
+      if (typeof tideChartInstance !== "undefined" && tideChartInstance) {
+        try { tideChartInstance.destroy(); } catch(e) {}
+      }
+      const maresData = Array.isArray(graf.mare) ? graf.mare : [];
+      window.tideChartInstance = new Chart(cTide, {
+        type: "line",
+        data: {
+          labels: labels,
+          datasets: [{
+            data: maresData,
+            borderColor: "#2185B8",
+            borderWidth: 2.5,
+            pointBackgroundColor: "#F59E0B",
+            pointBorderColor: "#ffffff",
+            pointRadius: 4,
+            fill: true,
+            backgroundColor: "rgba(2, 132, 199, 0.16)",
+            tension: 0.45
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, suggestedMax: 2.6, display: false }
+          }
+        }
+      });
+    }
+  }
+
+  window.forcarDesenhoCanvasTecnicos = forcarDesenhoCanvasTecnicos;
+
+  // Delegação global de cliques para garantir resposta imediata no Mobile e Desktop
+  document.addEventListener("click", function(ev) {
+    // A. Clique em Outras Praias no Mobile
+    const btnMobPico = ev.target.closest(".mob-pico-row");
+    if (btnMobPico) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const idx = Number(btnMobPico.dataset.mobPidx);
+      if (typeof selecionarPicoMobile === "function") {
+        selecionarPicoMobile(idx);
+      }
+      const gaveta = document.getElementById("gaveta-detalhes-tecnicos");
+      if (gaveta && !gaveta.classList.contains("hidden") && typeof TOP5_DATA !== "undefined" && TOP5_DATA[idx]) {
+        setTimeout(() => forcarDesenhoCanvasTecnicos(TOP5_DATA[idx]), 60);
+      }
+      return;
+    }
+
+    // B. Clique no botão "Ver detalhes técnicos (altura, período e gráficos)"
+    const btnTec = ev.target.closest("#btn-detalhes-tecnicos");
+    if (btnTec) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const gaveta = document.getElementById("gaveta-detalhes-tecnicos");
+      const txt = document.getElementById("btn-detalhes-tecnicos-txt");
+      const seta = document.getElementById("btn-detalhes-tecnicos-seta");
+      if (!gaveta) return;
+
+      const abrir = gaveta.classList.contains("hidden");
+      gaveta.classList.toggle("hidden", !abrir);
+      btnTec.setAttribute("aria-expanded", abrir ? "true" : "false");
+      if (txt) {
+        txt.textContent = abrir
+          ? "Ocultar detalhes técnicos (altura, período e gráficos)"
+          : "Ver detalhes técnicos (altura, período e gráficos)";
+      }
+      if (seta) seta.style.transform = abrir ? "rotate(180deg)" : "rotate(0deg)";
+
+      if (abrir) {
+        const idxAtivo = (typeof window.innerWidth !== "undefined" && window.innerWidth < 1024 && typeof MOB_PICO_IDX !== "undefined")
+          ? MOB_PICO_IDX
+          : 0;
+        const picoAlvo = (typeof picoAtualObj !== "undefined" && picoAtualObj)
+          ? picoAtualObj
+          : (typeof TOP5_DATA !== "undefined" ? (TOP5_DATA[idxAtivo] || TOP5_DATA[0]) : null);
+
+        if (picoAlvo) {
+          if (typeof renderizarGraficos === "function") {
+            try { renderizarGraficos(picoAlvo); } catch(e) {}
+          }
+          setTimeout(() => forcarDesenhoCanvasTecnicos(picoAlvo), 60);
+        }
+        gaveta.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      return;
+    }
+
+    // C. Clique nas abas internas do painel técnico ou na barra inferior "Gráficos"
+    const btnAbaTec = ev.target.closest(".tec-tab-btn, [data-mob-nav='graficos']");
+    if (btnAbaTec) {
+      const idxAtivo = (typeof window.innerWidth !== "undefined" && window.innerWidth < 1024 && typeof MOB_PICO_IDX !== "undefined")
+        ? MOB_PICO_IDX
+        : 0;
+      const picoAlvo = (typeof picoAtualObj !== "undefined" && picoAtualObj)
+        ? picoAtualObj
+        : (typeof TOP5_DATA !== "undefined" ? (TOP5_DATA[idxAtivo] || TOP5_DATA[0]) : null);
+      if (picoAlvo) {
+        setTimeout(() => forcarDesenhoCanvasTecnicos(picoAlvo), 80);
+      }
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
 }
