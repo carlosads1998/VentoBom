@@ -368,7 +368,7 @@
           <div class="space-y-1.5">
             {% for pico in top5 %}
               <button type="button" data-mob-pidx="{{ forloop.counter0 }}" onclick="selecionarPicoMobile(Number(this.dataset.mobPidx))"
-                      class="mob-pico-row w-full text-left bg-slate-50/70 hover:bg-sky-50/50 rounded-2xl border border-slate-200/80 px-3 py-2.5 items-center justify-between gap-2 transition active:scale-[0.99] {% if forloop.first %}hidden{% else %}flex{% endif %}">
+                      class="mob-pico-row cursor-pointer touch-manipulation select-none w-full text-left bg-slate-50/70 hover:bg-sky-50/50 rounded-2xl border border-slate-200/80 px-3 py-2.5 items-center justify-between gap-2 transition active:scale-[0.99] {% if forloop.first %}hidden{% else %}flex{% endif %}">
                 <div class="min-w-0 flex items-center gap-2">
                   <span class="text-rose-500 text-xs shrink-0">📍</span>
                   <div class="min-w-0">
@@ -2073,14 +2073,16 @@ function selecionarHoraMobile(hIdx) {
 }
 
 function selecionarPicoMobile(idx) {
-  if (typeof TOP5_DATA === "undefined" || !TOP5_DATA[idx]) return;
-  MOB_PICO_IDX = idx;
-  const pico = TOP5_DATA[idx];
-  const ehLag = ehPicoLagoaObj(pico);
+  if (typeof TOP5_DATA === "undefined" || !Array.isArray(TOP5_DATA) || !TOP5_DATA[idx]) return;
+  MOB_PICO_IDX = Number(idx);
+  const pico = TOP5_DATA[MOB_PICO_IDX];
+  picoAtualObj = pico;
+
+  const ehLag = typeof ehPicoLagoaObj === "function" ? ehPicoLagoaObj(pico) : Boolean(pico.is_lagoa);
   const hIdx = Number.isFinite(Number(pico.melhor_idx)) ? Number(pico.melhor_idx) : 0;
   const pt = (Array.isArray(pico.pontos_horarios) && pico.pontos_horarios[hIdx]) ? pico.pontos_horarios[hIdx] : {};
 
-  // 1. Cabeçalho e pontuação do banner principal
+  // 1. Cabeçalho e pontuação do banner principal mobile
   const espAtual = (new URLSearchParams(window.location.search).get("esporte") || "surf").replace(/^./, c => c.toUpperCase());
   const elNome = document.getElementById("mob-hero-nome");
   const elCid = document.getElementById("mob-hero-cidade");
@@ -2099,15 +2101,17 @@ function selecionarPicoMobile(idx) {
   if (elFrase) elFrase.textContent = pico.traducao_1_linha || pt.traducao_1_linha || "";
   if (elJanela) elJanela.textContent = pico.melhor_horario_texto || "";
   if (elMotivo) elMotivo.textContent = pico.motivo_nota || pt.motivo_nota || pico.traducao_1_linha || "";
-  if (elAlerta) elAlerta.textContent = ehLag
-    ? "Lagoa de água lisa (flatwater) • Espaço amplo e vento limpo na janela principal."
-    : (pico.alerta_hero || pt.alerta_hero || "");
-
-  if (typeof aplicarTemaHeroMobile === "function") {
-    aplicarTemaHeroMobile(notaFinal);
+  if (elAlerta) {
+    elAlerta.textContent = ehLag
+      ? "Lagoa de água lisa (flatwater) • Espaço amplo e vento limpo na janela principal."
+      : (pico.alerta_hero || pt.alerta_hero || "");
   }
 
-  // 2. Métricas internas (coerentes com lagoa vs praia oceânica)
+  try {
+    if (typeof aplicarTemaHeroMobile === "function") aplicarTemaHeroMobile(notaFinal);
+  } catch (e) {}
+
+  // 2. Métricas internas (Ondulação/Superfície, Vento e Maré/Ambiente)
   const elOndaLbl = document.getElementById("mob-hero-m-onda-lbl");
   const elMOnda = document.getElementById("mob-hero-m-onda");
   const elMOndaSub = document.getElementById("mob-hero-m-onda-sub");
@@ -2126,34 +2130,44 @@ function selecionarPicoMobile(idx) {
 
   if (elOndaLbl) elOndaLbl.textContent = ehLag ? "Superfície" : "Ondulação";
   if (elMOnda) elMOnda.textContent = ehLag ? "Água lisa" : `${numSeguro(pt.onda, numSeguro(pico.onda_atual, 0)).toFixed(1)} m`;
-  if (elMOndaSub) elMOndaSub.textContent = ehLag
-    ? "Lagoa sem ondas"
-    : `${pt.onda_bussola || pico.onda_bussola || ""} • ${pt.periodo || pico.periodo_atual || 0}s • ${numSeguro(pt.potencia, numSeguro(pico.potencia_atual, 0)).toFixed(0)} kW/m`;
+  if (elMOndaSub) {
+    elMOndaSub.textContent = ehLag
+      ? "Lagoa sem ondas"
+      : `${pt.onda_bussola || pico.onda_bussola || ""} • ${pt.periodo || pico.periodo_atual || 0}s • ${numSeguro(pt.potencia, numSeguro(pico.potencia_atual, 0)).toFixed(0)} kW/m`;
+  }
 
   if (elMVento) elMVento.textContent = vObj.principal;
   if (elMVentoSub) elMVentoSub.textContent = `${pt.vento_frase || "Vento alinhado"} • ${vObj.desc}`;
 
   if (elMareLbl) elMareLbl.textContent = ehLag ? "Ambiente" : "Maré";
-  if (elMMare) elMMare.textContent = ehLag
-    ? "Água doce"
-    : String(pt.mare_frase || "Estável").split(" (")[0];
-  if (elMMareSub) elMMareSub.textContent = ehLag
-    ? "Sem variação de maré oceânica"
-    : (pico.mare_extremos_txt || "Variação normal do dia");
-
-  if (elChartTit) elChartTit.textContent = ehLag
-    ? "Condição da Lagoa ao Longo do Dia"
-    : "Altura da Maré (Evolução do Dia)";
-
-  // 3. Atualiza o gráfico interno (curva de maré ou estado estável da lagoa)
-  if (typeof renderizarCurvaMareHero === "function") {
-    renderizarCurvaMareHero("mob-hero-mare-svg", pico, hIdx);
+  if (elMMare) {
+    elMMare.textContent = ehLag
+      ? "Água doce"
+      : String(pt.mare_frase || "Estável").split(" (")[0];
+  }
+  if (elMMareSub) {
+    elMMareSub.textContent = ehLag
+      ? "Sem variação de maré oceânica"
+      : (pico.mare_extremos_txt || "Variação normal do dia");
   }
 
-  // 4. Oculta da lista o pico já ativo no banner e exibe os demais
+  if (elChartTit) {
+    elChartTit.textContent = ehLag
+      ? "Condição da Lagoa ao Longo do Dia"
+      : "Altura da Maré (Evolução do Dia)";
+  }
+
+  // 3. Atualiza o gráfico SVG da maré / lagoa
+  try {
+    if (typeof renderizarCurvaMareHero === "function") {
+      renderizarCurvaMareHero("mob-hero-mare-svg", pico, hIdx);
+    }
+  } catch (e) {}
+
+  // 4. Oculta da lista o pico ativo no banner e exibe os demais
   document.querySelectorAll(".mob-pico-row").forEach((row) => {
     const rIdx = Number(row.dataset.mobPidx);
-    if (rIdx === idx) {
+    if (rIdx === MOB_PICO_IDX) {
       row.classList.add("hidden");
       row.classList.remove("flex");
     } else {
@@ -2162,17 +2176,26 @@ function selecionarPicoMobile(idx) {
     }
   });
 
-  // 5. Atualiza também a gaveta técnica caso esteja aberta
-  if (typeof renderizarGraficos === "function") {
-    renderizarGraficos(pico);
-  }
+  // 5. Atualiza relatos, ranking e painel técnico para o novo pico
+  try {
+    if (typeof renderizarCheckins === "function") renderizarCheckins(pico);
+    if (typeof carregarRankingRiders === "function") carregarRankingRiders();
+    if (typeof renderizarGraficos === "function") renderizarGraficos(pico);
+  } catch (e) {}
 
-  // 6. Rolagem suave até o cartão principal
+  // 6. Rola suavemente até o banner principal
   const heroCard = document.getElementById("mob-hero-card");
   if (heroCard) {
-    heroCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    heroCard.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 }
+
+document.querySelectorAll(".mob-pico-row").forEach((btn) => {
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    selecionarPicoMobile(Number(btn.dataset.mobPidx));
+  });
+});
 
 function alternarGraficosMobile(forcarAbrir = false) {
   alternarPainelTecnicoUnificado(forcarAbrir ? true : null);
