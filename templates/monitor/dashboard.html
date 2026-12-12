@@ -2867,6 +2867,177 @@ setTimeout(desenharCurvasMareAtivas, 80);
   }, true);
 })();
 </script>
+
+<script>
+(function() {
+  function obterPicoMobileAtual() {
+    if (typeof TOP5_DATA === "undefined" || !Array.isArray(TOP5_DATA) || !TOP5_DATA.length) return null;
+    const idx = (typeof MOB_PICO_IDX !== "undefined" && TOP5_DATA[MOB_PICO_IDX]) ? MOB_PICO_IDX : 0;
+    return TOP5_DATA[idx];
+  }
+
+  function desenharGraficosMobileForcado(pico) {
+    if (!pico || typeof Chart === "undefined") return;
+    const gaveta = document.getElementById("gaveta-detalhes-tecnicos");
+    if (!gaveta || gaveta.classList.contains("hidden")) return;
+
+    const graf = pico.grafico || {};
+    const pts = Array.isArray(pico.pontos_horarios) ? pico.pontos_horarios : [];
+    const labels = (Array.isArray(graf.labels) && graf.labels.length)
+      ? graf.labels
+      : (pts.length ? pts.map(p => p.hora || "") : ["06h", "09h", "12h", "15h", "18h", "21h"]);
+
+    const ehLagoa = Boolean(pico.is_lagoa) || String(pico.nome || "").toLowerCase().includes("lagoa");
+    const ondasArr = ehLagoa
+      ? labels.map(() => 0)
+      : ((Array.isArray(graf.ondas) && graf.ondas.length) ? graf.ondas : pts.map(p => Number(p.onda || 0)));
+    const ventoArr = (Array.isArray(graf.vento) && graf.vento.length)
+      ? graf.vento
+      : pts.map(p => Number(p.vento || 0));
+    const rajadaArr = (Array.isArray(graf.rajada) && graf.rajada.length)
+      ? graf.rajada
+      : pts.map((p, i) => Number(p.rajada || ventoArr[i] || 0));
+    const mareArr = (Array.isArray(graf.mare) && graf.mare.length)
+      ? graf.mare
+      : pts.map(p => Number(p.mare || 0));
+
+    const cWave = document.getElementById("waveChart");
+    if (cWave) {
+      const prev = Chart.getChart(cWave);
+      if (prev) prev.destroy();
+      new Chart(cWave, {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [{
+            data: ondasArr,
+            backgroundColor: "#4FA3C7",
+            borderRadius: 6,
+            barPercentage: 0.65
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+            y: {
+              beginAtZero: true,
+              suggestedMax: 2.0,
+              border: { display: false },
+              ticks: {
+                font: { size: 9 },
+                stepSize: 0.4,
+                callback: (v) => {
+                  if (Math.abs(v - 0.4) < 0.05) return "No joelho (0.4m)";
+                  if (Math.abs(v - 0.8) < 0.05) return "Na cintura (0.8m)";
+                  if (Math.abs(v - 1.2) < 0.05) return "No peito (1.2m)";
+                  if (Math.abs(v - 1.6) < 0.05) return "Na cabeça (1.8m)";
+                  return "";
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    const cWind = document.getElementById("windChart");
+    if (cWind) {
+      const prev = Chart.getChart(cWind);
+      if (prev) prev.destroy();
+      const un = (typeof MOB_UNIDADE !== "undefined") ? MOB_UNIDADE : "kmh";
+      const fator = un === "kt" ? (1 / 1.852) : 1;
+      const vSerie = ventoArr.map(v => +(Number(v || 0) * fator).toFixed(1));
+      const dRaj = rajadaArr.map((r, i) => +Math.max(0, (Number(r || 0) - Number(ventoArr[i] || 0)) * fator).toFixed(1));
+      new Chart(cWind, {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [
+            { label: "Vento constante", data: vSerie, backgroundColor: "#2185B8", borderRadius: 4, barPercentage: 0.65 },
+            { label: "Rajadas", data: dRaj, backgroundColor: "#F59E0B", borderRadius: 4, barPercentage: 0.65 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10 } } },
+            y: { stacked: true, beginAtZero: true, border: { display: false }, ticks: { display: false }, grid: { color: "#e2e8f0" } }
+          }
+        }
+      });
+    }
+
+    const cTide = document.getElementById("tideChart");
+    if (cTide) {
+      const prev = Chart.getChart(cTide);
+      if (prev) prev.destroy();
+      new Chart(cTide, {
+        type: "line",
+        data: {
+          labels: labels,
+          datasets: [{
+            data: mareArr,
+            borderColor: "#2185B8",
+            borderWidth: 2.5,
+            pointBackgroundColor: "#F59E0B",
+            pointBorderColor: "#ffffff",
+            pointRadius: 4,
+            fill: true,
+            backgroundColor: "rgba(2, 132, 199, 0.16)",
+            tension: 0.45
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, suggestedMax: 2.6, display: false }
+          }
+        }
+      });
+    }
+  }
+
+  document.addEventListener("click", function(ev) {
+    const row = ev.target.closest(".mob-pico-row");
+    if (row) {
+      const idx = Number(row.getAttribute("data-mob-pidx"));
+      if (typeof TOP5_DATA !== "undefined" && TOP5_DATA[idx]) {
+        window.MOB_PICO_IDX = idx;
+        if (typeof selecionarPicoMobile === "function") {
+          try { selecionarPicoMobile(idx); } catch (e) {}
+        }
+        const pico = TOP5_DATA[idx];
+        const nomeEl = document.getElementById("mob-hero-nome");
+        const scoreEl = document.getElementById("mob-hero-score");
+        const fraseEl = document.getElementById("mob-hero-frase");
+        if (nomeEl && pico.nome) nomeEl.textContent = pico.nome;
+        if (scoreEl && pico.score !== undefined) scoreEl.textContent = Number(pico.score).toFixed(1);
+        if (fraseEl && pico.traducao_1_linha) fraseEl.textContent = pico.traducao_1_linha;
+        setTimeout(() => desenharGraficosMobileForcado(pico), 150);
+      }
+      return;
+    }
+
+    if (ev.target.closest("#btn-detalhes-tecnicos") || ev.target.closest("[data-mob-nav='graficos']") || ev.target.closest(".tec-tab-btn")) {
+      setTimeout(() => {
+        const pico = obterPicoMobileAtual();
+        desenharGraficosMobileForcado(pico);
+      }, 150);
+    }
+  });
+})();
+</script>
 </body>
 </html>
 }
