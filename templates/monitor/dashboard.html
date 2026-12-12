@@ -79,6 +79,23 @@
 
 </style>
 
+<style id="swellnow-mob-select-fix">
+@media (max-width: 767px) {
+  #mob-hero-card,
+  #mob-hero-card > div:first-child {
+    overflow: visible !important;
+  }
+  #mob-pico-dropdown-menu {
+    z-index: 9999 !important;
+    pointer-events: auto !important;
+  }
+  #mob-pico-dropdown-menu .mob-pico-opt {
+    pointer-events: auto !important;
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+}
+</style>
 </head>
 <body data-esporte-srv="{{ esporte|default:'kite' }}" class="bg-[#F4F7FA] text-slate-800 font-sans antialiased">
 
@@ -4032,6 +4049,98 @@ setTimeout(desenharCurvasMareAtivas, 80);
   }
   window.addEventListener("load", refreshMare);
   window.addEventListener("resize", refreshMare);
+})();
+</script>
+<script id="swellnow-mob-troca-direta">
+(function() {
+  function getLista() {
+    if (Array.isArray(window.TOP5_DATA) && window.TOP5_DATA.length) return window.TOP5_DATA;
+    if (Array.isArray(window.PICOS_DATA) && window.PICOS_DATA.length) return window.PICOS_DATA;
+    return [];
+  }
+
+  function setTextIfExists(id, txt) {
+    if (txt === undefined || txt === null) return;
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(txt);
+  }
+
+  function formatNota(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return String(v || "");
+    return n.toFixed(1).replace(".", ",");
+  }
+
+  function aplicarDadosNoHeroMobile(pico, idx) {
+    if (!pico) return;
+    window.PICO_SELECIONADO_MANUAL = true;
+    window.MOB_PICO_IDX = idx;
+    window.picoAtualObj = pico;
+
+    setTextIfExists("mob-hero-nome", pico.nome);
+    setTextIfExists("mob-hero-subtitulo", pico.cidade ? `${pico.cidade} • Modo ${(window.ESPORTE_ATUAL || "Surf")}` : "");
+    setTextIfExists("mob-hero-nota", formatNota(pico.score));
+    setTextIfExists("mob-hero-selo-txt", pico.selo_hero || "");
+    setTextIfExists("mob-hero-frase", pico.traducao_1_linha || "");
+    setTextIfExists("mob-hero-diagnostico-txt", pico.motivo_nota || pico.traducao_1_linha || "");
+    setTextIfExists("mob-hero-alerta-txt", pico.alerta_hero || "");
+    setTextIfExists("mob-hero-melhor-hora", pico.melhor_horario_texto || "");
+
+    if (pico.onda_atual !== undefined) {
+      setTextIfExists("mob-hero-onda-val", `${formatNota(pico.onda_atual)} m`);
+    }
+    if (pico.vento_atual !== undefined) {
+      setTextIfExists("mob-hero-vento-val", `${Math.round(Number(pico.vento_atual) || 0)} km/h`);
+    }
+    if (pico.mare_extremos_txt) {
+      setTextIfExists("mob-hero-mare-extremos", pico.mare_extremos_txt);
+    }
+
+    document.querySelectorAll("#mob-pico-dropdown-menu .mob-pico-opt").forEach((btn) => {
+      const bIdx = parseInt(btn.getAttribute("data-mob-pidx") || btn.getAttribute("data-index") || "-1", 10);
+      const ativo = bIdx === idx;
+      btn.setAttribute("aria-selected", ativo ? "true" : "false");
+    });
+
+    const menu = document.getElementById("mob-pico-dropdown-menu");
+    if (menu) {
+      menu.classList.add("hidden");
+      menu.style.display = "none";
+    }
+
+    if (typeof window.renderizarCurvaMareHero === "function") {
+      try {
+        window.renderizarCurvaMareHero("mob-hero-mare-svg", pico, pico.agora_idx_mare ?? (pico.melhor_idx || 0));
+      } catch (e) {}
+    }
+    if (typeof window.carregarRelatosPico === "function" && pico.id) {
+      try { window.carregarRelatosPico(pico.id); } catch (e) {}
+    }
+  }
+
+  window.selecionarPicoMobile = function(idx) {
+    const lista = getLista();
+    const i = parseInt(idx, 10);
+    if (!Number.isFinite(i) || i < 0 || !lista[i]) return;
+    aplicarDadosNoHeroMobile(lista[i], i);
+  };
+
+  window.escolherPicoDoDropdownMobile = window.selecionarPicoMobile;
+
+  function onEscolhaMobile(ev) {
+    const opt = ev.target.closest("#mob-pico-dropdown-menu .mob-pico-opt, .mob-pico-opt");
+    if (!opt) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const rawIdx = opt.getAttribute("data-mob-pidx") ?? opt.getAttribute("data-index");
+    const idx = parseInt(rawIdx, 10);
+    if (Number.isFinite(idx) && idx >= 0) {
+      window.selecionarPicoMobile(idx);
+    }
+  }
+
+  document.addEventListener("click", onEscolhaMobile, true);
+  document.addEventListener("touchend", onEscolhaMobile, { capture: true, passive: false });
 })();
 </script>
 </body>
