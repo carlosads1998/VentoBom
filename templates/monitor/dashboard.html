@@ -942,10 +942,28 @@
 
   {{ top5|json_script:"top5-data" }}
   <script>
-    const TOP5_DATA = JSON.parse(document.getElementById("top5-data").textContent);
+    window.TOP5_DATA = JSON.parse(document.getElementById("top5-data").textContent || "[]"); var TOP5_DATA = window.TOP5_DATA;
   </script>
   <div id="todos-picos-data" class="hidden">{{ todos_picos_json }}</div>
 <script type="text/javascript">
+
+function _num(v, fb = 0) {
+  if (v === null || v === undefined || v === "" || v === "None") return fb;
+  const n = typeof v === "number" ? v : parseFloat(String(v).replace(",", "."));
+  return Number.isFinite(n) ? n : fb;
+}
+function _ehLagoa(pico) {
+  if (!pico) return false;
+  if (pico.is_lagoa) return true;
+  const txt = `${pico.nome || ""} ${pico.tipo_fundo || ""} ${pico.alerta_hero || ""}`.toLowerCase();
+  return txt.includes("lagoa") || txt.includes("flatwater");
+}
+function _unidadeAtiva() {
+  if (typeof MOB_UNIDADE !== "undefined" && MOB_UNIDADE) return MOB_UNIDADE;
+  if (typeof unidadeVento !== "undefined" && unidadeVento) return unidadeVento;
+  return "kmh";
+}
+
 let waveChartInstance = null, windChartInstance = null, tideChartInstance = null;
 let picoAtualObj = null;
 let idxHoraAtual = 0;
@@ -1003,7 +1021,7 @@ function atualizarHoraNoHero(idxHora) {
   if (!picoAtualObj || !picoAtualObj.pontos_horarios || !picoAtualObj.pontos_horarios[idxHora]) return;
   const h = picoAtualObj.pontos_horarios[idxHora];
 
-  document.getElementById("scrubber-hora-badge").innerText = h.hora;
+  const _sb = document.getElementById("scrubber-hora-badge"); if (_sb) _sb.innerText = h.hora || "";
   document.getElementById("hero-nota").innerHTML = `${h.score}<span class="text-2xl font-semibold opacity-80">/10</span>`;
   document.getElementById("hero-selo").innerText = `● ${h.selo_hero}`;
   document.getElementById("hero-frase").innerText = h.traducao_1_linha;
@@ -1013,10 +1031,10 @@ function atualizarHoraNoHero(idxHora) {
   const heroCard = document.getElementById("hero-card");
   if (heroCard) heroCard.style.backgroundColor = h.badge_hex;
 
-  document.getElementById("trad-vento").innerText = formatarVentoNaUnidade(h.vento, h.rajada, unidadeVento).desc;
-  document.getElementById("trad-direcao").innerText = h.vento_frase;
-  document.getElementById("trad-ondas").innerText = h.altura_corpo;
-  document.getElementById("trad-mare").innerText = h.mare_frase;
+  const _tv = document.getElementById("trad-vento"); if (_tv) _tv.innerText = formatarVentoNaUnidade(h.vento, h.rajada, unidadeVento).desc;
+  const _td = document.getElementById("trad-direcao"); if (_td) _td.innerText = h.vento_frase;
+  const _to = document.getElementById("trad-ondas"); if (_to) _to.innerText = h.altura_corpo;
+  const _tm = document.getElementById("trad-mare"); if (_tm) _tm.innerText = h.mare_frase;
 
   atualizarPainelTecnico();
 
@@ -2662,221 +2680,27 @@ setTimeout(desenharCurvasMareAtivas, 80);
 
 <script>
 (function() {
-  function forcarDesenhoCanvasTecnicos(pico) {
-    if (!pico || typeof Chart === "undefined") return;
-    const graf = pico.grafico || {};
-    const labels = Array.isArray(graf.labels) && graf.labels.length ? graf.labels : ["06h","09h","12h","15h","18h","21h"];
-    const ehLagoa = Boolean(pico.is_lagoa) || (pico.nome || "").toLowerCase().includes("lagoa");
-
-    // 1. Altura das ondas
-    const cWave = document.getElementById("waveChart");
-    if (cWave) {
-      const existingW = Chart.getChart(cWave);
-      if (existingW) existingW.destroy();
-      if (typeof waveChartInstance !== "undefined" && waveChartInstance) {
-        try { waveChartInstance.destroy(); } catch(e) {}
-      }
-      const ondasData = ehLagoa ? labels.map(() => 0) : (Array.isArray(graf.ondas) ? graf.ondas : []);
-      window.waveChartInstance = new Chart(cWave, {
-        type: "bar",
-        data: {
-          labels: labels,
-          datasets: [{
-            data: ondasData,
-            backgroundColor: "#4FA3C7",
-            borderRadius: 6,
-            barPercentage: 0.65
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
-            y: {
-              beginAtZero: true,
-              suggestedMax: 2.0,
-              border: { display: false },
-              ticks: {
-                font: { size: 9 },
-                stepSize: 0.4,
-                callback: (v) => {
-                  if (Math.abs(v - 0.4) < 0.05) return "No joelho (0.4m)";
-                  if (Math.abs(v - 0.8) < 0.05) return "Na cintura (0.8m)";
-                  if (Math.abs(v - 1.2) < 0.05) return "No peito (1.2m)";
-                  if (Math.abs(v - 1.6) < 0.05) return "Na cabeça (1.8m)";
-                  return "";
-                }
-              }
-            }
-          }
-        }
-      });
-    }
-
-    // 2. Vento & Rajadas
-    const cWind = document.getElementById("windChart");
-    if (cWind) {
-      const existingWi = Chart.getChart(cWind);
-      if (existingWi) existingWi.destroy();
-      if (typeof windChartInstance !== "undefined" && windChartInstance) {
-        try { windChartInstance.destroy(); } catch(e) {}
-      }
-      const unAtual = (typeof getUnidadeVentoAtiva === "function") ? getUnidadeVentoAtiva() : "kmh";
-      const fator = unAtual === "kt" ? (1 / 1.852) : 1;
-      const vRaw = Array.isArray(graf.vento) ? graf.vento : [];
-      const rRaw = Array.isArray(graf.rajada) ? graf.rajada : [];
-      const vSerie = vRaw.map(v => +(Number(v || 0) * fator).toFixed(1));
-      const deltaRajada = rRaw.map((r, i) => +Math.max(0, (Number(r || 0) - Number(vRaw[i] || 0)) * fator).toFixed(1));
-
-      window.windChartInstance = new Chart(cWind, {
-        type: "bar",
-        data: {
-          labels: labels,
-          datasets: [
-            { label: "Vento constante", data: vSerie, backgroundColor: "#2185B8", borderRadius: 4, barPercentage: 0.65 },
-            { label: "Rajadas", data: deltaRajada, backgroundColor: "#F59E0B", borderRadius: 4, barPercentage: 0.65 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10 } } },
-            y: { stacked: true, beginAtZero: true, border: { display: false }, ticks: { display: false }, grid: { color: "#e2e8f0" } }
-          }
-        }
-      });
-    }
-
-    // 3. Tabela de Marés
-    const cTide = document.getElementById("tideChart");
-    if (cTide) {
-      const existingTi = Chart.getChart(cTide);
-      if (existingTi) existingTi.destroy();
-      if (typeof tideChartInstance !== "undefined" && tideChartInstance) {
-        try { tideChartInstance.destroy(); } catch(e) {}
-      }
-      const maresData = Array.isArray(graf.mare) ? graf.mare : [];
-      window.tideChartInstance = new Chart(cTide, {
-        type: "line",
-        data: {
-          labels: labels,
-          datasets: [{
-            data: maresData,
-            borderColor: "#2185B8",
-            borderWidth: 2.5,
-            pointBackgroundColor: "#F59E0B",
-            pointBorderColor: "#ffffff",
-            pointRadius: 4,
-            fill: true,
-            backgroundColor: "rgba(2, 132, 199, 0.16)",
-            tension: 0.45
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
-            y: { beginAtZero: true, suggestedMax: 2.6, display: false }
-          }
-        }
-      });
-    }
+  function numSwell(v, fb = 0) {
+    if (v === null || v === undefined || v === "" || v === "None") return fb;
+    const n = typeof v === "number" ? v : parseFloat(String(v).replace(",", "."));
+    return Number.isFinite(n) ? n : fb;
   }
 
-  window.forcarDesenhoCanvasTecnicos = forcarDesenhoCanvasTecnicos;
-
-  // Delegação global de cliques para garantir resposta imediata no Mobile e Desktop
-  document.addEventListener("click", function(ev) {
-    // A. Clique em Outras Praias no Mobile
-    const btnMobPico = ev.target.closest(".mob-pico-row");
-    if (btnMobPico) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      const idx = Number(btnMobPico.dataset.mobPidx);
-      if (typeof selecionarPicoMobile === "function") {
-        selecionarPicoMobile(idx);
-      }
-      const gaveta = document.getElementById("gaveta-detalhes-tecnicos");
-      if (gaveta && !gaveta.classList.contains("hidden") && typeof TOP5_DATA !== "undefined" && TOP5_DATA[idx]) {
-        setTimeout(() => forcarDesenhoCanvasTecnicos(TOP5_DATA[idx]), 60);
-      }
-      return;
-    }
-
-    // B. Clique no botão "Ver detalhes técnicos (altura, período e gráficos)"
-    const btnTec = ev.target.closest("#btn-detalhes-tecnicos");
-    if (btnTec) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      const gaveta = document.getElementById("gaveta-detalhes-tecnicos");
-      const txt = document.getElementById("btn-detalhes-tecnicos-txt");
-      const seta = document.getElementById("btn-detalhes-tecnicos-seta");
-      if (!gaveta) return;
-
-      const abrir = gaveta.classList.contains("hidden");
-      gaveta.classList.toggle("hidden", !abrir);
-      btnTec.setAttribute("aria-expanded", abrir ? "true" : "false");
-      if (txt) {
-        txt.textContent = abrir
-          ? "Ocultar detalhes técnicos (altura, período e gráficos)"
-          : "Ver detalhes técnicos (altura, período e gráficos)";
-      }
-      if (seta) seta.style.transform = abrir ? "rotate(180deg)" : "rotate(0deg)";
-
-      if (abrir) {
-        const idxAtivo = (typeof window.innerWidth !== "undefined" && window.innerWidth < 1024 && typeof MOB_PICO_IDX !== "undefined")
-          ? MOB_PICO_IDX
-          : 0;
-        const picoAlvo = (typeof picoAtualObj !== "undefined" && picoAtualObj)
-          ? picoAtualObj
-          : (typeof TOP5_DATA !== "undefined" ? (TOP5_DATA[idxAtivo] || TOP5_DATA[0]) : null);
-
-        if (picoAlvo) {
-          if (typeof renderizarGraficos === "function") {
-            try { renderizarGraficos(picoAlvo); } catch(e) {}
-          }
-          setTimeout(() => forcarDesenhoCanvasTecnicos(picoAlvo), 60);
-        }
-        gaveta.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-      return;
-    }
-
-    // C. Clique nas abas internas do painel técnico ou na barra inferior "Gráficos"
-    const btnAbaTec = ev.target.closest(".tec-tab-btn, [data-mob-nav='graficos']");
-    if (btnAbaTec) {
-      const idxAtivo = (typeof window.innerWidth !== "undefined" && window.innerWidth < 1024 && typeof MOB_PICO_IDX !== "undefined")
-        ? MOB_PICO_IDX
-        : 0;
-      const picoAlvo = (typeof picoAtualObj !== "undefined" && picoAtualObj)
-        ? picoAtualObj
-        : (typeof TOP5_DATA !== "undefined" ? (TOP5_DATA[idxAtivo] || TOP5_DATA[0]) : null);
-      if (picoAlvo) {
-        setTimeout(() => forcarDesenhoCanvasTecnicos(picoAlvo), 80);
-      }
-    }
-  }, true);
-})();
-</script>
-
-<script>
-(function() {
-  function obterPicoMobileAtual() {
-    if (typeof TOP5_DATA === "undefined" || !Array.isArray(TOP5_DATA) || !TOP5_DATA.length) return null;
-    const idx = (typeof MOB_PICO_IDX !== "undefined" && TOP5_DATA[MOB_PICO_IDX]) ? MOB_PICO_IDX : 0;
-    return TOP5_DATA[idx];
+  function isLagoaPico(pico) {
+    if (!pico) return false;
+    if (pico.is_lagoa) return true;
+    const txt = `${pico.nome || ""} ${pico.tipo_fundo || ""} ${pico.alerta_hero || ""}`.toLowerCase();
+    return txt.includes("lagoa") || txt.includes("flatwater");
   }
 
-  function desenharGraficosMobileForcado(pico) {
+  function unidadeVentoAtual() {
+    if (typeof window !== "undefined" && window.innerWidth < 1024 && typeof MOB_UNIDADE !== "undefined") {
+      return MOB_UNIDADE;
+    }
+    return (typeof unidadeVento !== "undefined" && unidadeVento) ? unidadeVento : "kmh";
+  }
+
+  function desenharGraficosDetalhes(pico) {
     if (!pico || typeof Chart === "undefined") return;
     const gaveta = document.getElementById("gaveta-detalhes-tecnicos");
     if (!gaveta || gaveta.classList.contains("hidden")) return;
@@ -2885,36 +2709,72 @@ setTimeout(desenharCurvasMareAtivas, 80);
     const pts = Array.isArray(pico.pontos_horarios) ? pico.pontos_horarios : [];
     const labels = (Array.isArray(graf.labels) && graf.labels.length)
       ? graf.labels
-      : (pts.length ? pts.map(p => p.hora || "") : ["06h", "09h", "12h", "15h", "18h", "21h"]);
+      : (pts.length ? pts.map((p, i) => p.hora || `${6 + i * 3}h`) : ["06h", "09h", "12h", "15h", "18h", "21h"]);
 
-    const ehLagoa = Boolean(pico.is_lagoa) || String(pico.nome || "").toLowerCase().includes("lagoa");
-    const ondasArr = ehLagoa
+    const lagoa = isLagoaPico(pico);
+    const ondas = lagoa
       ? labels.map(() => 0)
-      : ((Array.isArray(graf.ondas) && graf.ondas.length) ? graf.ondas : pts.map(p => Number(p.onda || 0)));
-    const ventoArr = (Array.isArray(graf.vento) && graf.vento.length)
-      ? graf.vento
-      : pts.map(p => Number(p.vento || 0));
-    const rajadaArr = (Array.isArray(graf.rajada) && graf.rajada.length)
-      ? graf.rajada
-      : pts.map((p, i) => Number(p.rajada || ventoArr[i] || 0));
-    const mareArr = (Array.isArray(graf.mare) && graf.mare.length)
-      ? graf.mare
-      : pts.map(p => Number(p.mare || 0));
+      : ((Array.isArray(graf.ondas) && graf.ondas.length) ? graf.ondas.map(x => numSwell(x, 0)) : pts.map(p => numSwell(p.onda, 0)));
+    const ventoRaw = (Array.isArray(graf.vento) && graf.vento.length)
+      ? graf.vento.map(x => numSwell(x, 0))
+      : pts.map(p => numSwell(p.vento, 0));
+    const rajRaw = (Array.isArray(graf.rajada) && graf.rajada.length)
+      ? graf.rajada.map(x => numSwell(x, 0))
+      : pts.map((p, i) => numSwell(p.rajada, ventoRaw[i] || 0));
+    const mare = (Array.isArray(graf.mare) && graf.mare.length)
+      ? graf.mare.map(x => numSwell(x, 0))
+      : pts.map(p => numSwell(p.mare, 0));
 
+    const un = unidadeVentoAtual();
+    const fator = un === "kt" ? (1 / 1.852) : 1;
+    const unLbl = un === "kt" ? "kt" : "km/h";
+
+    const badgeUn = document.getElementById("detalhe-unidade-badge");
+    if (badgeUn) badgeUn.textContent = `Unidade: ${un === "kt" ? "Nós (kt)" : "km/h"}`;
+
+    const elOndaRes = document.getElementById("detalhe-onda-resumo");
+    if (elOndaRes) {
+      if (lagoa) {
+        elOndaRes.innerHTML = "<span>🏞️</span> <span>Água lisa • Sem ondas (Flatwater)</span>";
+      } else {
+        const maxO = ondas.length ? Math.max(...ondas) : numSwell(pico.onda_atual, 0);
+        elOndaRes.innerHTML = `<span>🌊</span> <span>Até ${maxO.toFixed(1)}m no dia • ${pico.onda_bussola || ""}</span>`;
+      }
+    }
+
+    const elVentoRes = document.getElementById("detalhe-vento-resumo");
+    if (elVentoRes) {
+      const vAtual = numSwell(pico.vento_atual, ventoRaw[0] || 0) * fator;
+      const rAtual = numSwell(pico.rajada_atual, rajRaw[0] || 0) * fator;
+      elVentoRes.innerHTML = `<span>💨</span> <span>${Math.round(vAtual)} ${unLbl} (rajadas ${Math.round(rAtual)} ${unLbl})</span>`;
+    }
+
+    const elPer = document.getElementById("detalhe-periodo-valor");
+    if (elPer) {
+      elPer.textContent = lagoa
+        ? "Lagoa de água doce • Foco em vento"
+        : `Período: ${numSwell(pico.periodo_atual, 0)}s • ${numSwell(pico.potencia_atual, 0).toFixed(0)} kW/m`;
+    }
+
+    const elMareTit = document.getElementById("detalhe-mare-titulo");
+    const elMareRes = document.getElementById("detalhe-mare-resumo");
+    if (elMareTit) elMareTit.textContent = lagoa ? "AMBIENTE DA LAGOA" : "TABELA DE MARÉS";
+    if (elMareRes) {
+      elMareRes.innerHTML = lagoa
+        ? "<span>🏞️</span> <span>Água doce • Sem variação de maré oceânica</span>"
+        : `<span>📈</span> <span>${pico.mare_extremos_txt || "Variação da maré ao longo do dia"}</span>`;
+    }
+
+    // 1. Altura das ondas
     const cWave = document.getElementById("waveChart");
     if (cWave) {
-      const prev = Chart.getChart(cWave);
-      if (prev) prev.destroy();
-      new Chart(cWave, {
+      const oldW = Chart.getChart(cWave);
+      if (oldW) oldW.destroy();
+      window.waveChartInstance = new Chart(cWave, {
         type: "bar",
         data: {
           labels: labels,
-          datasets: [{
-            data: ondasArr,
-            backgroundColor: "#4FA3C7",
-            borderRadius: 6,
-            barPercentage: 0.65
-          }]
+          datasets: [{ data: ondas, backgroundColor: "#0284C7", borderRadius: 6, barPercentage: 0.65 }]
         },
         options: {
           responsive: true,
@@ -2923,41 +2783,25 @@ setTimeout(desenharCurvasMareAtivas, 80);
           plugins: { legend: { display: false } },
           scales: {
             x: { grid: { display: false }, ticks: { font: { size: 10 } } },
-            y: {
-              beginAtZero: true,
-              suggestedMax: 2.0,
-              border: { display: false },
-              ticks: {
-                font: { size: 9 },
-                stepSize: 0.4,
-                callback: (v) => {
-                  if (Math.abs(v - 0.4) < 0.05) return "No joelho (0.4m)";
-                  if (Math.abs(v - 0.8) < 0.05) return "Na cintura (0.8m)";
-                  if (Math.abs(v - 1.2) < 0.05) return "No peito (1.2m)";
-                  if (Math.abs(v - 1.6) < 0.05) return "Na cabeça (1.8m)";
-                  return "";
-                }
-              }
-            }
+            y: { beginAtZero: true, suggestedMax: 2.0, ticks: { font: { size: 10 } } }
           }
         }
       });
     }
 
+    // 2. Vento & rajadas
     const cWind = document.getElementById("windChart");
     if (cWind) {
-      const prev = Chart.getChart(cWind);
-      if (prev) prev.destroy();
-      const un = (typeof MOB_UNIDADE !== "undefined") ? MOB_UNIDADE : "kmh";
-      const fator = un === "kt" ? (1 / 1.852) : 1;
-      const vSerie = ventoArr.map(v => +(Number(v || 0) * fator).toFixed(1));
-      const dRaj = rajadaArr.map((r, i) => +Math.max(0, (Number(r || 0) - Number(ventoArr[i] || 0)) * fator).toFixed(1));
-      new Chart(cWind, {
+      const oldWi = Chart.getChart(cWind);
+      if (oldWi) oldWi.destroy();
+      const vSerie = ventoRaw.map(v => +(v * fator).toFixed(1));
+      const dRaj = rajRaw.map((r, i) => +Math.max(0, (r - (ventoRaw[i] || 0)) * fator).toFixed(1));
+      window.windChartInstance = new Chart(cWind, {
         type: "bar",
         data: {
           labels: labels,
           datasets: [
-            { label: "Vento constante", data: vSerie, backgroundColor: "#2185B8", borderRadius: 4, barPercentage: 0.65 },
+            { label: "Vento constante", data: vSerie, backgroundColor: "#0284C7", borderRadius: 4, barPercentage: 0.65 },
             { label: "Rajadas", data: dRaj, backgroundColor: "#F59E0B", borderRadius: 4, barPercentage: 0.65 }
           ]
         },
@@ -2968,23 +2812,24 @@ setTimeout(desenharCurvasMareAtivas, 80);
           plugins: { legend: { display: false } },
           scales: {
             x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10 } } },
-            y: { stacked: true, beginAtZero: true, border: { display: false }, ticks: { display: false }, grid: { color: "#e2e8f0" } }
+            y: { stacked: true, beginAtZero: true, ticks: { font: { size: 10 } } }
           }
         }
       });
     }
 
+    // 3. Tabela de marés
     const cTide = document.getElementById("tideChart");
     if (cTide) {
-      const prev = Chart.getChart(cTide);
-      if (prev) prev.destroy();
-      new Chart(cTide, {
+      const oldT = Chart.getChart(cTide);
+      if (oldT) oldT.destroy();
+      window.tideChartInstance = new Chart(cTide, {
         type: "line",
         data: {
-          labels: labels,
+          labels: lagoa ? labels.map(() => "0.0m") : labels,
           datasets: [{
-            data: mareArr,
-            borderColor: "#2185B8",
+            data: lagoa ? labels.map(() => 0) : mare,
+            borderColor: "#0284C7",
             borderWidth: 2.5,
             pointBackgroundColor: "#F59E0B",
             pointBorderColor: "#ffffff",
@@ -3001,43 +2846,163 @@ setTimeout(desenharCurvasMareAtivas, 80);
           plugins: { legend: { display: false } },
           scales: {
             x: { grid: { display: false }, ticks: { font: { size: 10 } } },
-            y: { beginAtZero: true, suggestedMax: 2.6, display: false }
+            y: { beginAtZero: true, suggestedMax: 2.5, ticks: { font: { size: 10 } } }
           }
         }
       });
     }
   }
 
+  function aplicarPicoNoMobile(idx) {
+    const lista = window.TOP5_DATA || (typeof TOP5_DATA !== "undefined" ? TOP5_DATA : []);
+    if (!Array.isArray(lista) || !lista[idx]) return;
+
+    window.MOB_PICO_IDX = idx;
+    if (typeof MOB_PICO_IDX !== "undefined") MOB_PICO_IDX = idx;
+    const pico = lista[idx];
+    window.picoAtualObj = pico;
+    if (typeof picoAtualObj !== "undefined") picoAtualObj = pico;
+
+    const lagoa = isLagoaPico(pico);
+    const hIdx = numSwell(pico.melhor_idx, 0);
+    const pt = (Array.isArray(pico.pontos_horarios) && pico.pontos_horarios[hIdx]) ? pico.pontos_horarios[hIdx] : {};
+    const esp = (new URLSearchParams(window.location.search).get("esporte") || "surf");
+    const espFmt = esp.charAt(0).toUpperCase() + esp.slice(1);
+
+    const setTxt = (id, v) => {
+      const el = document.getElementById(id);
+      if (el && v !== undefined && v !== null) el.textContent = String(v);
+    };
+
+    const scoreVal = numSwell(pico.score, numSwell(pt.score, 0));
+    setTxt("mob-hero-nome", pico.nome || "");
+    setTxt("mob-hero-cidade", `${pico.cidade || ""} • Modo ${espFmt}`);
+    setTxt("mob-hero-score", scoreVal.toFixed(1));
+    setTxt("mob-hero-selo-txt", pico.selo_hero || pt.selo_hero || "");
+    setTxt("mob-hero-frase", pico.traducao_1_linha || pt.traducao_1_linha || "");
+    setTxt("mob-hero-motivo", pico.motivo_nota || pt.motivo_nota || pico.traducao_1_linha || "");
+    setTxt("mob-hero-janela", pico.melhor_horario_texto || "");
+    setTxt("mob-hero-alerta", lagoa
+      ? "Lagoa de água lisa (flatwater) • Sem variação de maré oceânica."
+      : (pico.alerta_hero || pt.alerta_hero || ""));
+    setTxt("detalhe-nome", pico.nome || "");
+    setTxt("detalhe-janela-mare", (pico.melhor_horario_texto || "").replace("Melhor horário:", "").trim());
+
+    if (typeof aplicarTemaHeroMobile === "function") {
+      try { aplicarTemaHeroMobile(scoreVal); } catch (e) {}
+    }
+
+    setTxt("mob-hero-m-onda-lbl", lagoa ? "Superfície" : "Ondulação");
+    setTxt("mob-hero-m-onda", lagoa ? "Água lisa" : `${numSwell(pt.onda, numSwell(pico.onda_atual, 0)).toFixed(1)} m`);
+    setTxt("mob-hero-m-onda-sub", lagoa
+      ? "Lagoa sem ondas"
+      : `${pt.onda_bussola || pico.onda_bussola || ""} • ${pt.periodo || pico.periodo_atual || 0}s • ${numSwell(pt.potencia, numSwell(pico.potencia_atual, 0)).toFixed(0)} kW/m`);
+
+    const un = unidadeVentoAtual();
+    const vKmh = numSwell(pt.vento, numSwell(pico.vento_atual, 0));
+    const rKmh = numSwell(pt.rajada, numSwell(pico.rajada_atual, 0));
+    const vTxt = un === "kt" ? `${Math.round(vKmh / 1.852)} kt` : `${Math.round(vKmh)} km/h`;
+    const rTxt = un === "kt" ? `${Math.round(rKmh / 1.852)} kt` : `${Math.round(rKmh)} km/h`;
+    setTxt("mob-hero-m-vento", vTxt);
+    setTxt("mob-hero-m-vento-sub", `${pt.vento_frase || "Vento alinhado"} • Rajadas ${rTxt}`);
+
+    setTxt("mob-hero-m-mare-lbl", lagoa ? "Ambiente" : "Maré");
+    setTxt("mob-hero-m-mare", lagoa ? "Água doce" : String(pt.mare_frase || "Estável").split(" (")[0]);
+    setTxt("mob-hero-m-mare-sub", lagoa ? "Sem maré oceânica" : (pico.mare_extremos_txt || "Variação normal do dia"));
+
+    const chartTit = document.getElementById("mob-hero-chart-titulo");
+    if (chartTit) {
+      chartTit.textContent = lagoa ? "Condição da Lagoa ao Longo do Dia" : "Altura da Maré (Evolução do Dia)";
+    }
+
+    // Oculta na lista o pico ativo e mostra os demais
+    document.querySelectorAll(".mob-pico-row").forEach((row) => {
+      const rIdx = Number(row.getAttribute("data-mob-pidx"));
+      if (rIdx === idx) {
+        row.classList.add("hidden");
+        row.classList.remove("flex");
+      } else {
+        row.classList.remove("hidden");
+        row.classList.add("flex");
+      }
+    });
+
+    if (typeof window.renderizarCurvaMareHero === "function") {
+      try { window.renderizarCurvaMareHero("mob-hero-mare-svg", pico, hIdx); } catch (e) {}
+    }
+    if (typeof renderizarCheckins === "function") {
+      try { renderizarCheckins(pico); } catch (e) {}
+    }
+    if (typeof carregarRankingRiders === "function") {
+      try { carregarRankingRiders(); } catch (e) {}
+    }
+
+    desenharGraficosDetalhes(pico);
+
+    const heroCard = document.getElementById("mob-hero-card");
+    if (heroCard) heroCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  window.selecionarPicoMobile = aplicarPicoNoMobile;
+
+  function abrirOuFecharDetalhes(forcarAbrir) {
+    const gaveta = document.getElementById("gaveta-detalhes-tecnicos");
+    const btn = document.getElementById("btn-detalhes-tecnicos");
+    const txt = document.getElementById("btn-detalhes-tecnicos-txt");
+    const seta = document.getElementById("btn-detalhes-tecnicos-seta");
+    if (!gaveta) return;
+
+    const abrir = (forcarAbrir === true) ? true : gaveta.classList.contains("hidden");
+    gaveta.classList.toggle("hidden", !abrir);
+    if (btn) btn.setAttribute("aria-expanded", abrir ? "true" : "false");
+    if (txt) {
+      txt.textContent = abrir
+        ? "Ocultar detalhes técnicos (altura, período e gráficos)"
+        : "Ver detalhes técnicos (altura, período e gráficos)";
+    }
+    if (seta) seta.style.transform = abrir ? "rotate(180deg)" : "rotate(0deg)";
+
+    if (abrir) {
+      const lista = window.TOP5_DATA || [];
+      const idx = (typeof window.MOB_PICO_IDX === "number" && lista[window.MOB_PICO_IDX]) ? window.MOB_PICO_IDX : 0;
+      const pico = window.picoAtualObj || lista[idx] || lista[0];
+      if (pico) {
+        window.picoAtualObj = pico;
+        setTimeout(() => desenharGraficosDetalhes(pico), 120);
+      }
+      gaveta.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
   document.addEventListener("click", function(ev) {
     const row = ev.target.closest(".mob-pico-row");
     if (row) {
-      const idx = Number(row.getAttribute("data-mob-pidx"));
-      if (typeof TOP5_DATA !== "undefined" && TOP5_DATA[idx]) {
-        window.MOB_PICO_IDX = idx;
-        if (typeof selecionarPicoMobile === "function") {
-          try { selecionarPicoMobile(idx); } catch (e) {}
-        }
-        const pico = TOP5_DATA[idx];
-        const nomeEl = document.getElementById("mob-hero-nome");
-        const scoreEl = document.getElementById("mob-hero-score");
-        const fraseEl = document.getElementById("mob-hero-frase");
-        if (nomeEl && pico.nome) nomeEl.textContent = pico.nome;
-        if (scoreEl && pico.score !== undefined) scoreEl.textContent = Number(pico.score).toFixed(1);
-        if (fraseEl && pico.traducao_1_linha) fraseEl.textContent = pico.traducao_1_linha;
-        setTimeout(() => desenharGraficosMobileForcado(pico), 150);
-      }
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      aplicarPicoNoMobile(Number(row.getAttribute("data-mob-pidx")));
       return;
     }
 
-    if (ev.target.closest("#btn-detalhes-tecnicos") || ev.target.closest("[data-mob-nav='graficos']") || ev.target.closest(".tec-tab-btn")) {
-      setTimeout(() => {
-        const pico = obterPicoMobileAtual();
-        desenharGraficosMobileForcado(pico);
-      }, 150);
+    if (ev.target.closest("#btn-detalhes-tecnicos")) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      abrirOuFecharDetalhes(null);
+      return;
     }
-  });
+
+    if (ev.target.closest("[data-mob-nav='graficos']")) {
+      setTimeout(() => abrirOuFecharDetalhes(true), 80);
+      return;
+    }
+
+    if (ev.target.closest(".tec-tab-btn")) {
+      const lista = window.TOP5_DATA || [];
+      const idx = (typeof window.MOB_PICO_IDX === "number" && lista[window.MOB_PICO_IDX]) ? window.MOB_PICO_IDX : 0;
+      const pico = window.picoAtualObj || lista[idx] || lista[0];
+      if (pico) setTimeout(() => desenharGraficosDetalhes(pico), 120);
+    }
+  }, true);
 })();
 </script>
 </body>
 </html>
-}
