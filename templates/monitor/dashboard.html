@@ -96,6 +96,29 @@
   }
 }
 </style>
+<style id="swellnow-sem-estado-style">
+#swellnow-guia-estado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin: 12px 0;
+  border-radius: 12px;
+  background: #ECFDF5;
+  border: 1px solid #10B981;
+  color: #065F46;
+  font-size: 14px;
+  font-weight: 500;
+}
+#swellnow-guia-estado.oculto {
+  display: none !important;
+}
+.swellnow-destaque-estado {
+  outline: 2px solid #10B981 !important;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2) !important;
+}
+</style>
 </head>
 <body data-esporte-srv="{{ esporte|default:'kite' }}" class="bg-[#F4F7FA] text-slate-800 font-sans antialiased">
 
@@ -4051,6 +4074,57 @@ setTimeout(desenharCurvasMareAtivas, 80);
   window.addEventListener("resize", refreshMare);
 })();
 </script>
+
+<script id="swellnow-fix-graficos-inferiores">
+(function() {
+  function getPicoAtual() {
+    const lista = Array.isArray(window.TOP5_DATA) ? window.TOP5_DATA : [];
+    if (window.picoAtualObj) return window.picoAtualObj;
+    const idx = Number.isFinite(Number(window.MOB_PICO_IDX)) ? Number(window.MOB_PICO_IDX) : 0;
+    return lista[idx] || lista[0] || null;
+  }
+
+  function sincronizarGraficosDetalhe() {
+    const pico = getPicoAtual();
+    if (!pico) return;
+
+    if (typeof window.renderizarGraficos === "function") {
+      try {
+        window.renderizarGraficos(pico);
+      } catch (e) {}
+    }
+    if (typeof window.renderizarCurvaMareHero === "function") {
+      try {
+        window.renderizarCurvaMareHero("mob-hero-mare-svg", pico, pico.agora_idx_mare ?? (pico.melhor_idx || 0));
+        window.renderizarCurvaMareHero("desk-hero-mare-svg", pico, pico.agora_idx_mare ?? (pico.melhor_idx || 0));
+      } catch (e) {}
+    }
+  }
+
+  const origSelMob = window.selecionarPicoMobile;
+  if (typeof origSelMob === "function") {
+    window.selecionarPicoMobile = function(idx) {
+      origSelMob(idx);
+      setTimeout(sincronizarGraficosDetalhe, 30);
+    };
+  }
+
+  const origSelDesk = window.selecionarPico;
+  if (typeof origSelDesk === "function") {
+    window.selecionarPico = function(idx) {
+      origSelDesk(idx);
+      setTimeout(sincronizarGraficosDetalhe, 30);
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(sincronizarGraficosDetalhe, 80));
+  } else {
+    setTimeout(sincronizarGraficosDetalhe, 80);
+  }
+  window.addEventListener("load", () => setTimeout(sincronizarGraficosDetalhe, 120));
+})();
+</script>
 <script id="swellnow-mob-troca-direta">
 (function() {
   function getLista() {
@@ -4059,47 +4133,65 @@ setTimeout(desenharCurvasMareAtivas, 80);
     return [];
   }
 
-  function setTextIfExists(id, txt) {
-    if (txt === undefined || txt === null) return;
-    const el = document.getElementById(id);
-    if (el) el.textContent = String(txt);
+  function setTxt(ids, val) {
+    if (val === undefined || val === null) return;
+    const arr = Array.isArray(ids) ? ids : [ids];
+    for (const id of arr) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(val);
+    }
   }
 
-  function formatNota(v) {
+  function fmtNota(v) {
     const n = Number(v);
     if (!Number.isFinite(n)) return String(v || "");
     return n.toFixed(1).replace(".", ",");
   }
 
-  function aplicarDadosNoHeroMobile(pico, idx) {
+  function atualizarCartaoCompleto(pico, idx) {
     if (!pico) return;
     window.PICO_SELECIONADO_MANUAL = true;
     window.MOB_PICO_IDX = idx;
     window.picoAtualObj = pico;
 
-    setTextIfExists("mob-hero-nome", pico.nome);
-    setTextIfExists("mob-hero-subtitulo", pico.cidade ? `${pico.cidade} • Modo ${(window.ESPORTE_ATUAL || "Surf")}` : "");
-    setTextIfExists("mob-hero-nota", formatNota(pico.score));
-    setTextIfExists("mob-hero-selo-txt", pico.selo_hero || "");
-    setTextIfExists("mob-hero-frase", pico.traducao_1_linha || "");
-    setTextIfExists("mob-hero-diagnostico-txt", pico.motivo_nota || pico.traducao_1_linha || "");
-    setTextIfExists("mob-hero-alerta-txt", pico.alerta_hero || "");
-    setTextIfExists("mob-hero-melhor-hora", pico.melhor_horario_texto || "");
+    const esp = (window.ESPORTE_ATUAL || "surf");
+    const espLabel = esp.charAt(0).toUpperCase() + esp.slice(1);
+
+    setTxt(["mob-hero-nome", "mob-pico-dropdown-label"], pico.nome);
+    setTxt(["mob-hero-subtitulo", "mob-hero-cidade"], pico.cidade ? `${pico.cidade} • Modo ${espLabel}` : "");
+    setTxt(["mob-hero-nota", "mob-hero-score", "mob-score-valor"], fmtNota(pico.score));
+    setTxt(["mob-hero-selo-txt", "mob-hero-selo"], pico.selo_hero || "");
+    setTxt(["mob-hero-frase", "mob-hero-resumo"], pico.traducao_1_linha || "");
+    setTxt(["mob-hero-diagnostico-txt", "mob-hero-motivo", "mob-diagnostico-txt"], pico.motivo_nota || pico.traducao_1_linha || "");
+    setTxt(["mob-hero-alerta-txt", "mob-alerta-txt"], pico.alerta_hero || "");
+    setTxt(["mob-hero-melhor-hora", "mob-melhor-hora", "mob-mare-melhor-hora"], pico.melhor_horario_texto || "");
 
     if (pico.onda_atual !== undefined) {
-      setTextIfExists("mob-hero-onda-val", `${formatNota(pico.onda_atual)} m`);
+      setTxt(["mob-hero-onda-val", "mob-onda-valor", "mob-metrica-onda"], `${fmtNota(pico.onda_atual)} m`);
     }
     if (pico.vento_atual !== undefined) {
-      setTextIfExists("mob-hero-vento-val", `${Math.round(Number(pico.vento_atual) || 0)} km/h`);
+      setTxt(["mob-hero-vento-val", "mob-vento-valor", "mob-metrica-vento"], `${Math.round(Number(pico.vento_atual) || 0)} km/h`);
     }
     if (pico.mare_extremos_txt) {
-      setTextIfExists("mob-hero-mare-extremos", pico.mare_extremos_txt);
+      setTxt(["mob-hero-mare-extremos", "mob-mare-extremos"], pico.mare_extremos_txt);
+    }
+
+    // Se existir funcao nativa de renderizacao no template, chama tambem
+    for (const fnName of ["renderizarHeroMobile", "atualizarHeroMobile", "renderHeroMobile", "selecionarPico"]) {
+      if (typeof window[fnName] === "function" && fnName !== "selecionarPicoMobile") {
+        try {
+          if (fnName === "selecionarPico") {
+            window[fnName](idx);
+          } else {
+            window[fnName](pico, idx);
+          }
+        } catch (e) {}
+      }
     }
 
     document.querySelectorAll("#mob-pico-dropdown-menu .mob-pico-opt").forEach((btn) => {
       const bIdx = parseInt(btn.getAttribute("data-mob-pidx") || btn.getAttribute("data-index") || "-1", 10);
-      const ativo = bIdx === idx;
-      btn.setAttribute("aria-selected", ativo ? "true" : "false");
+      btn.setAttribute("aria-selected", bIdx === idx ? "true" : "false");
     });
 
     const menu = document.getElementById("mob-pico-dropdown-menu");
@@ -4122,12 +4214,12 @@ setTimeout(desenharCurvasMareAtivas, 80);
     const lista = getLista();
     const i = parseInt(idx, 10);
     if (!Number.isFinite(i) || i < 0 || !lista[i]) return;
-    aplicarDadosNoHeroMobile(lista[i], i);
+    atualizarCartaoCompleto(lista[i], i);
   };
 
   window.escolherPicoDoDropdownMobile = window.selecionarPicoMobile;
 
-  function onEscolhaMobile(ev) {
+  function interceptarToque(ev) {
     const opt = ev.target.closest("#mob-pico-dropdown-menu .mob-pico-opt, .mob-pico-opt");
     if (!opt) return;
     ev.preventDefault();
@@ -4139,8 +4231,515 @@ setTimeout(desenharCurvasMareAtivas, 80);
     }
   }
 
-  document.addEventListener("click", onEscolhaMobile, true);
-  document.addEventListener("touchend", onEscolhaMobile, { capture: true, passive: false });
+  document.addEventListener("click", interceptarToque, true);
+  document.addEventListener("touchend", interceptarToque, { capture: true, passive: false });
+})();
+</script>
+<script id="swellnow-mob-metricas-ids-exatos">
+(function() {
+  function setTxt(id, val) {
+    if (val === undefined || val === null) return;
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(val);
+  }
+
+  function fmtNum(v, dec = 1) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return String(v || "");
+    return n.toFixed(dec).replace(".", ",");
+  }
+
+  function getPtAtual(pico) {
+    const pts = Array.isArray(pico.pontos_horarios) ? pico.pontos_horarios : [];
+    if (!pts.length) return null;
+    const idx = Number.isFinite(Number(pico.agora_idx_mare))
+      ? Math.max(0, Math.min(pts.length - 1, Number(pico.agora_idx_mare)))
+      : 0;
+    return pts[idx] || pts[0];
+  }
+
+  function atualizarMetricasExatasMobile(pico) {
+    if (!pico) return;
+    const pt = getPtAtual(pico) || {};
+    const esp = (window.ESPORTE_ATUAL || "surf").toLowerCase();
+
+    // Ondulacao
+    const ondaVal = pico.onda_atual ?? pt.onda ?? 0;
+    const ondaDir = pico.onda_bussola || pt.onda_bussola || "";
+    const ondaPer = pico.periodo_atual ?? pt.periodo ?? 0;
+    const ondaPot = pico.potencia_atual ?? pt.potencia ?? 0;
+    const subOnda = [ondaDir, ondaPer ? `${ondaPer}s` : "", ondaPot ? `${fmtNum(ondaPot, 0)} kW/m` : ""]
+      .filter(Boolean).join(" • ");
+
+    setTxt("mob-hero-m-onda-lbl", esp === "kite" ? "MAROLAS / ONDAS" : "ONDULAÇÃO");
+    setTxt("mob-hero-m-onda", `${fmtNum(ondaVal, 1)} m`);
+    if (subOnda) setTxt("mob-hero-m-onda-sub", subOnda);
+
+    // Vento
+    const ventoVal = pico.vento_atual ?? pt.vento ?? 0;
+    const rajadaVal = pico.rajada_atual ?? pt.rajada ?? 0;
+    const ventoFrase = pt.vento_frase || pt.vento_simples || "";
+    const rajadaTxt = rajadaVal ? `Rajadas até ${Math.round(Number(rajadaVal))} km/h` : "";
+    const subVento = [ventoFrase, rajadaTxt].filter(Boolean).join(" • ");
+
+    setTxt("mob-hero-m-vento", `${Math.round(Number(ventoVal) || 0)} km/h`);
+    if (subVento) setTxt("mob-hero-m-vento-sub", subVento);
+
+    // Mare
+    const mareFraseRaw = pt.mare_frase || "";
+    const mareEstado = mareFraseRaw.toLowerCase().includes("baix")
+      ? "Baixando"
+      : (mareFraseRaw.toLowerCase().includes("sub") ? "Subindo" : (mareFraseRaw || "Maré"));
+    const mareSub = pico.mare_extremos_txt || pt.mare_frase || "";
+
+    setTxt("mob-hero-m-mare-lbl", pico.is_lagoa ? "NÍVEL DA LAGOA" : "MARÉ");
+    setTxt("mob-hero-m-mare", mareEstado);
+    if (mareSub) setTxt("mob-hero-m-mare-sub", mareSub);
+  }
+
+  const prevSelMob = window.selecionarPicoMobile;
+  window.selecionarPicoMobile = function(idx) {
+    if (typeof prevSelMob === "function") {
+      try { prevSelMob(idx); } catch (e) {}
+    }
+    const lista = Array.isArray(window.TOP5_DATA) && window.TOP5_DATA.length
+      ? window.TOP5_DATA
+      : (Array.isArray(window.PICOS_DATA) ? window.PICOS_DATA : []);
+    const i = parseInt(idx, 10);
+    if (Number.isFinite(i) && lista[i]) {
+      atualizarMetricasExatasMobile(lista[i]);
+    }
+  };
+  window.escolherPicoDoDropdownMobile = window.selecionarPicoMobile;
+})();
+</script>
+
+<script id="swellnow-cards-tecnicos-fix">
+(function() {
+  function setTxt(id, val) {
+    if (val === undefined || val === null) return;
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(val);
+  }
+
+  function getListaPicos() {
+    if (Array.isArray(window.TOP5_DATA) && window.TOP5_DATA.length) return window.TOP5_DATA;
+    if (Array.isArray(window.PICOS_DATA) && window.PICOS_DATA.length) return window.PICOS_DATA;
+    return [];
+  }
+
+  function resolverPicoPeloSeletor() {
+    const lista = getListaPicos();
+    if (!lista.length) return window.picoAtualObj || null;
+
+    // 1. Lê o texto visível no seletor verde do print (ex: "Praia da Leste")
+    const candidatos = [
+      document.getElementById("mob-pico-dropdown-label"),
+      document.getElementById("mob-hero-nome"),
+      document.querySelector("#mob-hero-card button")
+    ].filter(Boolean);
+
+    for (const el of candidatos) {
+      const txt = (el.textContent || "").replace(/[▼▾▲▴]/g, "").trim().toLowerCase();
+      if (txt) {
+        const match = lista.find(p => (p.nome || "").trim().toLowerCase() === txt);
+        if (match) return match;
+      }
+    }
+
+    // 2. Fallback pelo índice ativo ou objeto global
+    if (window.picoAtualObj && typeof window.picoAtualObj === "object") {
+      return window.picoAtualObj;
+    }
+    const idx = Number.isFinite(Number(window.MOB_PICO_IDX)) ? Number(window.MOB_PICO_IDX) : 0;
+    return lista[idx] || lista[0];
+  }
+
+  function prepararCanvas(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return null;
+    const parent = canvas.parentElement;
+    const width = Math.max(260, (parent && parent.clientWidth) ? parent.clientWidth - 8 : 320);
+    const height = 165;
+    canvas.style.display = "block";
+    canvas.style.width = "100%";
+    canvas.style.height = height + "px";
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    return { ctx, width, height };
+  }
+
+  function desenharSerie2D(canvasId, labels, seriesList, unidade) {
+    const prep = prepararCanvas(canvasId);
+    if (!prep) return;
+    const { ctx, width, height } = prep;
+
+    const cleanLabels = Array.isArray(labels) && labels.length ? labels : ["06h", "09h", "12h", "15h", "18h", "21h"];
+    const validSeries = seriesList.filter(s => Array.isArray(s.data) && s.data.length > 0);
+
+    if (!validSeries.length) {
+      ctx.fillStyle = "#64748B";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("Sem dados horários para este pico.", 12, Math.round(height / 2));
+      return;
+    }
+
+    const allVals = validSeries.flatMap(s => s.data.map(v => Number(v) || 0));
+    const minVal = Math.min(0, ...allVals);
+    const maxRaw = Math.max(...allVals);
+    const maxVal = maxRaw <= minVal ? minVal + 1 : maxRaw * 1.15;
+
+    const padLeft = 38;
+    const padRight = 12;
+    const padTop = 14;
+    const padBottom = 24;
+    const plotW = Math.max(40, width - padLeft - padRight);
+    const plotH = Math.max(40, height - padTop - padBottom);
+
+    ctx.font = "10px sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let g = 0; g <= 3; g++) {
+      const ratio = g / 3;
+      const y = padTop + plotH - ratio * plotH;
+      const valEscala = minVal + ratio * (maxVal - minVal);
+      ctx.strokeStyle = "#E2E8F0";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, y);
+      ctx.lineTo(padLeft + plotW, y);
+      ctx.stroke();
+
+      ctx.fillStyle = "#64748B";
+      ctx.fillText(valEscala.toFixed(unidade === "m" ? 1 : 0) + (unidade || ""), padLeft - 6, y);
+    }
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    const stepX = cleanLabels.length > 1 ? plotW / (cleanLabels.length - 1) : 0;
+    cleanLabels.forEach((lbl, idx) => {
+      const x = padLeft + idx * stepX;
+      ctx.fillStyle = "#64748B";
+      ctx.fillText(String(lbl), x, padTop + plotH + 6);
+    });
+
+    validSeries.forEach((serie) => {
+      const pts = serie.data.map((v, idx) => {
+        const num = Number(v) || 0;
+        const x = padLeft + (cleanLabels.length > 1 ? (idx / (cleanLabels.length - 1)) * plotW : plotW / 2);
+        const y = padTop + plotH - ((num - minVal) / (maxVal - minVal)) * plotH;
+        return { x, y };
+      });
+
+      if (serie.type === "bar") {
+        const barW = Math.max(8, Math.min(22, (plotW / Math.max(1, pts.length)) * 0.55));
+        pts.forEach((pt) => {
+          ctx.fillStyle = serie.color || "#0284C7";
+          ctx.fillRect(pt.x - barW / 2, pt.y, barW, Math.max(2, padTop + plotH - pt.y));
+        });
+      } else {
+        ctx.strokeStyle = serie.color || "#0284C7";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        pts.forEach((pt, i) => {
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = serie.color || "#0284C7";
+        pts.forEach((pt) => {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+    });
+  }
+
+  function atualizarEnergiaCard(pico, pt0) {
+    const pot = Number(pico.potencia_atual ?? pt0.potencia ?? 0);
+    const per = Number(pico.periodo_atual ?? pt0.periodo ?? 0);
+    const isLagoa = Boolean(pico.is_lagoa);
+
+    let estagio = "Fraca";
+    let badgeBg = "#E0F2FE";
+    let badgeColor = "#0369A1";
+    let pct = Math.min(95, Math.max(8, Math.round((pot / 25) * 100)));
+    let dica = "Ondas leves e fáceis para entrar e evoluir.";
+
+    if (isLagoa) {
+      estagio = "Flatwater";
+      pct = 10;
+      dica = "Água lisa na lagoa sem rebentação de swell.";
+    } else if (pot >= 16) {
+      estagio = "Pesada";
+      badgeBg = "#FEE2E2";
+      badgeColor = "#B91C1C";
+      dica = "Ondulação com bastante pressão — atenção nas séries e correntes.";
+    } else if (pot >= 7) {
+      estagio = "Moderada";
+      badgeBg = "#FEF3C7";
+      badgeColor = "#B45309";
+      dica = "Boa energia para manobrar sem excesso de força.";
+    }
+
+    setTxt("detalhe-forca-resumo", pt0.forca_onda_frase || `${estagio} • ${per}s de período`);
+    const badge = document.getElementById("power-stage-badge");
+    if (badge) {
+      badge.textContent = estagio;
+      badge.style.backgroundColor = badgeBg;
+      badge.style.color = badgeColor;
+    }
+    const dot = document.getElementById("power-gauge-dot");
+    if (dot) {
+      dot.style.left = pct + "%";
+    }
+    setTxt("detalhe-periodo-valor", isLagoa ? "Água lisa • 0 kW/m" : `${per}s • ${pot.toFixed(1).replace(".", ",")} kW/m`);
+    setTxt("detalhe-forca-dica", dica);
+  }
+
+  function preencherSetasVento(pico, labels) {
+    const row = document.getElementById("wind-arrows-row");
+    if (!row) return;
+    const pts = Array.isArray(pico.pontos_horarios) ? pico.pontos_horarios : [];
+    const items = pts.length ? pts : (labels || []).map(h => ({ hora: h, vento: pico.vento_atual || 0 }));
+    row.style.display = "flex";
+    row.style.justifyContent = "space-between";
+    row.style.alignItems = "center";
+    row.style.gap = "4px";
+    row.style.marginTop = "8px";
+    row.innerHTML = items.slice(0, 8).map((item) => {
+      const dir = item.vento_direcao || item.onda_bussola || "NE";
+      const vel = Math.round(Number(item.vento || 0));
+      return `<div style="text-align:center;font-size:10px;color:#475569;flex:1;"><div>↑</div><div>${dir}</div><div>${vel}</div></div>`;
+    }).join("");
+  }
+
+  function sincronizarAnaliseTecnicaCompleta() {
+    const pico = resolverPicoPeloSeletor();
+    if (!pico) return;
+
+    window.picoAtualObj = pico;
+    const pts = Array.isArray(pico.pontos_horarios) ? pico.pontos_horarios : [];
+    const pt0 = pts[0] || {};
+    const graf = pico.grafico || {};
+    const labels = graf.labels || pts.map(p => p.hora);
+
+    // Cabeçalho da secção técnica
+    setTxt("detalhe-nome", pico.nome);
+
+    // 1. Altura das ondas
+    setTxt("detalhe-onda-resumo", pt0.forca_onda_frase || pico.traducao_1_linha || "Ondulação monitorada");
+    const ondasData = Array.isArray(graf.ondas) && graf.ondas.length ? graf.ondas : pts.map(p => p.onda);
+    desenharSerie2D("waveChart", labels, [
+      { label: "Ondas (m)", data: ondasData, color: "#0284C7", type: "bar" }
+    ], "m");
+
+    // 2. Vento & rajadas
+    setTxt("detalhe-vento-resumo", pt0.vento_frase || pt0.vento_simples || "Vento monitorado");
+    const ventoData = Array.isArray(graf.vento) && graf.vento.length ? graf.vento : pts.map(p => p.vento);
+    const rajadaData = Array.isArray(graf.rajada) && graf.rajada.length ? graf.rajada : pts.map(p => p.rajada);
+    desenharSerie2D("windChart", labels, [
+      { label: "Vento constante", data: ventoData, color: "#0284C7", type: "line" },
+      { label: "Rajadas", data: rajadaData, color: "#F59E0B", type: "line" }
+    ], "");
+    preencherSetasVento(pico, labels);
+
+    // 3. Energia & período
+    atualizarEnergiaCard(pico, pt0);
+
+    // 4. Tabela de marés
+    setTxt("detalhe-mare-titulo", pico.is_lagoa ? "AMBIENTE DA LAGOA" : "TABELA DE MARÉS");
+    setTxt("detalhe-mare-resumo", pico.mare_extremos_txt || pt0.mare_frase || "Variação da maré");
+    setTxt("detalhe-janela-mare", pico.melhor_horario_texto || "Melhor horário: Manhã");
+    const mareData = Array.isArray(graf.mare) && graf.mare.length ? graf.mare : pts.map(p => p.mare);
+    desenharSerie2D("tideChart", labels, [
+      { label: "Maré (m)", data: mareData, color: "#0D9488", type: "line" }
+    ], "m");
+  }
+
+  window.sincronizarAnaliseTecnicaCompleta = sincronizarAnaliseTecnicaCompleta;
+
+  // Observa qualquer alteração no seletor verde do print (#mob-pico-dropdown-label / #mob-hero-nome)
+  function iniciarObservadorSeletor() {
+    ["mob-pico-dropdown-label", "mob-hero-nome"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        new MutationObserver(() => setTimeout(sincronizarAnaliseTecnicaCompleta, 25))
+          .observe(el, { childList: true, characterData: true, subtree: true });
+      }
+    });
+  }
+
+  const origMob = window.selecionarPicoMobile;
+  if (typeof origMob === "function") {
+    window.selecionarPicoMobile = function(idx) {
+      origMob(idx);
+      setTimeout(sincronizarAnaliseTecnicaCompleta, 35);
+    };
+  }
+
+  const origFiltrar = window.filtrarAbaTecnica;
+  if (typeof origFiltrar === "function") {
+    window.filtrarAbaTecnica = function(aba, btn) {
+      origFiltrar(aba, btn);
+      setTimeout(sincronizarAnaliseTecnicaCompleta, 35);
+    };
+  }
+
+  document.addEventListener("click", (ev) => {
+    if (ev.target.closest(".mob-pico-opt, [data-tec-card], [onclick*='filtrarAbaTecnica'], [onclick*='selecionarPico']")) {
+      setTimeout(sincronizarAnaliseTecnicaCompleta, 60);
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      iniciarObservadorSeletor();
+      setTimeout(sincronizarAnaliseTecnicaCompleta, 100);
+    });
+  } else {
+    iniciarObservadorSeletor();
+    setTimeout(sincronizarAnaliseTecnicaCompleta, 100);
+  }
+  window.addEventListener("load", () => setTimeout(sincronizarAnaliseTecnicaCompleta, 180));
+})();
+</script>
+<script id="swellnow-sem-estado-inicial">
+(function() {
+  function getParamEstado() {
+    const params = new URLSearchParams(window.location.search || "");
+    return (params.get("estado") || "").trim();
+  }
+
+  function acharSelectEstado() {
+    return (
+      document.querySelector('select[name="estado"]') ||
+      document.getElementById("filtro-estado") ||
+      document.getElementById("estado-select") ||
+      document.querySelector('select[id*="estado"]')
+    );
+  }
+
+  function acharSelectPico() {
+    return (
+      document.querySelector('select[name="pico"]') ||
+      document.getElementById("filtro-pico") ||
+      document.getElementById("pico-select") ||
+      document.querySelector('select[id*="pico"]')
+    );
+  }
+
+  function criarGuiaEstado(selEstado) {
+    if (document.getElementById("swellnow-guia-estado")) {
+      return document.getElementById("swellnow-guia-estado");
+    }
+    const guia = document.createElement("div");
+    guia.id = "swellnow-guia-estado";
+    guia.setAttribute("role", "status");
+    guia.innerHTML = `
+      <div>
+        <strong>Escolha um estado para começar:</strong>
+        <span>Nenhum estado ou pico está selecionado no momento. Selecione o estado para listar os picos.</span>
+      </div>
+      <button type="button" id="swellnow-btn-focar-estado" style="padding:6px 12px;border-radius:8px;border:none;background:#059669;color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">
+        Selecionar estado
+      </button>
+    `;
+
+    const alvoInsercao =
+      document.getElementById("mob-hero-card") ||
+      document.querySelector("main") ||
+      document.body.firstElementChild;
+
+    if (alvoInsercao && alvoInsercao.parentNode) {
+      alvoInsercao.parentNode.insertBefore(guia, alvoInsercao);
+    } else {
+      document.body.prepend(guia);
+    }
+
+    const btn = document.getElementById("swellnow-btn-focar-estado");
+    if (btn && selEstado) {
+      btn.addEventListener("click", () => {
+        selEstado.scrollIntoView({ behavior: "smooth", block: "center" });
+        selEstado.focus();
+      });
+    }
+    return guia;
+  }
+
+  function aplicarEstadoVazioInicial() {
+    const estadoParam = getParamEstado();
+    const selEstado = acharSelectEstado();
+    const selPico = acharSelectPico();
+    const guia = criarGuiaEstado(selEstado);
+
+    if (estadoParam) {
+      if (guia) guia.classList.add("oculto");
+      if (selEstado) selEstado.classList.remove("swellnow-destaque-estado");
+      if (selPico) selPico.disabled = false;
+      return;
+    }
+
+    // Sem estado na URL: limpa selecao inicial de estado e pico
+    window.PICO_SELECIONADO_MANUAL = false;
+    window.picoAtualObj = null;
+    window.MOB_PICO_IDX = null;
+
+    if (selEstado) {
+      selEstado.value = "";
+      selEstado.classList.add("swellnow-destaque-estado");
+      selEstado.addEventListener("change", () => {
+        if (selEstado.value) {
+          guia.classList.add("oculto");
+          selEstado.classList.remove("swellnow-destaque-estado");
+          if (selPico) selPico.disabled = false;
+          if (selEstado.form) {
+            selEstado.form.submit();
+          } else {
+            const url = new URL(window.location.href);
+            url.searchParams.set("estado", selEstado.value);
+            url.searchParams.delete("pico");
+            window.location.href = url.toString();
+          }
+        }
+      }, { once: true });
+    }
+
+    if (selPico) {
+      selPico.value = "";
+      selPico.disabled = true;
+    }
+
+    const labelsLimpar = [
+      "mob-pico-dropdown-label",
+      "mob-hero-nome",
+      "detalhe-nome",
+      "mob-hero-nota",
+      "mob-hero-onda",
+      "mob-hero-m-onda",
+      "mob-hero-m-vento",
+      "mob-hero-m-mare"
+    ];
+    labelsLimpar.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = "—";
+    });
+
+    if (guia) guia.classList.remove("oculto");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(aplicarEstadoVazioInicial, 50));
+  } else {
+    setTimeout(aplicarEstadoVazioInicial, 50);
+  }
 })();
 </script>
 </body>
