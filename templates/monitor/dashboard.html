@@ -7,18 +7,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SwellNow — Inteligência Marítima</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="icon" type="image/svg+xml" href="/static/img/logo-swellnow.svg">
 </head>
-<body class="bg-[#F4F7FA] text-slate-800 font-sans antialiased">
+<body data-esporte-srv="{{ esporte|default:'kite' }}" class="bg-[#F4F7FA] text-slate-800 font-sans antialiased">
 
   <!-- MOBILE APP HEADER (lg:hidden) -->
   <header class="lg:hidden bg-white border-b border-slate-200/80 sticky top-0 z-30">
     <div class="px-4 pt-3 pb-2.5 space-y-2.5">
-      <!-- Linha 1: Marca + Seletor de Estado em Destaque (Alinhado e com margem equilibrada) -->
-      <div class="flex items-center justify-between gap-3 w-full">
-        <div class="min-w-0 flex items-center gap-2.5">
-          <svg class="w-8 h-8 shrink-0" viewBox="0 0 64 64" fill="none">
+      <!-- Linha 1: Marca + Seletor de Estado Responsivo (sem cortes em telas estreitas) -->
+      <div class="flex items-center justify-between gap-2 w-full">
+        <div class="min-w-0 flex items-center gap-2">
+          <svg class="w-7 h-7 min-[380px]:w-8 min-[380px]:h-8 shrink-0" viewBox="0 0 64 64" fill="none">
             <defs>
               <linearGradient id="vbRing" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#0284C7"/>
@@ -38,17 +38,19 @@
             <path d="M44.3 21.7L54 11l-7.5 16.5-2.2-5.8Z" fill="#059669"/>
           </svg>
           <div class="min-w-0 flex flex-col justify-center">
-            <span class="font-extrabold text-base tracking-tight text-[#082F49] block leading-none truncate">Swell<span class="text-[#0284C7]">Now</span></span>
-            <span class="text-[10px] text-slate-400 block leading-tight mt-0.5 truncate">Previsão sem complicações</span>
+            <span class="font-extrabold text-[15px] min-[380px]:text-base tracking-tight text-[#082F49] block leading-none whitespace-nowrap">Swell<span class="text-[#0284C7]">Now</span></span>
+            <span class="text-[9px] min-[380px]:text-[10px] text-slate-400 block leading-tight mt-0.5 truncate">Previsão sem complicações</span>
           </div>
         </div>
 
         <form method="get" class="shrink-0 flex items-center m-0">
           <input type="hidden" name="esporte" value="{{ esporte }}" />
           <input type="hidden" name="dia" value="{{ dia_offset }}" />
-          <div class="relative inline-flex items-center justify-between gap-1.5 bg-sky-50 hover:bg-sky-100/80 active:scale-[0.98] border border-sky-200/90 rounded-full py-[8px] px-[14px] shadow-2xs transition">
-            <span class="text-[11px] font-semibold text-slate-600 leading-none whitespace-nowrap">Selecione o Estado:</span>
-            <span class="inline-flex items-center gap-1 text-xs font-extrabold text-[#0284C7] leading-none">
+          <div class="relative inline-flex items-center justify-between gap-1 bg-sky-50 hover:bg-sky-100/80 active:scale-[0.98] border border-sky-200/90 rounded-full py-1.5 px-2.5 min-[380px]:px-3.5 shadow-2xs transition">
+            <span class="text-[10px] min-[380px]:text-[11px] font-semibold text-slate-600 leading-none whitespace-nowrap">
+              <span class="hidden min-[390px]:inline">Selecione o </span>Estado:
+            </span>
+            <span class="inline-flex items-center gap-0.5 text-xs font-extrabold text-[#0284C7] leading-none">
               <span>{{ estado_atual.sigla }}</span>
               <span aria-hidden="true" class="text-xs font-extrabold text-[#0284C7] leading-none">▾</span>
             </span>
@@ -113,143 +115,244 @@
     </div>
   </header>
 
-  <!-- DESKTOP HEADER ORIGINAL -->
-  <header class="hidden lg:block bg-white border-b border-slate-200/80 lg:sticky lg:top-0 z-30 shadow-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-      <div class="flex items-center justify-between gap-6">
-        <div class="flex items-center gap-2">
-          <svg class="w-10 h-10 shrink-0" viewBox="0 0 64 64" fill="none">
+  <!-- DESKTOP HEADER (LAYOUT LIMPO EM UMA LINHA) -->
+  <header id="desktop-main-header" class="hidden lg:block bg-white border-b border-slate-200/80 lg:sticky lg:top-0 z-30 shadow-2xs">
+    <div class="max-w-[1320px] mx-auto px-6 py-3.5 flex items-center justify-between gap-5">
+      <!-- Marca + Modalidade -->
+      <div class="flex items-center gap-5 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-9 h-9 shrink-0" viewBox="0 0 64 64" fill="none">
             <defs>
-              <linearGradient id="vbRing" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+              <linearGradient id="vbRingDesk" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#0284C7"/>
                 <stop offset="100%" stop-color="#082F49"/>
               </linearGradient>
-              <linearGradient id="vbWave" x1="14" y1="30" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+              <linearGradient id="vbWaveDesk" x1="14" y1="30" x2="50" y2="52" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#0EA5E9"/>
                 <stop offset="100%" stop-color="#0369A1"/>
               </linearGradient>
             </defs>
-            <path d="M40.5 13.6A20 20 0 1 0 51.6 28" stroke="url(#vbRing)" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M40.5 13.6A20 20 0 1 0 51.6 28" stroke="url(#vbRingDesk)" stroke-width="3.6" stroke-linecap="round"/>
             <path d="M32 6v6M32 52v6M6 32h6M52 32h6" stroke="#082F49" stroke-width="3" stroke-linecap="round"/>
             <path d="M18.5 18.5l3 3M18.5 45.5l3-3" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M13.5 36.5c5.5 0 9.5-7.5 16.5-7.5 4.2 0 7.2 2.4 7.2 5.4 0 2.3-1.8 3.8-3.8 3.8-1.7 0-2.8-1.2-2.4-2.6-2.4.2-4.2 2.3-4.2 4.8 0 3.2 3.2 5.2 8.2 5.2 5.8 0 10.5-2.6 14.5-6.2A20 20 0 0 1 13.5 36.5Z" fill="url(#vbWave)"/>
+            <path d="M13.5 36.5c5.5 0 9.5-7.5 16.5-7.5 4.2 0 7.2 2.4 7.2 5.4 0 2.3-1.8 3.8-3.8 3.8-1.7 0-2.8-1.2-2.4-2.6-2.4.2-4.2 2.3-4.2 4.8 0 3.2 3.2 5.2 8.2 5.2 5.8 0 10.5-2.6 14.5-6.2A20 20 0 0 1 13.5 36.5Z" fill="url(#vbWaveDesk)"/>
             <path d="M16 42.5c5.5-2.2 10.5-1.5 16 1 4.5 2 9.5 1.8 14.5-.5" stroke="#082F49" stroke-width="2.4" stroke-linecap="round"/>
             <path d="M38 19.5L54 11l-7.5 16.5-2.2-5.8-6.3-2.2Z" fill="#10B981"/>
             <path d="M44.3 21.7L54 11l-7.5 16.5-2.2-5.8Z" fill="#059669"/>
           </svg>
           <div>
             <span class="font-extrabold text-xl tracking-tight text-[#082F49] block leading-none">Swell<span class="text-[#0284C7]">Now</span></span>
-            <span class="text-[10px] text-slate-400 hidden sm:block">O mar tem condições. Você tem a informação.</span>
+            <span class="text-[11px] text-slate-400 block mt-0.5">Previsão sem complicações</span>
           </div>
         </div>
 
-        <!-- Seletor Unificado de Modalidade -->
-        <div class="inline-flex items-center bg-white border border-slate-200/90 rounded-full p-1 shadow-2xs">
-          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0284C7] text-white text-xs sm:text-sm font-extrabold">
+        <!-- Seletor de Modalidade -->
+        <div class="inline-flex items-center bg-slate-50 border border-slate-200/90 rounded-full p-1 shadow-2xs">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#082F49] text-xs font-extrabold shadow-2xs">
             <span>{% if esporte == 'kite' %}🪁{% elif esporte == 'natacao' %}🏊{% elif esporte == 'sup' %}🚣{% else %}🏄{% endif %}</span>
             <span>{% if esporte == 'kite' %}Kite{% elif esporte == 'natacao' %}Natação{% elif esporte == 'sup' %}SUP{% else %}Surf{% endif %}</span>
           </span>
           <button type="button" onclick="document.getElementById('btn-abrir-modal-esporte')?.click()"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+                  class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900 transition">
             <span>Trocar</span>
-            <span aria-hidden="true" class="text-[11px]">▾</span>
+            <span aria-hidden="true" class="text-[10px]">▾</span>
           </button>
         </div>
       </div>
 
-      <!-- Busca de Praia + Localização -->
-      <form method="get" class="flex flex-wrap items-center gap-2">
-        <input type="hidden" name="esporte" value="{{ esporte }}" />
-        <input type="hidden" name="dia" value="{{ dia_offset }}" />
-        <input type="text" name="q" value="{{ busca }}" placeholder="Buscar praia..."
-               class="bg-slate-100 border border-slate-200 rounded-full px-3.5 py-1.5 text-xs text-slate-700 placeholder-slate-400 w-full sm:w-44 focus:ring-2 focus:ring-sky-500 outline-none" />
-        <select name="estado" onchange="this.form.submit()" class="bg-slate-100 border border-slate-200 rounded-full px-3 py-1.5 text-xs font-bold text-slate-700">
-          {% for est in estados %}
-            <option value="{{ est.sigla }}" {% if est == estado_atual %}selected{% endif %}>{{ est.sigla }} - {{ est.nome }}</option>
-          {% endfor %}
-        </select>
-        <select name="cidade" onchange="this.form.submit()" class="bg-slate-100 border border-slate-200 rounded-full px-3 py-1.5 text-xs font-bold text-slate-700">
-          <option value="">Todas as cidades</option>
-          {% for cid in cidades %}
-            <option value="{{ cid.slug }}" {% if cid == cidade_atual %}selected{% endif %}>{{ cid.nome }}</option>
-          {% endfor %}
-        </select>
-      </form>
-    </div>
+      <!-- Controles à Direita: Estado, Cidade, Dia + Mini-dias e Unidade -->
+      <div class="flex items-center gap-2.5 flex-wrap justify-end">
+        <form method="get" class="flex items-center gap-2 m-0">
+          <input type="hidden" name="esporte" value="{{ esporte }}" />
+          <input type="hidden" name="dia" value="{{ dia_offset }}" />
 
-    <!-- Barra de Dias em Largura Total -->
-    <div class="bg-slate-50/80 border-t border-slate-100">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3 overflow-x-auto">
-        <div class="flex items-center gap-2">
-          {% for d in dias_navegacao %}
-            <a href="?esporte={{ esporte }}&estado={{ estado_atual.sigla }}&cidade={{ cidade_atual.slug }}&dia={{ d.offset }}"
-               class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5
-               {% if d.offset == dia_offset %}bg-white border-2 border-[#0284C7] text-[#082F49] shadow-xs{% else %}text-slate-500 hover:bg-white/80{% endif %}">
-              <span class="inline-block w-2 h-2 rounded-full bg-slate-400" data-bg="{{ d.badge_hex }}"></span>
-              <span>{{ d.rotulo }}</span>
-            </a>
-          {% endfor %}
+          <!-- Pílula Estado -->
+          <div class="relative inline-flex items-center gap-1.5 bg-sky-50/80 hover:bg-sky-100/80 border border-sky-200/90 rounded-full px-3.5 py-1.5 text-xs font-bold text-slate-700 transition">
+            <span class="text-[#0284C7]">📍</span>
+            <span class="text-slate-500 font-semibold">Selecione o Estado:</span>
+            <span class="text-[#0284C7] font-extrabold">{{ estado_atual.sigla }} ▾</span>
+            <select name="estado" onchange="this.form.submit()" aria-label="Selecione o Estado"
+                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+              {% for est in estados %}
+                <option value="{{ est.sigla }}" {% if est == estado_atual %}selected{% endif %}>{{ est.sigla }} - {{ est.nome }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Pílula Cidade -->
+          <div class="relative inline-flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 rounded-full px-3.5 py-1.5 text-xs font-bold text-slate-700 transition">
+            <span class="text-slate-400">🏙️</span>
+            <span>{{ cidade_atual.nome|default:"Todas as cidades" }}</span>
+            <span class="text-slate-400 text-[10px]">▾</span>
+            <select name="cidade" onchange="this.form.submit()" aria-label="Selecione a Cidade"
+                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+              <option value="">Todas as cidades ({{ estado_atual.sigla }})</option>
+              {% for cid in cidades %}
+                <option value="{{ cid.slug }}" {% if cid == cidade_atual %}selected{% endif %}>{{ cid.nome }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </form>
+
+        <!-- Pílula Dia Ativo + Próximos Dias -->
+        <div class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200/90 rounded-full p-1">
+          <div class="relative inline-flex items-center gap-1.5 bg-sky-50 border border-sky-200/90 rounded-full px-3 py-1 text-xs font-extrabold text-[#0284C7]">
+            <span>📅</span>
+            <span>{{ dia_selecionado.rotulo }}</span>
+            <span class="text-[10px]">▾</span>
+            <select onchange="if(this.value) window.location.href=this.value" aria-label="Selecionar Dia"
+                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+              {% for d in dias_navegacao %}
+                <option value="?esporte={{ esporte }}&estado={{ estado_atual.sigla }}&cidade={{ cidade_atual.slug }}&dia={{ d.offset }}"
+                        {% if d.offset == dia_offset %}selected{% endif %}>
+                  {{ d.rotulo }} ({{ d.data_curta }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1 pr-1.5">
+            {% for d in dias_navegacao|slice:":3" %}
+              <a href="?esporte={{ esporte }}&estado={{ estado_atual.sigla }}&cidade={{ cidade_atual.slug }}&dia={{ d.offset }}"
+                 class="px-2 py-0.5 rounded-full text-[10px] leading-tight text-center transition {% if d.offset == dia_offset %}bg-white text-[#082F49] font-extrabold shadow-2xs{% else %}text-slate-500 hover:text-slate-800 font-semibold{% endif %}">
+                <span class="block">{{ d.rotulo|slice:":3" }}</span>
+                <span class="block text-[9px] opacity-80">{{ d.data_curta|slice:":2" }}</span>
+              </a>
+            {% endfor %}
+          </div>
         </div>
-        <span class="text-[11px] text-slate-400 whitespace-nowrap hidden md:inline">
-          Previsão sincronizada • Clique em qualquer praia ao lado para comparar
-        </span>
+
+        <!-- Toggle Unidade Global Desktop (km/h | Nós (kt)) -->
+        <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-full border border-slate-200 text-xs font-bold">
+          <button type="button" id="desk-top-kmh" onclick="setUnidadeDesktop('kmh')"
+                  class="px-3 py-1 rounded-full transition bg-white text-[#082F49] shadow-2xs">km/h</button>
+          <button type="button" id="desk-top-kt" onclick="setUnidadeDesktop('kt')"
+                  class="px-3 py-1 rounded-full transition text-slate-500 hover:text-slate-800">Nós (kt)</button>
+        </div>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="max-w-[1320px] mx-auto px-4 sm:px-6 py-6 space-y-6">
     <!-- ================= MOBILE NATIVE APP EXPERIENCE (lg:hidden) ================= -->
     <div id="mobile-app-shell" class="lg:hidden space-y-4 pb-24">
       {% if top5 %}
         {% with p0=top5.0 %}
-        <!-- 1. HERO CARD DINÂMICO -->
+        <!-- 1. HERO CARD DINÂMICO (LAYOUT APROVADO VERDE ESMERALDA) -->
         <section id="mob-hero-card"
-                 class="rounded-3xl p-5 shadow-md transition-all duration-300 relative overflow-hidden {% if p0.score >= 7.0 %}bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#0C4A6E] text-white{% else %}bg-gradient-to-br from-[#FEF3C7] via-[#FDE68A]/80 to-[#FCD34D]/60 text-slate-900 border border-amber-300{% endif %}">
+                 class="rounded-3xl p-4 sm:p-5 shadow-lg transition-all duration-300 relative {% if p0.score >= 8.0 %}bg-gradient-to-br from-[#0F7657] via-[#0B664B] to-[#084C38] text-white{% elif p0.score >= 6.0 %}bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#0C4A6E] text-white{% elif p0.score >= 4.0 %}bg-gradient-to-br from-[#FEF3C7] via-[#FDE68A]/80 to-[#FCD34D]/60 text-slate-900 border border-amber-300{% else %}bg-gradient-to-br from-slate-200 via-slate-100 to-slate-200 text-slate-900 border border-slate-300{% endif %}">
+          <!-- Topo: Nome + Local + Pílula Iluminada de Nota -->
           <div class="flex items-start justify-between gap-3">
-            <div class="space-y-1.5 min-w-0">
-              <div>
-                <h1 id="mob-hero-nome" class="text-lg font-extrabold leading-tight truncate">{{ p0.nome }}</h1>
-                <p id="mob-hero-cidade" class="text-xs opacity-80 font-medium">{{ p0.cidade }} • Modo {{ esporte|title }}</p>
-              </div>
+            <div class="space-y-1 min-w-0">
+              <h1 id="mob-hero-nome" class="text-lg sm:text-xl font-extrabold leading-snug tracking-tight break-words">{{ p0.nome }}</h1>
+              <p id="mob-hero-cidade" class="text-xs opacity-85 font-medium">{{ p0.cidade }} • Modo {{ esporte|title }}</p>
+            </div>
 
+            <!-- Badge/Pílula Iluminada de Nota + Selo -->
+            <div id="mob-hero-score-ring"
+                 class="shrink-0 rounded-3xl px-3.5 py-2 flex flex-col items-center justify-center border {% if p0.score >= 8.0 %}bg-emerald-950/35 border-emerald-300/60 shadow-[0_0_22px_rgba(52,211,153,0.45)] text-white{% elif p0.score >= 6.0 %}bg-white/15 border-white/35 text-white{% else %}bg-white/85 border-amber-300 text-amber-800{% endif %}">
+              <div class="flex items-baseline leading-none">
+                <span id="mob-hero-score" class="text-2xl font-black tracking-tight">{{ p0.score|floatformat:1 }}</span>
+                <span class="text-xs font-bold opacity-80 ml-0.5">/10</span>
+              </div>
               <span id="mob-hero-selo"
-                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide uppercase {% if p0.score >= 7.0 %}bg-black/25 text-emerald-300{% else %}bg-amber-900/10 text-amber-900{% endif %}">
-                <span class="w-2 h-2 rounded-full {% if p0.score >= 7.0 %}bg-emerald-400{% else %}bg-amber-500{% endif %}"></span>
+                    class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8px] sm:text-[9px] leading-none whitespace-nowrap font-extrabold tracking-wider uppercase {% if p0.score >= 8.0 %}bg-emerald-400 text-emerald-950{% elif p0.score >= 6.0 %}bg-black/25 text-emerald-300{% else %}bg-amber-900/10 text-amber-900{% endif %}">
                 <span id="mob-hero-selo-txt">{{ p0.selo_hero }}</span>
               </span>
-
-              <p id="mob-hero-frase" class="text-sm font-medium leading-snug pt-1 opacity-95">
-                {{ p0.traducao_1_linha }}
-              </p>
             </div>
+          </div>
 
-            <!-- Nota Circular Gigante -->
-            <div id="mob-hero-score-ring"
-                 class="shrink-0 w-20 h-20 rounded-full flex flex-col items-center justify-center border-2 {% if p0.score >= 7.0 %}bg-white/15 border-white/30 text-white{% else %}bg-white/80 border-amber-300 text-amber-700{% endif %}">
-              <div class="flex items-baseline leading-none">
-                <span id="mob-hero-score" class="text-2xl font-black">{{ p0.score|floatformat:1 }}</span>
-                <span class="text-[11px] font-bold opacity-75 ml-0.5">/10</span>
+          <!-- Frase Resumo -->
+          <p id="mob-hero-frase" class="text-xs sm:text-sm font-medium leading-snug mt-3 opacity-95">
+            {{ p0.traducao_1_linha }}
+          </p>
+
+          <!-- Bloco de Métricas Principais (Ondulação, Vento em km/h, Maré) -->
+          <div class="mt-4 space-y-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider opacity-80 block">
+              {% if p0.is_lagoa %}Condições na Lagoa (Flatwater){% elif esporte == 'kite' %}Métricas Principais do Velejo{% elif esporte == 'surf' %}Métricas Principais do Surf{% else %}Métricas Principais da Água{% endif %}
+            </span>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <!-- Card 1: Ondulação -->
+              <div class="rounded-2xl p-3 border {% if p0.score >= 6.0 %}bg-white/10 border-white/15{% else %}bg-white/80 border-amber-200/80{% endif %}">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-80 flex items-center gap-1">
+                  <span>🌊</span> <span id="mob-hero-m-onda-lbl">{% if p0.is_lagoa or "lagoa" in p0.nome|lower %}Superfície{% else %}Ondulação{% endif %}</span>
+                </div>
+                <div id="mob-hero-m-onda" class="text-lg font-black leading-tight mt-1">
+                  {% if p0.is_lagoa %}Água lisa{% else %}{{ p0.onda_atual|floatformat:1 }} m{% endif %}
+                </div>
+                <div id="mob-hero-m-onda-sub" class="text-[11px] opacity-85 mt-0.5 truncate">
+                  {% if p0.is_lagoa %}Lagoa sem ondas{% else %}{{ p0.onda_bussola }} • {{ p0.periodo_atual }}s • {{ p0.potencia_atual|floatformat:0 }} kW/m{% endif %}
+                </div>
+              </div>
+
+              <!-- Card 2: Vento (sempre em km/h + rajadas em km/h) -->
+              <div class="rounded-2xl p-3 border {% if p0.score >= 6.0 %}bg-white/10 border-white/15{% else %}bg-white/80 border-amber-200/80{% endif %}">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-80 flex items-center gap-1">
+                  <span>💨</span> <span>Vento</span>
+                </div>
+                <div id="mob-hero-m-vento" class="text-lg font-black leading-tight mt-1">
+                  {{ p0.vento_atual|floatformat:0 }} km/h
+                </div>
+                <div id="mob-hero-m-vento-sub" class="text-[11px] opacity-85 mt-0.5 truncate">
+                  {% if p0.pontos_horarios %}{{ p0.pontos_horarios.0.vento_frase }}{% else %}Vento alinhado{% endif %} • Rajadas {{ p0.rajada_atual|floatformat:0 }} km/h
+                </div>
+              </div>
+
+              <!-- Card 3: Maré -->
+              <div class="rounded-2xl p-3 border {% if p0.score >= 6.0 %}bg-white/10 border-white/15{% else %}bg-white/80 border-amber-200/80{% endif %}">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-80 flex items-center gap-1">
+                  <span>📈</span> <span id="mob-hero-m-mare-lbl">{% if p0.is_lagoa or "lagoa" in p0.nome|lower %}Ambiente{% else %}Maré{% endif %}</span>
+                </div>
+                <div id="mob-hero-m-mare" class="text-lg font-black leading-tight mt-1">
+                  {% if p0.is_lagoa %}Água doce{% elif p0.pontos_horarios %}{{ p0.pontos_horarios.0.mare_frase|cut:" (ficando mais fundo)"|cut:" (vazando)" }}{% else %}Estável{% endif %}
+                </div>
+                <div id="mob-hero-m-mare-sub" class="text-[11px] opacity-85 mt-0.5 truncate">
+                  {{ p0.mare_extremos_txt|default:"Variação normal do dia" }}
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Pílulas de Janela + Equipamento -->
-          <div class="flex flex-wrap gap-2 mt-4">
-            <span id="mob-pill-janela"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold {% if p0.score >= 7.0 %}bg-white/15 text-white{% else %}bg-white/90 text-slate-800 shadow-2xs{% endif %}">
-              ⏰ <span id="mob-hero-janela">{{ p0.melhor_horario_texto }}</span>
-            </span>
-            <span id="mob-pill-equip"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold {% if p0.score >= 7.0 %}bg-white/15 text-white{% else %}bg-white/90 text-slate-800 shadow-2xs{% endif %}">
-              🏄 <span id="mob-hero-equip">{{ p0.equipamento_curto }}</span>
-            </span>
+          <!-- Diagnóstico: Por que essa nota? -->
+          <div class="mt-4 space-y-1">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider opacity-80 block">Por que essa nota? (Diagnóstico)</span>
+            <p id="mob-hero-motivo" class="text-xs font-medium leading-relaxed opacity-95">
+              {{ p0.motivo_nota|default:p0.traducao_1_linha }}
+            </p>
           </div>
 
-          <!-- Faixa de Alerta na Base -->
-          <div id="mob-hero-alerta-box"
-               class="mt-3 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-2 {% if p0.score >= 7.0 %}bg-black/20 text-white/95{% else %}bg-white/85 text-amber-950{% endif %}">
-            <span id="mob-hero-alerta-ico">{% if p0.score >= 7.0 %}✅{% else %}⚠️{% endif %}</span>
-            <span id="mob-hero-alerta">{{ p0.alerta_hero }}</span>
+          <!-- Gráfico SVG: Altura da Maré / Condição da Lagoa -->
+          <div id="mob-hero-mare-chart-wrap" class="mt-4 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="mob-hero-chart-titulo" class="text-[10px] font-extrabold uppercase tracking-wider opacity-80">
+                {% if p0.is_lagoa or "lagoa" in p0.nome|lower %}Condição da Lagoa ao Longo do Dia{% else %}Altura da Maré (Evolução do Dia){% endif %}
+              </span>
+              <span id="mob-hero-janela" class="text-[10px] font-bold opacity-85">{{ p0.melhor_horario_texto }}</span>
+            </div>
+            <div class="rounded-2xl p-2.5 border {% if p0.score >= 6.0 %}bg-white/10 border-white/15{% else %}bg-white/80 border-amber-200/80{% endif %}">
+              <svg id="mob-hero-mare-svg" viewBox="0 0 360 115" class="w-full h-28 overflow-visible" role="img" aria-label="Evolução da maré ao longo do dia">
+                <defs>
+                  <linearGradient id="grad-mob-init" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0.02"/>
+                  </linearGradient>
+                </defs>
+                <path d="M 36 44 C 76 28, 116 84, 156 84 C 196 84, 236 28, 276 28 C 300 28, 314 52, 324 62 L 324 115 L 36 115 Z" fill="url(#grad-mob-init)"/>
+                <path d="M 36 44 C 76 28, 116 84, 156 84 C 196 84, 236 28, 276 28 C 300 28, 314 52, 324 62" fill="none" stroke="#6EE7B7" stroke-width="2.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Alerta do Pico na Base -->
+          <div class="mt-4 space-y-1">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider opacity-80 block">Alerta do Pico</span>
+            <div id="mob-hero-alerta-box"
+                 class="px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 bg-[#FEF3C7] text-[#78350F] shadow-2xs">
+              <span id="mob-hero-alerta-ico">⚠️</span>
+              <span id="mob-hero-alerta">{{ p0.alerta_hero }}</span>
+            </div>
           </div>
         </section>
         <!-- 1.5 OUTRAS PRAIAS DO LOCAL LOGO NA PRIMEIRA DOBRA -->
@@ -265,7 +368,7 @@
           <div class="space-y-1.5">
             {% for pico in top5 %}
               <button type="button" data-mob-pidx="{{ forloop.counter0 }}" onclick="selecionarPicoMobile(Number(this.dataset.mobPidx))"
-                      class="mob-pico-row w-full text-left bg-slate-50/70 hover:bg-sky-50/50 rounded-2xl border px-3 py-2.5 flex items-center justify-between gap-2 transition active:scale-[0.99] {% if forloop.first %}border-[#0284C7] ring-1 ring-[#0284C7]/30 bg-sky-50/40{% else %}border-slate-200/80{% endif %}">
+                      class="mob-pico-row w-full text-left bg-slate-50/70 hover:bg-sky-50/50 rounded-2xl border border-slate-200/80 px-3 py-2.5 items-center justify-between gap-2 transition active:scale-[0.99] {% if forloop.first %}hidden{% else %}flex{% endif %}">
                 <div class="min-w-0 flex items-center gap-2">
                   <span class="text-rose-500 text-xs shrink-0">📍</span>
                   <div class="min-w-0">
@@ -284,71 +387,6 @@
           </div>
         </section>
         {% endif %}
-
-        <!-- 2. HORÁRIOS DE HOJE • TOQUE PARA VER -->
-        <section class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-2xs space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Horários de hoje • Toque para ver</h2>
-            <span class="text-[11px] text-slate-400">Deslize →</span>
-          </div>
-
-          <div id="mob-horas-strip" class="flex items-center gap-2 overflow-x-auto pb-1">
-            {% for pt in p0.pontos_horarios %}
-              <button type="button" data-hidx="{{ forloop.counter0 }}" onclick="selecionarHoraMobile(Number(this.dataset.hidx))"
-                      class="mob-hora-btn shrink-0 flex flex-col items-center gap-1.5 px-2.5 py-2 rounded-2xl border transition {% if pt.is_melhor %}border-[#0284C7] bg-sky-50/70{% else %}border-slate-100 bg-slate-50/60{% endif %}">
-                <span class="text-xs font-extrabold text-slate-700">{{ pt.hora }}</span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold text-white shadow-2xs"
-                      data-bg="{{ pt.badge_hex }}">
-                  {{ pt.score|floatformat:1 }}{% if pt.is_melhor %} ★{% endif %}
-                </span>
-              </button>
-            {% endfor %}
-          </div>
-        </section>
-
-        <!-- 3. GRADE 2x2 DE LEITURA RÁPIDA -->
-        <section class="grid grid-cols-2 gap-2.5">
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs flex items-start gap-2.5">
-            <span class="text-xl shrink-0 mt-0.5">🌊</span>
-            <div class="min-w-0">
-              <span class="text-xs font-extrabold text-slate-800 block">Ondas</span>
-              <span id="mob-card-ondas" class="text-[11px] text-slate-500 leading-snug block mt-0.5">{% if "lagoa" in p0.nome|lower or "lagoa" in p0.tipo_fundo|lower or "flatwater" in p0.tipo_fundo|lower %}Água lisa (Lagoa){% else %}
-                {{ p0.onda_atual|floatformat:1 }}m ({{ p0.onda_bussola }})
-              {% endif %}</span>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs flex items-start gap-2.5">
-            <span class="text-xl shrink-0 mt-0.5">💨</span>
-            <div class="min-w-0">
-              <span class="text-xs font-extrabold text-slate-800 block">Vento</span>
-              <span id="mob-card-vento" data-kmh="{{ p0.vento_atual }}" data-rajada="{{ p0.rajada_atual }}"
-                    class="text-[11px] text-slate-500 leading-snug block mt-0.5">
-                {{ p0.vento_atual|floatformat:0 }} km/h (raj. {{ p0.rajada_atual|floatformat:0 }})
-              </span>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs flex items-start gap-2.5">
-            <span class="text-xl shrink-0 mt-0.5">💪</span>
-            <div class="min-w-0">
-              <span class="text-xs font-extrabold text-slate-800 block">Força do mar</span>
-              <span id="mob-card-forca" class="text-[11px] text-slate-500 leading-snug block mt-0.5">
-                {% if p0.pontos_horarios %}{{ p0.pontos_horarios.0.forca_onda_frase }}{% else %}{{ p0.potencia_atual }} kW/m{% endif %}
-              </span>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs flex items-start gap-2.5">
-            <span class="text-xl shrink-0 mt-0.5">📈</span>
-            <div class="min-w-0">
-              <span class="text-xs font-extrabold text-slate-800 block">Maré</span>
-              <span id="mob-card-mare" class="text-[11px] text-slate-500 leading-snug block mt-0.5">
-                {{ p0.mare_atual|floatformat:1 }}m • {% if p0.pontos_horarios %}{{ p0.pontos_horarios.0.mare_frase }}{% else %}Estável{% endif %}
-              </span>
-            </div>
-          </div>
-        </section>
 
         <!-- 4.5 CHECK-IN AO VIVO MOBILE -->
         <section id="mob-checkin-sec" class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-2xs space-y-3">
@@ -427,12 +465,7 @@
           <div id="mob-lista-ranking-riders" class="space-y-2 text-xs"></div>
         </section>
 
-        <!-- 5. SANFONA UNIFICADA DE DETALHES TÉCNICOS -->
-        <button type="button" id="mob-btn-detalhes-tecnicos" onclick="alternarGraficosMobile()"
-                class="w-full bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 shadow-2xs flex items-center justify-between text-xs font-extrabold text-slate-700 active:scale-[0.99] transition">
-          <span id="mob-graficos-label" class="flex items-center gap-2">📊 Ver detalhes técnicos (altura, período e gráficos)</span>
-          <span id="mob-graficos-seta" class="text-slate-400 transition-transform">⌄</span>
-        </button>
+        
         {% endwith %}
       {% else %}
         <div class="bg-white rounded-3xl border border-slate-200 p-6 text-center text-sm text-slate-500">
@@ -496,131 +529,163 @@
 
     {% if top5 %}
     <!-- GRID WIDESCREEN DE 12 COLUNAS -->
-    <div id="desktop-dashboard-grid" class="hidden lg:grid lg:grid-cols-12 gap-6 items-start">
+    <div id="desktop-dashboard-grid" class="hidden lg:grid lg:grid-cols-[minmax(0,1.62fr)_minmax(0,1fr)] gap-6 items-stretch">
 
       <!-- COLUNA ESQUERDA (7/12): HERO CARD + LINHA DO TEMPO + GUIA RÁPIDO DA SESSÃO -->
-      <div class="lg:col-span-7 space-y-5">
+      <div class="min-w-0 flex flex-col">
 
-        <!-- HERO CARD: DECISÃO EM 3 SEGUNDOS -->
-        <section id="hero-card" data-bg="{{ top5.0.badge_hex }}" class="rounded-3xl p-6 sm:p-7 shadow-md transition-colors duration-300 bg-[#2980B9] text-white space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/15 pb-5">
-            <div class="space-y-1.5">
-              <span class="text-xs font-bold uppercase tracking-widest opacity-90 block" id="hero-pico-label">
-                {{ top5.0.nome }} • {{ top5.0.cidade }}
-              </span>
-              <span id="hero-selo" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/20 text-xs font-extrabold uppercase tracking-wider">
-                ● {{ top5.0.selo_hero }}
-              </span>
-              <p class="text-base sm:text-lg font-medium pt-1 leading-snug" id="hero-frase">
-                {{ top5.0.traducao_1_linha }}
+        <!-- HERO CARD: DECISÃO EM 3 SEGUNDOS (LAYOUT APROVADO) -->
+        <section id="hero-card" data-bg="{{ top5.0.badge_hex }}"
+                 class="h-full rounded-3xl p-6 sm:p-7 shadow-lg transition-all duration-300 bg-gradient-to-br from-[#0A6B48] via-[#095E3F] to-[#074730] text-white flex flex-col justify-between space-y-5">
+          <!-- Cabeçalho + Selo Iluminado -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight" id="hero-pico-label">
+                {{ top5.0.nome }}
+              </h2>
+              <p class="text-xs sm:text-sm opacity-85 font-medium" id="hero-sub-cidade">
+                {{ top5.0.cidade }} • Modo {{ esporte|title }}
               </p>
             </div>
 
-            <div class="shrink-0 text-left sm:text-right">
-              <div class="text-5xl sm:text-6xl font-extrabold tracking-tight leading-none" id="hero-nota">
-                {{ top5.0.score }}<span class="text-2xl font-semibold opacity-80">/10</span>
+            <div class="shrink-0 flex flex-col items-center gap-2">
+              <div id="hero-score-pill"
+                   class="w-24 h-24 rounded-full flex flex-col items-center justify-center bg-emerald-950/35 border-2 border-emerald-300/60 shadow-[0_0_28px_rgba(52,211,153,0.45)]">
+                <div class="text-3xl font-black tracking-tight leading-none" id="hero-nota">
+                  {{ top5.0.score|floatformat:1 }}
+                </div>
+                <span class="text-[11px] font-bold opacity-80 mt-0.5">/ 10</span>
               </div>
+              <span id="hero-selo" class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-400/25 border border-emerald-300/40 text-emerald-100 text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap">
+                {{ top5.0.selo_hero }}
+              </span>
             </div>
           </div>
 
-          <!-- Pílula de Alerta Prático -->
-          <div class="bg-black/20 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2 text-amber-100">
-            <span>⚠️</span>
-            <span id="hero-alerta">{{ top5.0.alerta_hero }}</span>
-          </div>
-        </section>
+          <p class="text-sm sm:text-base font-medium leading-snug opacity-95" id="hero-frase">
+            {{ top5.0.traducao_1_linha }}
+          </p>
 
-        <!-- LINHA DO TEMPO INTERATIVA COM TRADUÇÃO HUMANA -->
-        <section class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Melhores horários ({{ dia_selecionado.rotulo }})</h2>
-            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0284C7]" id="scrubber-hora-badge">Agora</span>
-          </div>
-
-          <input type="range" id="scrubber-slider" min="0" max="7" value="0"
-                 class="w-full accent-[#0284C7] cursor-pointer h-2 bg-slate-200 rounded-lg" />
-
-          <div id="scrubber-pills" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5"></div>
-
-          <!-- Leituras Traduzidas da Hora Selecionada -->
-          <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
-              <span class="text-base">💨</span>
-              <div>
-                <span class="text-[11px] font-bold uppercase text-slate-400 block">Vento</span>
-                <strong class="text-slate-800" id="trad-vento">{{ top5.0.pontos_horarios.0.vento_simples }}</strong>
-              </div>
-            </div>
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
-              <span class="text-base">🧭</span>
-              <div>
-                <span class="text-[11px] font-bold uppercase text-slate-400 block">Como o vento bate</span>
-                <strong class="text-slate-800" id="trad-direcao">{{ top5.0.pontos_horarios.0.vento_frase }}</strong>
-              </div>
-            </div>
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
-              <span class="text-base">🌊</span>
-              <div>
-                <span class="text-[11px] font-bold uppercase text-slate-400 block">Ondas</span>
-                <strong class="text-slate-800" id="trad-ondas">{{ top5.0.pontos_horarios.0.altura_corpo }}</strong>
-              </div>
-            </div>
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
-              <span class="text-base">📈</span>
-              <div>
-                <span class="text-[11px] font-bold uppercase text-slate-400 block">Maré</span>
-                <strong class="text-slate-800" id="trad-mare">{{ top5.0.pontos_horarios.0.mare_frase }}</strong>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- BLOCO COMPACTO: GUIA RÁPIDO DA SESSÃO -->
-        <section class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-100 space-y-1">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 flex items-center gap-1.5">
-              <span>🕒</span> Melhor janela do dia
+          <!-- Métricas Principais (Ondulação, Vento km/h, Maré) -->
+          <div class="space-y-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider opacity-80 block">
+              {% if top5.0.is_lagoa %}Condições na Lagoa (Flatwater){% elif esporte == 'kite' %}Métricas Principais do Velejo{% elif esporte == 'surf' %}Métricas Principais do Surf{% else %}Métricas Principais da Água{% endif %}
             </span>
-            <p class="text-sm font-bold text-slate-900" id="hero-melhor-horario">{{ top5.0.melhor_horario_texto }}</p>
-            <p class="text-xs text-slate-600">Período contínuo com o melhor equilíbrio entre vento e formação das séries.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="rounded-2xl p-4 bg-white/10 border border-white/15">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider opacity-80 flex items-center gap-1.5">
+                  <span>🌊</span> <span>{% if top5.0.is_lagoa %}Superfície{% else %}Ondulação{% endif %}</span>
+                </div>
+                <div id="desk-hero-m-onda" class="text-2xl font-black mt-1">
+                  {% if top5.0.is_lagoa %}Água lisa{% else %}{{ top5.0.onda_atual|floatformat:1 }} m{% endif %}
+                </div>
+                <div id="desk-hero-m-onda-sub" class="text-xs opacity-85 mt-1">
+                  {% if top5.0.is_lagoa %}Lagoa sem ondas{% else %}{{ top5.0.onda_bussola }} • {{ top5.0.periodo_atual }}s • {{ top5.0.potencia_atual|floatformat:0 }} kW/m{% endif %}
+                </div>
+              </div>
+
+              <div class="rounded-2xl p-4 bg-white/10 border border-white/15">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider opacity-80 flex items-center gap-1.5">
+                  <span>💨</span> <span>Vento</span>
+                </div>
+                <div id="desk-hero-m-vento" class="text-2xl font-black mt-1">
+                  {{ top5.0.vento_atual|floatformat:0 }} km/h
+                </div>
+                <div id="desk-hero-m-vento-sub" class="text-xs opacity-85 mt-1">
+                  {% if top5.0.pontos_horarios %}{{ top5.0.pontos_horarios.0.vento_frase }}{% else %}Vento alinhado{% endif %} • Rajadas {{ top5.0.rajada_atual|floatformat:0 }} km/h
+                </div>
+              </div>
+
+              <div class="rounded-2xl p-4 bg-white/10 border border-white/15">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider opacity-80 flex items-center gap-1.5">
+                  <span>📈</span> <span>{% if top5.0.is_lagoa %}Ambiente{% else %}Maré{% endif %}</span>
+                </div>
+                <div id="desk-hero-m-mare" class="text-2xl font-black mt-1">
+                  {% if top5.0.is_lagoa %}Água doce{% elif top5.0.pontos_horarios %}{{ top5.0.pontos_horarios.0.mare_frase|cut:" (ficando mais fundo)"|cut:" (vazando)" }}{% else %}Estável{% endif %}
+                </div>
+                <div id="desk-hero-m-mare-sub" class="text-xs opacity-85 mt-1">
+                  {{ top5.0.mare_extremos_txt|default:"Variação normal do dia" }}
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-              <span>🎒</span> O que levar / dica de equipamento
-            </span>
-            <p class="text-xs font-semibold text-slate-800 leading-relaxed" id="hero-equipamento">{{ top5.0.equipamento_curto }}</p>
+          <!-- Diagnóstico: Por que essa nota? -->
+          <div class="space-y-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider opacity-80 block">Por que essa nota? (Diagnóstico)</span>
+            <p id="desk-hero-motivo" class="text-xs sm:text-sm font-medium leading-relaxed opacity-95">
+              {{ top5.0.motivo_nota|default:top5.0.traducao_1_linha }}
+            </p>
+          </div>
+
+          <!-- Gráfico SVG: Altura da Maré (Evolução do Dia) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider opacity-80">
+                {% if top5.0.is_lagoa %}Condição da Água ao Longo do Dia{% else %}Altura da Maré (Evolução do Dia){% endif %}
+              </span>
+              <span id="hero-melhor-horario" class="text-xs font-bold opacity-85">{{ top5.0.melhor_horario_texto }}</span>
+            </div>
+            <div class="rounded-2xl p-3.5 bg-white/10 border border-white/15">
+              <svg id="desk-hero-mare-svg" viewBox="0 0 640 155" class="w-full h-36 overflow-visible" role="img" aria-label="Evolução da maré ao longo do dia">
+                <defs>
+                  <linearGradient id="grad-desk-init" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0.02"/>
+                  </linearGradient>
+                </defs>
+                <path d="M 48 60 C 128 38, 208 112, 288 112 C 368 112, 448 38, 528 38 C 562 38, 580 68, 592 82 L 592 155 L 48 155 Z" fill="url(#grad-desk-init)"/>
+                <path d="M 48 60 C 128 38, 208 112, 288 112 C 368 112, 448 38, 528 38 C 562 38, 580 68, 592 82" fill="none" stroke="#6EE7B7" stroke-width="2.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Alerta do Pico -->
+          <div class="space-y-1.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider opacity-80 block">Alerta do Pico</span>
+            <div class="bg-[#FEF3C7] text-[#78350F] rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-2xs">
+              <span>⚠️</span>
+              <span id="hero-alerta">{{ top5.0.alerta_hero }}</span>
+            </div>
           </div>
         </section>
 
-      </div>
+        </div>
 
       <!-- COLUNA DIREITA (5/12): RANKING DE PRAIAS + CHECK-IN + RANKING DA GALERA -->
-      <div class="lg:col-span-5 space-y-5">
+      <div class="min-w-0 flex flex-col gap-5">
 
-        <!-- Melhores Praias Hoje -->
-        <section class="hidden lg:block bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Melhores praias ({{ dia_selecionado.rotulo }})</h2>
-            <span class="text-[11px] text-slate-400">Toque para alternar</span>
+        <!-- Outras Praias da Cidade/Estado (Desktop) -->
+        <section class="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-xs">
+          <div class="bg-[#082F49] text-white px-5 py-4">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider">
+              OUTRAS PRAIAS EM {{ cidade_atual.nome|default:estado_atual.nome|upper }}
+            </h2>
+            <p class="text-[11px] text-sky-200/80 mt-0.5">Clique para ver no cartão principal</p>
           </div>
 
-          <div class="space-y-2">
+          <div class="p-4 space-y-2">
             {% for pico in top5 %}
               <button type="button" data-index="{{ forloop.counter0 }}" id="card-pico-{{ forloop.counter0 }}"
-                      class="pico-card w-full text-left p-3.5 rounded-2xl border transition flex items-center justify-between gap-3
-                      {% if forloop.first %}bg-[#082F49] text-white border-[#082F49] shadow-sm{% else %}bg-slate-50/70 text-slate-800 border-slate-200/80 hover:border-sky-400{% endif %}">
-                <div>
-                  <div class="font-bold text-sm flex items-center gap-1.5">
-                    <span>📍 {{ pico.nome }}</span>
-                  </div>
-                  <p class="text-[11px] opacity-75 mt-0.5">{{ pico.cidade }} • {{ pico.melhor_horario_texto }}</p>
+                      class="pico-card w-full text-left px-3.5 py-3 rounded-2xl border border-slate-100 hover:border-sky-300 hover:bg-sky-50/40 transition items-center justify-between gap-3 {% if forloop.first %}hidden{% else %}flex{% endif %}">
+                <div class="min-w-0">
+                  <div class="font-extrabold text-sm text-slate-800 truncate">{{ pico.nome }}</div>
+                  <p class="text-[11px] text-slate-400 mt-0.5 truncate">{{ pico.melhor_horario_texto }}</p>
                 </div>
-                <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold text-white bg-slate-500" data-bg="{{ pico.badge_hex }}">
-                  {{ pico.score }}
+                <span class="shrink-0 text-sm font-black text-[#0F7657]">
+                  {{ pico.score|floatformat:1 }}
                 </span>
               </button>
             {% endfor %}
+
+            {% if cidade_atual %}
+              <div class="pt-2">
+                <a href="?esporte={{ esporte }}&estado={{ estado_atual.sigla }}&dia={{ dia_offset }}"
+                   class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition">
+                  Ver todas as praias de {{ estado_atual.nome }}
+                </a>
+              </div>
+            {% endif %}
           </div>
         </section>
 
@@ -628,12 +693,11 @@
         <section class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Leitura real de quem está na água agora</h2>
-              <p class="text-[11px] text-slate-400 mt-0.5">Relatos reais das últimas 6h — verificados via Google</p>
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">QUEM ESTÁ NA ÁGUA AGORA (RELATOS)</h2>
             </div>
             <button type="button" id="btn-abrir-form-checkin"
-                    class="shrink-0 px-3 py-1.5 rounded-full bg-[#0284C7] hover:bg-sky-700 text-white text-xs font-bold transition shadow-xs">
-              + Contar como está
+                    class="shrink-0 px-3.5 py-1.5 rounded-xl bg-[#0284C7] hover:bg-sky-700 text-white text-xs font-bold transition shadow-2xs">
+              + Fazer Check-in
             </button>
           </div>
 
@@ -720,120 +784,152 @@
       </div>
     </div>
 
-    <!-- BOTÃO RODAPÉ: VER DETALHES TÉCNICOS (Largura total) -->
-    <div class="hidden lg:block text-center pt-2">
-      <button type="button" id="btn-detalhes-tecnicos"
-              class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold shadow-xs transition">
-        <span>▼ Ver detalhes técnicos (altura, período e gráficos)</span>
-      </button>
+    
+
+    <!-- SECÇÃO EXPANSÍVEL UNIFICADA DE DETALHES TÉCNICOS (FECHADA POR PADRÃO) -->
+    <div id="sec-detalhes-tecnicos-unificada" class="pt-2 mb-20 lg:mb-0 space-y-4">
+      <div class="text-center">
+        <button type="button" id="btn-detalhes-tecnicos" aria-expanded="false" aria-controls="gaveta-detalhes-tecnicos"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-2xl sm:rounded-full bg-white border border-slate-200/90 hover:border-sky-300 hover:bg-sky-50/40 text-slate-700 text-xs font-extrabold shadow-2xs transition active:scale-[0.99]">
+          <span>📊</span>
+          <span id="btn-detalhes-tecnicos-txt">Ver detalhes técnicos (altura, período e gráficos)</span>
+          <span id="btn-detalhes-tecnicos-seta" class="text-slate-400 transition-transform duration-200">▾</span>
+        </button>
+      </div>
+
+      <section id="gaveta-detalhes-tecnicos" class="hidden bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-5">
+        <!-- Cabeçalho do Painel Técnico -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-4 gap-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#0284C7] block">Análise Técnica Detalhada</span>
+            <h3 class="font-extrabold text-slate-900 text-lg sm:text-2xl mt-0.5">
+              Condições horárias — <span id="detalhe-nome">{{ top5.0.nome }}</span>
+            </h3>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs font-bold">
+              ☀️ {{ dia_selecionado.rotulo }}
+            </span>
+            <span id="detalhe-unidade-badge" class="inline-flex items-center px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold">
+              Unidade: km/h
+            </span>
+          </div>
+        </div>
+
+        <!-- Menu de Opções Técnicas -->
+        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Opções de análise técnica">
+          <button type="button" data-tec-tab="todas" onclick="filtrarAbaTecnica('todas')"
+                  class="tec-tab-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#082F49] text-white shadow-2xs transition">
+            Todas as secções
+          </button>
+          <button type="button" data-tec-tab="ondas" onclick="filtrarAbaTecnica('ondas')"
+                  class="tec-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
+            🌊 Altura das ondas
+          </button>
+          <button type="button" data-tec-tab="vento" onclick="filtrarAbaTecnica('vento')"
+                  class="tec-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
+            💨 Vento &amp; rajadas
+          </button>
+          <button type="button" data-tec-tab="energia" onclick="filtrarAbaTecnica('energia')"
+                  class="tec-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
+            ⚡ Energia &amp; período
+          </button>
+          <button type="button" data-tec-tab="mare" onclick="filtrarAbaTecnica('mare')"
+                  class="tec-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition">
+            📈 Tabela de marés
+          </button>
+        </div>
+
+        <!-- Grade das 4 Secções Técnicas -->
+        <div id="grid-cards-tecnicos" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+          <!-- 1. Altura das Ondas -->
+          <div data-tec-card="ondas" class="tec-card bg-[#F8FAFC] rounded-2xl p-4 border border-slate-200/80 flex flex-col justify-between space-y-4">
+            <div>
+              <h4 class="font-extrabold text-slate-600 text-xs uppercase tracking-wider mb-1.5">ALTURA DAS ONDAS</h4>
+              <div class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5" id="detalhe-onda-resumo">
+                <span>🌊</span> <span>Na cintura • Ondas calmas</span>
+              </div>
+            </div>
+            <div class="h-48 pt-2">
+              <canvas id="waveChart"></canvas>
+            </div>
+          </div>
+
+          <!-- 2. Vento e Rajadas -->
+          <div data-tec-card="vento" class="tec-card bg-[#F8FAFC] rounded-2xl p-4 border border-slate-200/80 flex flex-col justify-between space-y-3">
+            <div>
+              <h4 class="font-extrabold text-slate-600 text-xs uppercase tracking-wider mb-1.5">VENTO &amp; RAJADAS</h4>
+              <div class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5" id="detalhe-vento-resumo">
+                <span>💨</span> <span>Vento gostoso • Vem de lado</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-[10px] font-semibold text-slate-500 mt-2.5">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#2185B8] inline-block"></span>Vento constante</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#F59E0B] inline-block"></span>Rajadas</span>
+              </div>
+            </div>
+            <div class="h-36">
+              <canvas id="windChart"></canvas>
+            </div>
+            <div id="wind-arrows-row" class="grid grid-cols-8 gap-0.5 pt-1.5 border-t border-slate-200/80 text-center text-[9px] text-slate-600"></div>
+          </div>
+
+          <!-- 3. Energia & Período -->
+          <div data-tec-card="energia" class="tec-card bg-[#F8FAFC] rounded-2xl p-4 border border-slate-200/80 flex flex-col justify-between space-y-4">
+            <div>
+              <h4 class="font-extrabold text-slate-600 text-xs uppercase tracking-wider mb-1.5">ENERGIA &amp; PERÍODO</h4>
+              <div class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5" id="detalhe-forca-resumo">
+                <span>⚡</span> <span>Fraca (fácil) • Boa para praticar</span>
+              </div>
+            </div>
+
+            <div class="py-2 space-y-2">
+              <div class="text-center">
+                <span id="power-stage-badge" class="inline-block px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 text-xs font-extrabold text-slate-800 shadow-2xs">
+                  Fraca (fácil)
+                </span>
+              </div>
+              <div class="relative h-3 rounded-full bg-gradient-to-r from-[#22C55E] via-[#FACC15] to-[#EF4444]">
+                <span id="power-gauge-dot" style="left: 18%;" class="absolute -top-1 w-5 h-5 rounded-full bg-white border-4 border-slate-700 shadow-sm transition-all duration-300"></span>
+              </div>
+              <div class="grid grid-cols-3 text-[10px] font-bold text-slate-600 text-center pt-0.5">
+                <span>Fraca<br/><span class="font-normal text-slate-400">(fácil)</span></span>
+                <span>Moderada</span>
+                <span>Pesada<br/><span class="font-normal text-slate-400">(cuidado)</span></span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-3 border border-slate-200/70 text-center space-y-1">
+              <div id="detalhe-periodo-valor" class="text-xs font-extrabold text-[#0284C7]">Período: {{ top5.0.periodo_atual }}s • {{ top5.0.potencia_atual|floatformat:0 }} kW/m</div>
+              <p class="text-xs font-semibold text-slate-700 leading-snug" id="detalhe-forca-dica">
+                Onda tranquila, boa para quem está aprendendo
+              </p>
+            </div>
+          </div>
+
+          <!-- 4. Tabela de Marés -->
+          <div data-tec-card="mare" class="tec-card bg-[#F8FAFC] rounded-2xl p-4 border border-slate-200/80 flex flex-col justify-between space-y-3">
+            <div>
+              <h4 id="detalhe-mare-titulo" class="font-extrabold text-slate-600 text-xs uppercase tracking-wider mb-1.5">TABELA DE MARÉS</h4>
+              <div class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5" id="detalhe-mare-resumo">
+                <span>📈</span> <span>Maré subindo • Mais funda às 17h</span>
+              </div>
+            </div>
+            <div class="h-36">
+              <canvas id="tideChart"></canvas>
+            </div>
+            <div class="bg-white rounded-xl py-2 px-3 text-center border border-slate-200/70">
+              <span class="text-[10px] text-slate-400 block">Melhor hora para entrar:</span>
+              <strong class="text-xs text-slate-800" id="detalhe-janela-mare">{{ top5.0.melhor_horario_texto }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-center text-[11px] text-slate-400 pt-1">
+          Fonte: SwellNow Oceanografia e Open-Meteo • Dados sincronizados com o pico ativo
+        </p>
+      </section>
     </div>
-
-    <!-- GAVETA TÉCNICA RECOLHIDA POR PADRÃO -->
-    <section id="gaveta-detalhes-tecnicos" class="hidden bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 mb-24 lg:mb-0 shadow-xs space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-4 gap-3">
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 block">O mar sem complicações</span>
-          <h3 class="font-extrabold text-slate-900 text-xl sm:text-2xl mt-0.5">Como vai estar o mar — <span id="detalhe-nome">{{ top5.0.nome }}</span></h3>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs font-bold">
-            ☀️ Previsão para {{ dia_selecionado.rotulo }}
-          </span>
-          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/80">
-            <button type="button" id="btn-unit-kt" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#0284C7] text-white shadow-xs transition">Nós (kt)</button>
-            <button type="button" id="btn-unit-kmh" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">km/h</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-        <!-- Card 1: Altura das Ondas -->
-        <div class="bg-[#F8FAFC] rounded-2xl p-4 border border-slate-200/80 flex flex-col justify-between space-y-4">
-          <div>
-            <h4 class="font-extrabold text-slate-600 text-xs uppercase tracking-wider mb-1.5">ALTURA DAS ONDAS</h4>
-            <div class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5" id="detalhe-onda-resumo">
-              <span>🌊</span> <span>Na cintura • Ondas calmas</span>
-            </div>
-          </div>
-          <div class="h-48 pt-2">
-            <canvas id="waveChart"></canvas>
-          </div>
-        </div>
-
-        <!-- Card 2: Vento e Trancos (Rajadas) -->
-        <div class="bg-[#F8FAFC] rounded-2xl p-4 border border-slate-200/80 flex flex-col justify-between space-y-3">
-          <div>
-            <h4 class="font-extrabold text-slate-600 text-xs uppercase tracking-wider mb-1.5">VENTO E TRANCOS (RAJADAS)</h4>
-            <div class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5" id="detalhe-vento-resumo">
-              <span>💨</span> <span>Vento gostoso • Vem de lado</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-3 text-[10px] font-semibold text-slate-500 mt-2.5">
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#2185B8] inline-block"></span>Vento constante (azul)</span>
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#F59E0B] inline-block"></span>Trancos de vento (laranja)</span>
-            </div>
-          </div>
-          <div class="h-36">
-            <canvas id="windChart"></canvas>
-          </div>
-          <div id="wind-arrows-row" class="grid grid-cols-8 gap-0.5 pt-1.5 border-t border-slate-200/80 text-center text-[9px] text-slate-600"></div>
-        </div>
-
-        <!-- Card 3: Força da Onda -->
-        <div class="bg-[#F8FAFC] rounded-2xl p-4 border border-slate-200/80 flex flex-col justify-between space-y-4">
-          <div>
-            <h4 class="font-extrabold text-slate-600 text-xs uppercase tracking-wider mb-1.5">{% if esporte == "kite" %}CONDIÇÃO DA ÁGUA E MAROLAS{% elif esporte == "surf" %}FORÇA DA ONDA{% else %}CONDIÇÃO DA ÁGUA{% endif %}</h4>
-            <div class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5" id="detalhe-forca-resumo">
-              <span>💪</span> <span>Fraca (fácil) • Boa para praticar</span>
-            </div>
-          </div>
-
-          <div class="py-2 space-y-2">
-            <div class="text-center">
-              <span id="power-stage-badge" class="inline-block px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 text-xs font-extrabold text-slate-800 shadow-2xs">
-                Fraca (fácil)
-              </span>
-            </div>
-            <div class="relative h-3 rounded-full bg-gradient-to-r from-[#22C55E] via-[#FACC15] to-[#EF4444]">
-              <span id="power-gauge-dot" style="left: 18%;" class="absolute -top-1 w-5 h-5 rounded-full bg-white border-4 border-slate-700 shadow-sm transition-all duration-300"></span>
-            </div>
-            <div class="grid grid-cols-3 text-[10px] font-bold text-slate-600 text-center pt-0.5">
-              <span>Fraca<br/><span class="font-normal text-slate-400">(fácil)</span></span>
-              <span>Moderada</span>
-              <span>Pesada<br/><span class="font-normal text-slate-400">(cuidado)</span></span>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-xl p-3 border border-slate-200/70 text-center space-y-1">
-            <div class="text-2xl leading-none text-sky-600">🌊</div>
-            <p class="text-xs font-semibold text-slate-700 leading-snug" id="detalhe-forca-dica">
-              Onda tranquila, boa para quem está aprendendo
-            </p>
-          </div>
-        </div>
-
-        <!-- Card 4: Nível da Maré -->
-        <div class="bg-[#F8FAFC] rounded-2xl p-4 border border-slate-200/80 flex flex-col justify-between space-y-3">
-          <div>
-            <h4 class="font-extrabold text-slate-600 text-xs uppercase tracking-wider mb-1.5">NÍVEL DA MARÉ</h4>
-            <div class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5" id="detalhe-mare-resumo">
-              <span>⚓</span> <span>Maré subindo • Mais funda às 17h</span>
-            </div>
-          </div>
-          <div class="h-36">
-            <canvas id="tideChart"></canvas>
-          </div>
-          <div class="bg-white rounded-xl py-2 px-3 text-center border border-slate-200/70">
-            <span class="text-[10px] text-slate-400 block">Melhor hora para entrar:</span>
-            <strong class="text-xs text-slate-800" id="detalhe-janela-mare">{{ top5.0.melhor_horario_texto }}</strong>
-          </div>
-        </div>
-      </div>
-
-      <p class="text-center text-[11px] text-slate-400 pt-1">
-        Fonte: SwellNow Oceanografia e Open-Meteo • Dados atualizados
-      </p>
-    </section>
     {% endif %}
 
   </main>
@@ -848,12 +944,12 @@
   <script>
     const TOP5_DATA = JSON.parse(document.getElementById("top5-data").textContent);
   </script>
-  <script id="todos-picos-data" type="application/json">{{ todos_picos_json|safe }}</script>
-<script>
+  <div id="todos-picos-data" class="hidden">{{ todos_picos_json }}</div>
+<script type="text/javascript">
 let waveChartInstance = null, windChartInstance = null, tideChartInstance = null;
 let picoAtualObj = null;
 let idxHoraAtual = 0;
-let unidadeVento = "kt";
+let unidadeVento = "kmh";
 
 function criarDegradeAzul(ctx, chartArea) {
   const g = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
@@ -911,13 +1007,13 @@ function atualizarHoraNoHero(idxHora) {
   document.getElementById("hero-nota").innerHTML = `${h.score}<span class="text-2xl font-semibold opacity-80">/10</span>`;
   document.getElementById("hero-selo").innerText = `● ${h.selo_hero}`;
   document.getElementById("hero-frase").innerText = h.traducao_1_linha;
-  document.getElementById("hero-equipamento").innerText = h.equipamento_curto;
+  const elEqDesk = document.getElementById("hero-equipamento"); if (elEqDesk) elEqDesk.innerText = h.equipamento_curto;
   document.getElementById("hero-alerta").innerText = h.alerta_hero;
 
   const heroCard = document.getElementById("hero-card");
   if (heroCard) heroCard.style.backgroundColor = h.badge_hex;
 
-  document.getElementById("trad-vento").innerText = h.vento_simples;
+  document.getElementById("trad-vento").innerText = formatarVentoNaUnidade(h.vento, h.rajada, unidadeVento).desc;
   document.getElementById("trad-direcao").innerText = h.vento_frase;
   document.getElementById("trad-ondas").innerText = h.altura_corpo;
   document.getElementById("trad-mare").innerText = h.mare_frase;
@@ -963,7 +1059,7 @@ function inicializarScrubber(pico) {
 }
 
 const _elPicosData = document.getElementById("todos-picos-data");
-const TODOS_PICOS_RELATO = _elPicosData ? JSON.parse(_elPicosData.textContent) : [];
+const TODOS_PICOS_RELATO = (_elPicosData && _elPicosData.textContent.trim()) ? JSON.parse(_elPicosData.textContent) : [];
 
 function getCookieCSRF(name) {
   const v = `; ${document.cookie}`;
@@ -1183,12 +1279,235 @@ function ehPicoLagoa(pico) {
   return nome.includes("lagoa") || fundo.includes("lagoa") || fundo.includes("flatwater") || desc.includes("flatwater");
 }
 
+
+
+function numSeguro(val, fallback = 0) {
+  if (val === null || val === undefined || val === "") return fallback;
+  const n = typeof val === "number" ? val : parseFloat(String(val).replace(",", "."));
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function formatarNotaSegura(val) {
+  return numSeguro(val, 0).toFixed(1);
+}
+
+function getUnidadeVentoAtiva() {
+  if (typeof window !== "undefined" && window.innerWidth < 1024 && typeof MOB_UNIDADE !== "undefined") {
+    return MOB_UNIDADE;
+  }
+  return typeof unidadeVento !== "undefined" ? unidadeVento : "kmh";
+}
+
+function formatarVentoNaUnidade(kmhVal, rajadaKmhVal, unidadeForcada) {
+  const u = (unidadeForcada || getUnidadeVentoAtiva() || "kmh").toLowerCase();
+  const vKmh = numSeguro(kmhVal, 0);
+  const rKmh = numSeguro(rajadaKmhVal, 0);
+  if (u === "kt") {
+    const vKt = Math.round(vKmh / 1.852);
+    const rKt = Math.round(rKmh / 1.852);
+    return {
+      principal: `${vKt} kt`,
+      desc: rKt > 0 ? `${vKt} nós, rajadas até ${rKt} nós` : `${vKt} nós`
+    };
+  }
+  const vInt = Math.round(vKmh);
+  const rInt = Math.round(rKmh);
+  return {
+    principal: `${vInt} km/h`,
+    desc: rInt > 0 ? `${vInt} km/h, rajadas até ${rInt} km/h` : `${vInt} km/h`
+  };
+}
+
+function renderizarCurvaMareHero(svgId, pico, hIdxAtivo = 0) {
+  const svg = document.getElementById(svgId);
+  if (!svg || !pico) return;
+  const isDesk = svgId.startsWith("desk");
+  const W = isDesk ? 640 : 360;
+  const H = isDesk ? 155 : 115;
+  const padX = isDesk ? 54 : 50;
+  const topY = isDesk ? 38 : 28;
+  const botY = isDesk ? 112 : 84;
+
+  const nomeLow = (pico.nome || "").toLowerCase();
+  const ehLagoa = Boolean(pico.is_lagoa) || nomeLow.includes("lagoa") || nomeLow.includes("ilha do guajiru");
+
+  const pontosDia = Array.isArray(pico.mare_pontos_dia) && pico.mare_pontos_dia.length >= 3 ? pico.mare_pontos_dia : null;
+  const graf = pico.grafico || {};
+  const maresRaw = pontosDia
+    ? pontosDia.map(x => numSeguro(x.altura, 1.0))
+    : (Array.isArray(graf.mare) && graf.mare.length ? graf.mare.map(v => numSeguro(v, 1.0)) : [0.7, 1.4, 2.1, 1.2, 0.6, 1.8]);
+  const labels = pontosDia
+    ? pontosDia.map(x => String(x.hora || "00:00h"))
+    : (Array.isArray(graf.labels) && graf.labels.length ? graf.labels.map(h => String(h).includes(":") ? String(h) : `${String(h).replace("h", "").padStart(2, "0")}:00h`) : ["06:00h", "09:00h", "12:00h", "15:00h", "18:00h", "21:00h"]);
+
+  const n = Math.min(maresRaw.length, labels.length);
+  const minV = Math.min(...maresRaw.slice(0, n));
+  const maxV = Math.max(...maresRaw.slice(0, n));
+  const span = Math.max(0.2, maxV - minV);
+
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const x = padX + (i / Math.max(1, n - 1)) * (W - padX * 2);
+    const norm = (maresRaw[i] - minV) / span;
+    const y = botY - norm * (botY - topY);
+    pts.push({ x, y, v: maresRaw[i], lbl: labels[i], idx: i });
+  }
+
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+
+  const areaD = `${d} L ${pts[pts.length - 1].x.toFixed(1)} ${H} L ${pts[0].x.toFixed(1)} ${H} Z`;
+  const maxPt = pts.reduce((a, b) => (b.v > a.v ? b : a), pts[0]);
+  const minPt = pts.reduce((a, b) => (b.v < a.v ? b : a), pts[0]);
+  const idxMap = pontosDia ? Math.min(pts.length - 1, Math.max(0, Math.round((numSeguro(hIdxAtivo, 0) / Math.max(1, (graf.labels || []).length - 1)) * (pts.length - 1)))) : Math.min(pts.length - 1, Math.max(0, numSeguro(hIdxAtivo, 0)));
+  const curPt = pts[idxMap];
+
+  const fTitle = isDesk ? 12 : 10;
+  const fSub = isDesk ? 10 : 8.5;
+
+  if (ehLagoa) {
+      const ventosLagoa = Array.isArray(graf.vento) && graf.vento.length
+        ? graf.vento.map(v => numSeg(v, 18))
+        : [16, 20, 24, 26, 22, 18];
+      const nL = Math.min(ventosLagoa.length, labels.length);
+      const minVL = Math.min(...ventosLagoa.slice(0, nL));
+      const maxVL = Math.max(...ventosLagoa.slice(0, nL));
+      const spanL = Math.max(4, maxVL - minVL);
+      const ptsL = [];
+      for (let i = 0; i < nL; i++) {
+        const x = padX + (i / Math.max(1, nL - 1)) * (W - padX * 2);
+        const norm = (ventosLagoa[i] - minVL) / spanL;
+        const y = botY - norm * (botY - topY);
+        ptsL.push({ x, y, v: ventosLagoa[i], lbl: labels[i] });
+      }
+      let dL = `M ${ptsL[0].x.toFixed(1)} ${ptsL[0].y.toFixed(1)}`;
+      for (let i = 0; i < ptsL.length - 1; i++) {
+        const p0 = ptsL[Math.max(0, i - 1)];
+        const p1 = ptsL[i];
+        const p2 = ptsL[i + 1];
+        const p3 = ptsL[Math.min(ptsL.length - 1, i + 2)];
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+        dL += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+      }
+      const areaL = `${dL} L ${ptsL[ptsL.length - 1].x.toFixed(1)} ${H} L ${ptsL[0].x.toFixed(1)} ${H} Z`;
+      const picoV = ptsL.reduce((a, b) => (b.v > a.v ? b : a), ptsL[0]);
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="grad-${svgId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <path d="${areaL}" fill="url(#grad-${svgId})"/>
+        <path d="${dL}" fill="none" stroke="#6EE7B7" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="${picoV.x.toFixed(1)}" cy="${picoV.y.toFixed(1)}" r="4" fill="#6EE7B7"/>
+        <text x="${picoV.x.toFixed(1)}" y="${Math.max(12, picoV.y - 16).toFixed(1)}" text-anchor="middle" fill="#FFFFFF" font-size="${fTitle}" font-weight="800">
+          Pico de vento: ${picoV.lbl} • ${Math.round(picoV.v)} km/h
+        </text>
+        <text x="${W / 2}" y="${H - 4}" text-anchor="middle" fill="#D1FAE5" font-size="${fSub}" font-weight="700">
+          Água lisa (Flatwater) • Sem variação de maré oceânica
+        </text>
+      `;
+      return;
+    }
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="grad-${svgId}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0.02"/>
+      </linearGradient>
+    </defs>
+    <path d="${areaD}" fill="url(#grad-${svgId})"/>
+    <path d="${d}" fill="none" stroke="#6EE7B7" stroke-width="2.8" stroke-linecap="round"/>
+
+    <circle cx="${maxPt.x.toFixed(1)}" cy="${maxPt.y.toFixed(1)}" r="4" fill="#6EE7B7"/>
+    <text x="${maxPt.x.toFixed(1)}" y="${Math.max(12, maxPt.y - 18).toFixed(1)}" text-anchor="middle" fill="currentColor" font-size="${fTitle}" font-weight="800">
+      ${maxPt.lbl} • ${maxPt.v.toFixed(1)}m
+    </text>
+    <text x="${maxPt.x.toFixed(1)}" y="${Math.max(22, maxPt.y - 7).toFixed(1)}" text-anchor="middle" fill="currentColor" opacity="0.85" font-size="${fSub}">
+      Cheia ↑
+    </text>
+
+    <circle cx="${minPt.x.toFixed(1)}" cy="${minPt.y.toFixed(1)}" r="4" fill="#6EE7B7"/>
+    <text x="${minPt.x.toFixed(1)}" y="${Math.min(H - 12, minPt.y + 16).toFixed(1)}" text-anchor="middle" fill="currentColor" font-size="${fTitle}" font-weight="800">
+      ${minPt.lbl} • ${minPt.v.toFixed(1)}m
+    </text>
+    <text x="${minPt.x.toFixed(1)}" y="${Math.min(H - 2, minPt.y + 27).toFixed(1)}" text-anchor="middle" fill="currentColor" opacity="0.85" font-size="${fSub}">
+      Seca ↓
+    </text>
+
+    <line x1="${curPt.x.toFixed(1)}" y1="${Math.max(10, curPt.y - 26).toFixed(1)}" x2="${curPt.x.toFixed(1)}" y2="${curPt.y.toFixed(1)}"
+          stroke="currentColor" stroke-dasharray="2.5 2.5" stroke-opacity="0.7"/>
+    <circle cx="${curPt.x.toFixed(1)}" cy="${curPt.y.toFixed(1)}" r="5" fill="#A7F3D0" stroke="#064E3B" stroke-width="1.5"/>
+    <text x="${curPt.x.toFixed(1)}" y="${Math.max(11, curPt.y - 29).toFixed(1)}" text-anchor="middle" fill="currentColor" font-size="${fSub}" font-weight="800">
+      ${curPt.lbl} • ${curPt.v.toFixed(1)}m
+    </text>
+  `;
+}
+
 function renderizarGraficos(pico) {
   if (!pico) return;
   picoAtualObj = pico;
-  document.getElementById("hero-pico-label").innerText = `${pico.nome} • ${pico.cidade}`;
+  document.getElementById("hero-pico-label").innerText = pico.nome;
+  const dNota = document.getElementById("hero-nota");
+  if (dNota) dNota.textContent = formatarNotaSegura(pico.score);
+  const dSelo = document.getElementById("hero-selo");
+  if (dSelo) dSelo.textContent = pico.selo_hero || "";
+  const dFrase = document.getElementById("hero-frase");
+  if (dFrase) dFrase.textContent = pico.traducao_1_linha || "";
+  const dAlerta = document.getElementById("hero-alerta");
+  if (dAlerta) dAlerta.textContent = pico.alerta_hero || "";
+  const ehLagD = ehPicoLagoaObj(pico);
+  const ptD = (pico.pontos_horarios && pico.pontos_horarios[pico.melhor_idx || 0]) || {};
+  const dSubCid = document.getElementById("hero-sub-cidade");
+  if (dSubCid) dSubCid.textContent = `${pico.cidade} • Modo ${(new URLSearchParams(window.location.search).get("esporte") || "surf").replace(/^./, c => c.toUpperCase())}`;
+  const dOnda = document.getElementById("desk-hero-m-onda");
+  const dOndaSub = document.getElementById("desk-hero-m-onda-sub");
+  const dVento = document.getElementById("desk-hero-m-vento");
+  const dVentoSub = document.getElementById("desk-hero-m-vento-sub");
+  const dMare = document.getElementById("desk-hero-m-mare");
+  const dMareSub = document.getElementById("desk-hero-m-mare-sub");
+  const dMotivo = document.getElementById("desk-hero-motivo");
+  if (dOnda) dOnda.textContent = ehLagD ? "Água lisa" : `${Number(pico.onda_atual || 0).toFixed(1)} m`;
+  if (dOndaSub) dOndaSub.textContent = ehLagD ? "Lagoa sem ondas" : `${pico.onda_bussola || ""} • ${pico.periodo_atual || 0}s • ${Number(pico.potencia_atual || 0).toFixed(0)} kW/m`;
+  if (dVento) dVento.textContent = formatarVentoNaUnidade(pico.vento_atual, pico.rajada_atual, unidadeVento).principal;
+  if (dVentoSub) dVentoSub.textContent = `${ptD.vento_frase || "Vento alinhado"} • ${formatarVentoNaUnidade(pico.vento_atual, pico.rajada_atual, unidadeVento).desc}`;
+  if (dMare) dMare.textContent = ehLagD ? "Água doce" : (ptD.mare_frase || "Estável").split(" (")[0];
+  if (dMareSub) dMareSub.textContent = pico.mare_extremos_txt || "Variação normal do dia";
+  if (dMotivo) dMotivo.textContent = pico.motivo_nota || pico.traducao_1_linha || "";
+  renderizarCurvaMareHero("desk-hero-mare-svg", pico, pico.melhor_idx || 0);
   document.getElementById("hero-melhor-horario").innerText = pico.melhor_horario_texto;
   document.getElementById("detalhe-nome").innerText = pico.nome;
+  const unAtualTec = getUnidadeVentoAtiva();
+  unidadeVento = unAtualTec;
+  const badgeUn = document.getElementById("detalhe-unidade-badge");
+  if (badgeUn) badgeUn.textContent = `Unidade: ${unAtualTec === "kt" ? "Nós (kt)" : "km/h"}`;
+  const perEl = document.getElementById("detalhe-periodo-valor");
+  if (perEl) {
+    perEl.textContent = ehLagD
+      ? "Água lisa (Lagoa) • Sem ondulação oceânica"
+      : `Período: ${pico.periodo_atual || 0}s • ${Number(pico.potencia_atual || 0).toFixed(0)} kW/m`;
+  }
+  const mareTit = document.getElementById("detalhe-mare-titulo");
+  const mareRes = document.getElementById("detalhe-mare-resumo");
+  if (mareTit) mareTit.textContent = ehLagD ? "AMBIENTE DA LAGOA" : "TABELA DE MARÉS";
+  if (ehLagD && mareRes) {
+    mareRes.innerHTML = `<span>🏞️</span> <span>Água doce • Sem variação de maré oceânica</span>`;
+  }
   document.getElementById("detalhe-janela-mare").innerText = pico.melhor_horario_texto.replace("Melhor horário:", "").trim();
 
   inicializarScrubber(pico);
@@ -1308,11 +1627,42 @@ function selecionarPico(index) {
   const pico = TOP5_DATA[index];
   if (!pico) return;
   document.querySelectorAll(".pico-card").forEach((card, i) => {
-    card.className = i === index
-      ? "pico-card w-full text-left p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 bg-[#082F49] text-white border-[#082F49] shadow-sm"
-      : "pico-card w-full text-left p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 bg-slate-50/70 text-slate-800 border-slate-200/80 hover:border-sky-400";
+    if (i === index) {
+      card.classList.add("hidden");
+      card.classList.remove("flex");
+    } else {
+      card.classList.remove("hidden");
+      card.classList.add("flex");
+    }
   });
   renderizarGraficos(pico);
+  const heroDesk = document.getElementById("hero-card");
+  if (heroDesk) heroDesk.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function setUnidadeDesktop(un) {
+  unidadeVento = un;
+  const bKmh = document.getElementById("desk-top-kmh");
+  const bKt = document.getElementById("desk-top-kt");
+  if (bKmh && bKt) {
+    bKmh.className = un === "kmh"
+      ? "px-3 py-1 rounded-full transition bg-white text-[#082F49] shadow-2xs"
+      : "px-3 py-1 rounded-full transition text-slate-500 hover:text-slate-800";
+    bKt.className = un === "kt"
+      ? "px-3 py-1 rounded-full transition bg-white text-[#082F49] shadow-2xs"
+      : "px-3 py-1 rounded-full transition text-slate-500 hover:text-slate-800";
+  }
+  const gKt = document.getElementById("btn-unit-kt");
+  const gKmh = document.getElementById("btn-unit-kmh");
+  if (gKt && gKmh) {
+    gKt.className = un === "kt"
+      ? "px-3 py-1 rounded-lg text-xs font-bold bg-[#0284C7] text-white shadow-xs transition"
+      : "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+    gKmh.className = un === "kmh"
+      ? "px-3 py-1 rounded-lg text-xs font-bold bg-[#0284C7] text-white shadow-xs transition"
+      : "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+  }
+  if (picoAtualObj) renderizarGraficos(picoAtualObj);
 }
 
 if (typeof TOP5_DATA !== "undefined" && TOP5_DATA.length > 0) renderizarGraficos(TOP5_DATA[0]);
@@ -1330,26 +1680,82 @@ if (btnKt && btnKmh) {
     unidadeVento = "kt";
     btnKt.className = "px-3 py-1 rounded-lg text-xs font-bold bg-[#0284C7] text-white shadow-xs transition";
     btnKmh.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
-    if (picoAtualObj) renderizarGraficos(picoAtualObj);
+    if (picoAtualObj) { renderizarGraficos(picoAtualObj); if (typeof selecionarHora === "function") selecionarHora(idxHoraAtual); }
   });
   btnKmh.addEventListener("click", () => {
     unidadeVento = "kmh";
     btnKmh.className = "px-3 py-1 rounded-lg text-xs font-bold bg-[#0284C7] text-white shadow-xs transition";
     btnKt.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
-    if (picoAtualObj) renderizarGraficos(picoAtualObj);
+    if (picoAtualObj) { renderizarGraficos(picoAtualObj); if (typeof selecionarHora === "function") selecionarHora(idxHoraAtual); }
   });
 }
 
-const btnDetalhes = document.getElementById("btn-detalhes-tecnicos");
-const gavetaDetalhes = document.getElementById("gaveta-detalhes-tecnicos");
-if (btnDetalhes && gavetaDetalhes) {
-  btnDetalhes.addEventListener("click", () => {
-    const oculta = gavetaDetalhes.classList.toggle("hidden");
-    btnDetalhes.innerHTML = oculta
-      ? "<span>▼ Ver detalhes técnicos (altura, período e gráficos)</span>"
-      : "<span>▲ Ocultar detalhes técnicos</span>";
-    if (!oculta && picoAtualObj) renderizarGraficos(picoAtualObj);
+function filtrarAbaTecnica(aba) {
+  document.querySelectorAll(".tec-tab-btn").forEach(btn => {
+    const ativo = btn.getAttribute("data-tec-tab") === aba;
+    btn.className = ativo
+      ? "tec-tab-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#082F49] text-white shadow-2xs transition"
+      : "tec-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition";
   });
+
+  const grid = document.getElementById("grid-cards-tecnicos");
+  if (grid) {
+    grid.className = aba === "todas"
+      ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5"
+      : "grid grid-cols-1 gap-5";
+  }
+
+  document.querySelectorAll(".tec-card").forEach(card => {
+    const tipo = card.getAttribute("data-tec-card");
+    const mostrar = aba === "todas" || tipo === aba;
+    card.classList.toggle("hidden", !mostrar);
+  });
+
+  requestAnimationFrame(() => {
+    if (typeof waveChartInstance !== "undefined" && waveChartInstance) waveChartInstance.resize();
+    if (typeof windChartInstance !== "undefined" && windChartInstance) windChartInstance.resize();
+    if (typeof tideChartInstance !== "undefined" && tideChartInstance) tideChartInstance.resize();
+  });
+}
+
+function alternarPainelTecnicoUnificado(forcarAbrir = null) {
+  const btn = document.getElementById("btn-detalhes-tecnicos");
+  const gaveta = document.getElementById("gaveta-detalhes-tecnicos");
+  const txt = document.getElementById("btn-detalhes-tecnicos-txt");
+  const seta = document.getElementById("btn-detalhes-tecnicos-seta");
+  if (!btn || !gaveta) return;
+
+  const abrir = forcarAbrir !== null ? Boolean(forcarAbrir) : gaveta.classList.contains("hidden");
+  gaveta.classList.toggle("hidden", !abrir);
+  btn.setAttribute("aria-expanded", abrir ? "true" : "false");
+  if (txt) {
+    txt.textContent = abrir
+      ? "Ocultar detalhes técnicos (altura, período e gráficos)"
+      : "Ver detalhes técnicos (altura, período e gráficos)";
+  }
+  if (seta) {
+    seta.style.transform = abrir ? "rotate(180deg)" : "rotate(0deg)";
+  }
+
+  if (abrir) {
+    const picoAlvo = (typeof picoAtualObj !== "undefined" && picoAtualObj)
+      ? picoAtualObj
+      : (typeof TOP5_DATA !== "undefined" ? TOP5_DATA[0] : null);
+    if (picoAlvo && typeof renderizarGraficos === "function") {
+      requestAnimationFrame(() => {
+        renderizarGraficos(picoAlvo);
+        if (typeof waveChartInstance !== "undefined" && waveChartInstance) waveChartInstance.resize();
+        if (typeof windChartInstance !== "undefined" && windChartInstance) windChartInstance.resize();
+        if (typeof tideChartInstance !== "undefined" && tideChartInstance) tideChartInstance.resize();
+      });
+    }
+    gaveta.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+const btnDetalhes = document.getElementById("btn-detalhes-tecnicos");
+if (btnDetalhes) {
+  btnDetalhes.addEventListener("click", () => alternarPainelTecnicoUnificado());
 }
 
 const btnAbrirForm = document.getElementById("btn-abrir-form-checkin");
@@ -1534,6 +1940,10 @@ function formatarVentoMobile(kmh, rajadaKmh) {
 function setUnidadeVentoMobile(un) {
   MOB_UNIDADE = un;
   localStorage.setItem("swellnow_unidade", un);
+  unidadeVento = un;
+  if (typeof picoAtualObj !== "undefined" && picoAtualObj && typeof renderizarGraficos === "function") {
+    renderizarGraficos(picoAtualObj);
+  }
   const btnKt = document.getElementById("mob-unit-kt");
   const btnKmh = document.getElementById("mob-unit-kmh");
   if (btnKt && btnKmh) {
@@ -1563,7 +1973,7 @@ function aplicarTemaHeroMobile(score) {
   const sc = Number(score);
   const bom = sc >= 6.0;
   if (sc >= 8.0) {
-    card.className = "rounded-3xl p-5 shadow-md transition-all duration-300 relative overflow-hidden bg-gradient-to-br from-[#059669] via-[#047857] to-[#064E3B] text-white";
+    card.className = "rounded-3xl p-5 shadow-lg transition-all duration-300 relative overflow-hidden bg-gradient-to-br from-[#0F7657] via-[#0B664B] to-[#084C38] text-white";
   } else if (sc >= 6.0) {
     card.className = "rounded-3xl p-5 shadow-md transition-all duration-300 relative overflow-hidden bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#0C4A6E] text-white";
   } else if (sc >= 4.0) {
@@ -1573,14 +1983,18 @@ function aplicarTemaHeroMobile(score) {
   }
 
   if (ring) {
-    ring.className = bom
-      ? "shrink-0 w-20 h-20 rounded-full flex flex-col items-center justify-center border-2 bg-white/15 border-white/30 text-white"
-      : "shrink-0 w-20 h-20 rounded-full flex flex-col items-center justify-center border-2 bg-white/80 border-amber-300 text-amber-700";
+    ring.className = sc >= 8.0
+      ? "shrink-0 rounded-3xl px-3.5 py-2 flex flex-col items-center justify-center border bg-emerald-950/35 border-emerald-300/60 shadow-[0_0_22px_rgba(52,211,153,0.45)] text-white"
+      : (bom
+          ? "shrink-0 rounded-3xl px-3.5 py-2 flex flex-col items-center justify-center border bg-white/15 border-white/35 text-white"
+          : "shrink-0 rounded-3xl px-3.5 py-2 flex flex-col items-center justify-center border bg-white/85 border-amber-300 text-amber-800");
   }
   if (selo) {
-    selo.className = bom
-      ? "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide uppercase bg-black/25 text-emerald-300"
-      : "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide uppercase bg-amber-900/10 text-amber-900";
+    selo.className = sc >= 8.0
+      ? "mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8.5px] leading-none whitespace-nowrap font-extrabold tracking-wider uppercase bg-emerald-400 text-emerald-950"
+      : (bom
+          ? "mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8.5px] leading-none whitespace-nowrap font-extrabold tracking-wider uppercase bg-black/25 text-emerald-300"
+          : "mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8.5px] leading-none whitespace-nowrap font-extrabold tracking-wider uppercase bg-amber-900/10 text-amber-900");
   }
   const pillCls = bom
     ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 text-white"
@@ -1601,10 +2015,27 @@ function selecionarHoraMobile(hIdx) {
   const pt = pico.pontos_horarios[hIdx];
   if (!pt) return;
 
-  document.getElementById("mob-hero-score").textContent = Number(pt.score).toFixed(1);
+  document.getElementById("mob-hero-score").textContent = formatarNotaSegura(pt.score);
   document.getElementById("mob-hero-selo-txt").textContent = pt.selo_hero;
   document.getElementById("mob-hero-frase").textContent = pt.traducao_1_linha;
-  document.getElementById("mob-hero-equip").textContent = pt.equipamento_curto;
+  const elEquip = document.getElementById("mob-hero-equip");
+  if (elEquip) elEquip.textContent = pt.equipamento_curto || "";
+  const elMotivo = document.getElementById("mob-hero-motivo");
+  if (elMotivo) elMotivo.textContent = pt.motivo_nota || pt.traducao_1_linha || "";
+  const ehLag = ehPicoLagoaObj(pico);
+  const elMOnda = document.getElementById("mob-hero-m-onda");
+  const elMOndaSub = document.getElementById("mob-hero-m-onda-sub");
+  const elMVento = document.getElementById("mob-hero-m-vento");
+  const elMVentoSub = document.getElementById("mob-hero-m-vento-sub");
+  const elMMare = document.getElementById("mob-hero-m-mare");
+  const elMMareSub = document.getElementById("mob-hero-m-mare-sub");
+  if (elMOnda) elMOnda.textContent = ehLag ? "Água lisa" : `${Number(pt.onda || 0).toFixed(1)} m`;
+  if (elMOndaSub) elMOndaSub.textContent = ehLag ? "Lagoa sem ondas" : `${pt.onda_bussola || ""} • ${pt.periodo || pico.periodo_atual || 0}s • ${Number(pt.potencia || 0).toFixed(0)} kW/m`;
+  if (elMVento) elMVento.textContent = formatarVentoNaUnidade(pt.vento, pt.rajada, MOB_UNIDADE).principal;
+  if (elMVentoSub) elMVentoSub.textContent = `${pt.vento_frase || "Vento alinhado"} • ${formatarVentoNaUnidade(pt.vento, pt.rajada, MOB_UNIDADE).desc}`;
+  if (elMMare) elMMare.textContent = ehLag ? "Água doce" : (pt.mare_frase || "Estável").split(" (")[0];
+  if (elMMareSub) elMMareSub.textContent = pico.mare_extremos_txt || "Variação normal do dia";
+  renderizarCurvaMareHero("mob-hero-mare-svg", pico, hIdx);
   document.getElementById("mob-hero-alerta").textContent = pt.alerta_hero;
   aplicarTemaHeroMobile(pt.score);
 
@@ -1619,7 +2050,20 @@ function selecionarHoraMobile(hIdx) {
   ventoEl.dataset.rajada = pt.rajada;
   ventoEl.textContent = formatarVentoMobile(pt.vento, pt.rajada);
   document.getElementById("mob-card-forca").textContent = pt.forca_onda_frase || `${pt.potencia} kW/m`;
-  document.getElementById("mob-card-mare").textContent = `${pt.mare}m • ${pt.mare_frase}`;
+  const elMareMob = document.getElementById("mob-card-mare");
+  if (elMareMob) {
+    elMareMob.textContent = ehPicoLagoaObj(pico)
+      ? "Água doce • Sem maré oceânica"
+      : `${pt.mare}m • ${pt.mare_frase}`;
+  }
+  const sparkBox = document.getElementById("mob-hero-sparkbars");
+  if (sparkBox && pico.pontos_horarios) {
+    sparkBox.innerHTML = pico.pontos_horarios.slice(0, 6).map((hPt, idxBar) => {
+      const hPx = Math.max(6, Math.round((Number(hPt.score || 0) / 10) * 26));
+      const ativoBar = idxBar === hIdx;
+      return `<span title="${hPt.hora}: ${Number(hPt.score).toFixed(1)}/10" style="height:${hPx}px" class="w-2 rounded-full transition-all ${ativoBar ? "bg-emerald-300 ring-1 ring-white" : "bg-current opacity-45"}"></span>`;
+    }).join("");
+  }
 
   document.querySelectorAll(".mob-hora-btn").forEach((b, i) => {
     b.className = i === hIdx
@@ -1632,61 +2076,106 @@ function selecionarPicoMobile(idx) {
   if (typeof TOP5_DATA === "undefined" || !TOP5_DATA[idx]) return;
   MOB_PICO_IDX = idx;
   const pico = TOP5_DATA[idx];
+  const ehLag = ehPicoLagoaObj(pico);
+  const hIdx = Number.isFinite(Number(pico.melhor_idx)) ? Number(pico.melhor_idx) : 0;
+  const pt = (Array.isArray(pico.pontos_horarios) && pico.pontos_horarios[hIdx]) ? pico.pontos_horarios[hIdx] : {};
 
-  document.getElementById("mob-hero-nome").textContent = pico.nome;
-  document.getElementById("mob-hero-cidade").textContent = `${pico.cidade}`;
-  document.getElementById("mob-hero-janela").textContent = pico.melhor_horario_texto;
+  // 1. Cabeçalho e pontuação do banner principal
+  const espAtual = (new URLSearchParams(window.location.search).get("esporte") || "surf").replace(/^./, c => c.toUpperCase());
+  const elNome = document.getElementById("mob-hero-nome");
+  const elCid = document.getElementById("mob-hero-cidade");
+  const elScore = document.getElementById("mob-hero-score");
+  const elSelo = document.getElementById("mob-hero-selo-txt");
+  const elFrase = document.getElementById("mob-hero-frase");
+  const elJanela = document.getElementById("mob-hero-janela");
+  const elMotivo = document.getElementById("mob-hero-motivo");
+  const elAlerta = document.getElementById("mob-hero-alerta");
 
-  const strip = document.getElementById("mob-horas-strip");
-  if (strip && pico.pontos_horarios) {
-    const ehLag = ehPicoLagoaObj(pico);
-    strip.innerHTML = pico.pontos_horarios.map((pt, i) => {
-      const scNum = Number(pt.score);
-      const badgeTxt = (ehLag && scNum < 4.0)
-        ? "Sem ondas"
-        : `${scNum.toFixed(1)}/10${pt.is_melhor ? ' ★' : ''}`;
-      return `
-      <button type="button" onclick="selecionarHoraMobile(${i})" data-hidx="${i}"
-              class="mob-hora-btn shrink-0 flex flex-col items-center gap-1.5 px-2.5 py-2 rounded-2xl border transition ${pt.is_melhor ? 'border-[#0284C7] bg-sky-50/70' : 'border-slate-100 bg-slate-50/60'}">
-        <span class="text-xs font-extrabold text-slate-700">${pt.hora}</span>
-        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold text-white shadow-2xs whitespace-nowrap" style="background-color: ${pt.badge_hex};">
-          ${badgeTxt}
-        </span>
-      </button>
-    `;
-    }).join("");
+  const notaFinal = numSeguro(pico.score, numSeguro(pt.score, 0));
+  if (elNome) elNome.textContent = pico.nome || "";
+  if (elCid) elCid.textContent = `${pico.cidade || ""} • Modo ${espAtual}`;
+  if (elScore) elScore.textContent = notaFinal.toFixed(1);
+  if (elSelo) elSelo.textContent = pico.selo_hero || pt.selo_hero || "";
+  if (elFrase) elFrase.textContent = pico.traducao_1_linha || pt.traducao_1_linha || "";
+  if (elJanela) elJanela.textContent = pico.melhor_horario_texto || "";
+  if (elMotivo) elMotivo.textContent = pico.motivo_nota || pt.motivo_nota || pico.traducao_1_linha || "";
+  if (elAlerta) elAlerta.textContent = ehLag
+    ? "Lagoa de água lisa (flatwater) • Espaço amplo e vento limpo na janela principal."
+    : (pico.alerta_hero || pt.alerta_hero || "");
+
+  if (typeof aplicarTemaHeroMobile === "function") {
+    aplicarTemaHeroMobile(notaFinal);
   }
 
-  document.querySelectorAll(".mob-pico-row").forEach((row, i) => {
-    row.className = i === idx
-      ? "mob-pico-row w-full text-left bg-white rounded-2xl border px-3.5 py-3 shadow-2xs flex items-center justify-between gap-2 transition active:scale-[0.99] border-[#0284C7] ring-1 ring-[#0284C7]/30"
-      : "mob-pico-row w-full text-left bg-white rounded-2xl border px-3.5 py-3 shadow-2xs flex items-center justify-between gap-2 transition active:scale-[0.99] border-slate-200/80";
+  // 2. Métricas internas (coerentes com lagoa vs praia oceânica)
+  const elOndaLbl = document.getElementById("mob-hero-m-onda-lbl");
+  const elMOnda = document.getElementById("mob-hero-m-onda");
+  const elMOndaSub = document.getElementById("mob-hero-m-onda-sub");
+  const elMVento = document.getElementById("mob-hero-m-vento");
+  const elMVentoSub = document.getElementById("mob-hero-m-vento-sub");
+  const elMareLbl = document.getElementById("mob-hero-m-mare-lbl");
+  const elMMare = document.getElementById("mob-hero-m-mare");
+  const elMMareSub = document.getElementById("mob-hero-m-mare-sub");
+  const elChartTit = document.getElementById("mob-hero-chart-titulo");
+
+  const vObj = formatarVentoNaUnidade(
+    pt.vento !== undefined ? pt.vento : pico.vento_atual,
+    pt.rajada !== undefined ? pt.rajada : pico.rajada_atual,
+    typeof MOB_UNIDADE !== "undefined" ? MOB_UNIDADE : "kmh"
+  );
+
+  if (elOndaLbl) elOndaLbl.textContent = ehLag ? "Superfície" : "Ondulação";
+  if (elMOnda) elMOnda.textContent = ehLag ? "Água lisa" : `${numSeguro(pt.onda, numSeguro(pico.onda_atual, 0)).toFixed(1)} m`;
+  if (elMOndaSub) elMOndaSub.textContent = ehLag
+    ? "Lagoa sem ondas"
+    : `${pt.onda_bussola || pico.onda_bussola || ""} • ${pt.periodo || pico.periodo_atual || 0}s • ${numSeguro(pt.potencia, numSeguro(pico.potencia_atual, 0)).toFixed(0)} kW/m`;
+
+  if (elMVento) elMVento.textContent = vObj.principal;
+  if (elMVentoSub) elMVentoSub.textContent = `${pt.vento_frase || "Vento alinhado"} • ${vObj.desc}`;
+
+  if (elMareLbl) elMareLbl.textContent = ehLag ? "Ambiente" : "Maré";
+  if (elMMare) elMMare.textContent = ehLag
+    ? "Água doce"
+    : String(pt.mare_frase || "Estável").split(" (")[0];
+  if (elMMareSub) elMMareSub.textContent = ehLag
+    ? "Sem variação de maré oceânica"
+    : (pico.mare_extremos_txt || "Variação normal do dia");
+
+  if (elChartTit) elChartTit.textContent = ehLag
+    ? "Condição da Lagoa ao Longo do Dia"
+    : "Altura da Maré (Evolução do Dia)";
+
+  // 3. Atualiza o gráfico interno (curva de maré ou estado estável da lagoa)
+  if (typeof renderizarCurvaMareHero === "function") {
+    renderizarCurvaMareHero("mob-hero-mare-svg", pico, hIdx);
+  }
+
+  // 4. Oculta da lista o pico já ativo no banner e exibe os demais
+  document.querySelectorAll(".mob-pico-row").forEach((row) => {
+    const rIdx = Number(row.dataset.mobPidx);
+    if (rIdx === idx) {
+      row.classList.add("hidden");
+      row.classList.remove("flex");
+    } else {
+      row.classList.remove("hidden");
+      row.classList.add("flex");
+    }
   });
 
-  if (typeof selecionarPico === "function") selecionarPico(idx);
-  selecionarHoraMobile(pico.melhor_idx || 0);
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  // 5. Atualiza também a gaveta técnica caso esteja aberta
+  if (typeof renderizarGraficos === "function") {
+    renderizarGraficos(pico);
+  }
+
+  // 6. Rolagem suave até o cartão principal
+  const heroCard = document.getElementById("mob-hero-card");
+  if (heroCard) {
+    heroCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 }
 
 function alternarGraficosMobile(forcarAbrir = false) {
-  const gaveta = document.getElementById("gaveta-detalhes-tecnicos");
-  const seta = document.getElementById("mob-graficos-seta");
-  const lbl = document.getElementById("mob-graficos-label");
-  if (!gaveta) return;
-  const abrir = forcarAbrir ? true : gaveta.classList.contains("hidden");
-  gaveta.classList.toggle("hidden", !abrir);
-  if (seta) seta.style.transform = abrir ? "rotate(180deg)" : "rotate(0deg)";
-  if (lbl) {
-    lbl.textContent = abrir
-      ? "📊 Ocultar detalhes técnicos"
-      : "📊 Ver detalhes técnicos (altura, período e gráficos)";
-  }
-  if (abrir) {
-    if (typeof TOP5_DATA !== "undefined" && TOP5_DATA[MOB_PICO_IDX] && typeof renderizarGraficos === "function") {
-      renderizarGraficos(TOP5_DATA[MOB_PICO_IDX]);
-    }
-    gaveta.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  alternarPainelTecnicoUnificado(forcarAbrir ? true : null);
 }
 
 function abrirModalAlertaMobile() {
@@ -1716,7 +2205,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (el.dataset.bg) el.style.backgroundColor = el.dataset.bg;
   });
   setUnidadeVentoMobile(MOB_UNIDADE);
+  document.querySelectorAll("#mob-hero-sparkbars [data-score]").forEach(bar => {
+    const sc = parseFloat(String(bar.dataset.score || "0").replace(",", ".")) || 0;
+    bar.style.height = `${Math.max(6, Math.round((sc / 10) * 26))}px`;
+  });
   if (typeof TOP5_DATA !== "undefined" && TOP5_DATA[0]) {
+    renderizarCurvaMareHero("mob-hero-mare-svg", TOP5_DATA[0], TOP5_DATA[0].melhor_idx || 0);
+    renderizarCurvaMareHero("desk-hero-mare-svg", TOP5_DATA[0], TOP5_DATA[0].melhor_idx || 0);
     selecionarHoraMobile(TOP5_DATA[0].melhor_idx || 0);
   }
 });
@@ -1876,7 +2371,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.history.replaceState({}, "", url.toString());
 
     window.ESPORTE_ATUAL = esporte;
-    const esporteServidor = "{{ esporte|default:'kite' }}".toLowerCase();
+    const esporteServidor = (document.body.dataset.esporteSrv || "kite").toLowerCase();
 
     if (dispararRender || (!esporteNaUrl && esporte !== esporteServidor)) {
       if (esporte !== esporteServidor) {
@@ -1950,6 +2445,197 @@ function navegarBottomNav(destino) {
     destacarSecaoMobile(document.getElementById("gaveta-detalhes-tecnicos"));
   }
 }
+
+function desenharCurvasMareAtivas() {
+  if (typeof TOP5_DATA === "undefined" || !Array.isArray(TOP5_DATA) || !TOP5_DATA.length) return;
+  const idxP = typeof MOB_PICO_IDX !== "undefined" ? MOB_PICO_IDX : 0;
+  const picoM = TOP5_DATA[idxP] || TOP5_DATA[0];
+  const picoD = (typeof picoAtualObj !== "undefined" && picoAtualObj) ? picoAtualObj : TOP5_DATA[0];
+  renderizarCurvaMareHero("mob-hero-mare-svg", picoM, picoM.melhor_idx || 0);
+  renderizarCurvaMareHero("desk-hero-mare-svg", picoD, typeof idxHoraAtual !== "undefined" ? idxHoraAtual : (picoD.melhor_idx || 0));
+}
+window.addEventListener("load", desenharCurvasMareAtivas);
+window.addEventListener("resize", desenharCurvasMareAtivas);
+setTimeout(desenharCurvasMareAtivas, 80);
+</script>
+
+<script>
+(function() {
+  function numSeg(v, fb = 0) {
+    if (v === null || v === undefined || v === "") return fb;
+    const n = typeof v === "number" ? v : parseFloat(String(v).replace(",", "."));
+    return Number.isFinite(n) ? n : fb;
+  }
+
+  function pintarPontosMare(svgId, pico, hIdx) {
+    const svg = document.getElementById(svgId);
+    if (!svg || !pico) return;
+    const isDesk = svgId.startsWith("desk");
+    const W = isDesk ? 640 : 360;
+    const H = isDesk ? 155 : 115;
+    const padX = isDesk ? 54 : 50;
+    const topY = isDesk ? 38 : 28;
+    const botY = isDesk ? 112 : 84;
+
+    const nomeLow = (pico.nome || "").toLowerCase();
+    const ehLagoa = Boolean(pico.is_lagoa) || nomeLow.includes("lagoa") || nomeLow.includes("ilha do guajiru");
+
+    const pontosDia = Array.isArray(pico.mare_pontos_dia) && pico.mare_pontos_dia.length >= 3 ? pico.mare_pontos_dia : null;
+    const graf = pico.grafico || {};
+    const maresRaw = pontosDia
+      ? pontosDia.map(x => numSeg(x.altura, 1.0))
+      : (Array.isArray(graf.mare) && graf.mare.length ? graf.mare.map(v => numSeg(v, 1.0)) : [0.7, 1.4, 2.1, 1.2, 0.6, 1.8]);
+    const labels = pontosDia
+      ? pontosDia.map(x => String(x.hora || "00:00h"))
+      : (Array.isArray(graf.labels) && graf.labels.length
+          ? graf.labels.map(h => String(h).includes(":") ? String(h) : `${String(h).replace("h", "").padStart(2, "0")}:00h`)
+          : ["06:00h", "09:00h", "12:00h", "15:00h", "18:00h", "21:00h"]);
+
+    const n = Math.min(maresRaw.length, labels.length);
+    const minV = Math.min(...maresRaw.slice(0, n));
+    const maxV = Math.max(...maresRaw.slice(0, n));
+    const span = Math.max(0.2, maxV - minV);
+
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const x = padX + (i / Math.max(1, n - 1)) * (W - padX * 2);
+      const norm = (maresRaw[i] - minV) / span;
+      const y = botY - norm * (botY - topY);
+      pts.push({ x, y, v: maresRaw[i], lbl: labels[i], idx: i });
+    }
+
+    let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[Math.min(pts.length - 1, i + 2)];
+      const cp1x = p1.x + (p2.x - p0.x) / 6;
+      const cp1y = p1.y + (p2.y - p0.y) / 6;
+      const cp2x = p2.x - (p3.x - p1.x) / 6;
+      const cp2y = p2.y - (p3.y - p1.y) / 6;
+      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+    }
+
+    const areaD = `${d} L ${pts[pts.length - 1].x.toFixed(1)} ${H} L ${pts[0].x.toFixed(1)} ${H} Z`;
+    const maxPt = pts.reduce((a, b) => (b.v > a.v ? b : a), pts[0]);
+    const minPt = pts.reduce((a, b) => (b.v < a.v ? b : a), pts[0]);
+    const curPt = pts[Math.min(pts.length - 1, Math.max(0, numSeg(hIdx, 0)))];
+
+    const fTitle = isDesk ? 12 : 10;
+    const fSub = isDesk ? 10 : 8.5;
+
+    if (ehLagoa) {
+      const ventosLagoa = Array.isArray(graf.vento) && graf.vento.length
+        ? graf.vento.map(v => numSeg(v, 18))
+        : [16, 20, 24, 26, 22, 18];
+      const nL = Math.min(ventosLagoa.length, labels.length);
+      const minVL = Math.min(...ventosLagoa.slice(0, nL));
+      const maxVL = Math.max(...ventosLagoa.slice(0, nL));
+      const spanL = Math.max(4, maxVL - minVL);
+      const ptsL = [];
+      for (let i = 0; i < nL; i++) {
+        const x = padX + (i / Math.max(1, nL - 1)) * (W - padX * 2);
+        const norm = (ventosLagoa[i] - minVL) / spanL;
+        const y = botY - norm * (botY - topY);
+        ptsL.push({ x, y, v: ventosLagoa[i], lbl: labels[i] });
+      }
+      let dL = `M ${ptsL[0].x.toFixed(1)} ${ptsL[0].y.toFixed(1)}`;
+      for (let i = 0; i < ptsL.length - 1; i++) {
+        const p0 = ptsL[Math.max(0, i - 1)];
+        const p1 = ptsL[i];
+        const p2 = ptsL[i + 1];
+        const p3 = ptsL[Math.min(ptsL.length - 1, i + 2)];
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+        dL += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+      }
+      const areaL = `${dL} L ${ptsL[ptsL.length - 1].x.toFixed(1)} ${H} L ${ptsL[0].x.toFixed(1)} ${H} Z`;
+      const picoV = ptsL.reduce((a, b) => (b.v > a.v ? b : a), ptsL[0]);
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="grad-${svgId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <path d="${areaL}" fill="url(#grad-${svgId})"/>
+        <path d="${dL}" fill="none" stroke="#6EE7B7" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="${picoV.x.toFixed(1)}" cy="${picoV.y.toFixed(1)}" r="4" fill="#6EE7B7"/>
+        <text x="${picoV.x.toFixed(1)}" y="${Math.max(12, picoV.y - 16).toFixed(1)}" text-anchor="middle" fill="#FFFFFF" font-size="${fTitle}" font-weight="800">
+          Pico de vento: ${picoV.lbl} • ${Math.round(picoV.v)} km/h
+        </text>
+        <text x="${W / 2}" y="${H - 4}" text-anchor="middle" fill="#D1FAE5" font-size="${fSub}" font-weight="700">
+          Água lisa (Flatwater) • Sem variação de maré oceânica
+        </text>
+      `;
+      return;
+    }
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="grad-${svgId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>
+      <path d="${areaD}" fill="url(#grad-${svgId})"/>
+      <path d="${d}" fill="none" stroke="#6EE7B7" stroke-width="2.8" stroke-linecap="round"/>
+
+      <circle cx="${maxPt.x.toFixed(1)}" cy="${maxPt.y.toFixed(1)}" r="4" fill="#6EE7B7"/>
+      <text x="${maxPt.x.toFixed(1)}" y="${Math.max(12, maxPt.y - 18).toFixed(1)}" text-anchor="middle" fill="#FFFFFF" font-size="${fTitle}" font-weight="800">
+        ${maxPt.lbl} • ${maxPt.v.toFixed(1)}m
+      </text>
+      <text x="${maxPt.x.toFixed(1)}" y="${Math.max(22, maxPt.y - 7).toFixed(1)}" text-anchor="middle" fill="#A7F3D0" font-size="${fSub}" font-weight="700">
+        Cheia ↑
+      </text>
+
+      <circle cx="${minPt.x.toFixed(1)}" cy="${minPt.y.toFixed(1)}" r="4" fill="#6EE7B7"/>
+      <text x="${minPt.x.toFixed(1)}" y="${Math.min(H - 12, minPt.y + 16).toFixed(1)}" text-anchor="middle" fill="#FFFFFF" font-size="${fTitle}" font-weight="800">
+        ${minPt.lbl} • ${minPt.v.toFixed(1)}m
+      </text>
+      <text x="${minPt.x.toFixed(1)}" y="${Math.min(H - 2, minPt.y + 27).toFixed(1)}" text-anchor="middle" fill="#A7F3D0" font-size="${fSub}" font-weight="700">
+        Seca ↓
+      </text>
+
+      <circle cx="${curPt.x.toFixed(1)}" cy="${curPt.y.toFixed(1)}" r="5" fill="#A7F3D0" stroke="#064E3B" stroke-width="1.5"/>
+      ${(curPt.idx !== maxPt.idx && curPt.idx !== minPt.idx) ? `
+      <line x1="${curPt.x.toFixed(1)}" y1="${Math.max(10, curPt.y - 24).toFixed(1)}" x2="${curPt.x.toFixed(1)}" y2="${curPt.y.toFixed(1)}"
+            stroke="#FFFFFF" stroke-dasharray="2.5 2.5" stroke-opacity="0.75"/>
+      <text x="${curPt.x.toFixed(1)}" y="${Math.max(11, curPt.y - 27).toFixed(1)}" text-anchor="middle" fill="#ECFDF5" font-size="${fSub}" font-weight="800">
+        Agora • ${curPt.lbl} (${curPt.v.toFixed(1)}m)
+      </text>` : ""}
+      ${isDesk ? [0,2,4,6,8,10,12,14,16,18,20,22,24].map((hr, idxH, arrH) => {
+        const xH = padX + (idxH / (arrH.length - 1)) * (W - padX * 2);
+        return `<text x="${xH.toFixed(1)}" y="${H - 2}" text-anchor="middle" fill="#A7F3D0" opacity="0.75" font-size="9" font-weight="700">${hr}h</text>`;
+      }).join("") : ""}
+    `;
+  }
+
+  function atualizarCurvasAgora() {
+    const el = document.getElementById("top5-data");
+    if (!el) return;
+    try {
+      const lista = JSON.parse(el.textContent);
+      if (Array.isArray(lista) && lista[0]) {
+        pintarPontosMare("mob-hero-mare-svg", lista[0], lista[0].melhor_idx || 0);
+        pintarPontosMare("desk-hero-mare-svg", lista[0], lista[0].melhor_idx || 0);
+      }
+    } catch (e) {}
+  }
+
+  window.renderizarCurvaMareHero = pintarPontosMare;
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", atualizarCurvasAgora);
+  } else {
+    atualizarCurvasAgora();
+  }
+  window.addEventListener("load", atualizarCurvasAgora);
+  window.addEventListener("resize", atualizarCurvasAgora);
+})();
 </script>
 </body>
 </html>
+}
