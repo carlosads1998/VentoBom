@@ -9,12 +9,82 @@
   <script src="https://cdn.tailwindcss.com"></script>
  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="icon" type="image/svg+xml" href="/static/img/logo-swellnow.svg">
+
+<style id="swellnow-mobile-camadas">
+@media (max-width: 767px) {
+  body {
+    background-color: #F4F7FA !important;
+  }
+  #mob-hero-card {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: #0F172A !important;
+  }
+  #mob-hero-card > div:first-child {
+    border-radius: 22px;
+    padding: 16px;
+    background: linear-gradient(135deg, #0F7657 0%, #0B664B 55%, #084C38 100%);
+    color: #FFFFFF !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10);
+  }
+  #mob-hero-card > div:first-child * {
+    color: #FFFFFF;
+  }
+  #mob-hero-card #mob-hero-selo,
+  #mob-hero-card #mob-hero-selo * {
+    color: #064E3B !important;
+  }
+  #mob-hero-card > p,
+  #mob-hero-card > div:not(:first-child) {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 18px !important;
+    padding: 14px !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+  }
+  #mob-hero-card > div:not(:first-child) * {
+    color: #0F172A;
+  }
+  #mob-hero-card #mob-hero-alerta-box,
+  #mob-hero-card #mob-hero-alerta-box * {
+    color: #78350F !important;
+  }
+}
+
+  #mob-pico-dropdown-menu,
+  #mob-pico-dropdown-menu div,
+  #mob-pico-dropdown-menu button.mob-pico-opt {
+    background-color: #FFFFFF;
+    color: #0F172A !important;
+  }
+  #mob-pico-dropdown-menu .mob-pico-opt span.text-slate-500,
+  #mob-pico-dropdown-menu span[class*="text-slate-500"],
+  #mob-pico-dropdown-menu span[class*="text-slate-400"] {
+    color: #64748B !important;
+    background-color: transparent !important;
+  }
+  #mob-pico-dropdown-menu span[class*="bg-[#0284C7]"],
+  #mob-pico-dropdown-menu span.rounded-xl.text-white {
+    color: #FFFFFF !important;
+  }
+  #mob-pico-dropdown-menu button.mob-pico-opt[aria-selected="true"] {
+    background-color: #F0F9FF !important;
+  }
+
+</style>
+
 </head>
 <body data-esporte-srv="{{ esporte|default:'kite' }}" class="bg-[#F4F7FA] text-slate-800 font-sans antialiased">
 
   <!-- MOBILE APP HEADER (lg:hidden) -->
   <header class="lg:hidden bg-white border-b border-slate-200/80 sticky top-0 z-30">
-    <div class="px-4 pt-3 pb-2.5 space-y-2.5">
+    <div class="px-4 sm:px-6 pt-4 pb-3.5 space-y-3">
       <!-- Linha 1: Marca + Seletor de Estado Responsivo (sem cortes em telas estreitas) -->
       <div class="flex items-center justify-between gap-2 w-full">
         <div class="min-w-0 flex items-center gap-2">
@@ -46,7 +116,7 @@
         <form method="get" class="shrink-0 flex items-center m-0">
           <input type="hidden" name="esporte" value="{{ esporte }}" />
           <input type="hidden" name="dia" value="{{ dia_offset }}" />
-          <div class="relative inline-flex items-center justify-between gap-1 bg-sky-50 hover:bg-sky-100/80 active:scale-[0.98] border border-sky-200/90 rounded-full py-1.5 px-2.5 min-[380px]:px-3.5 shadow-2xs transition">
+          <div class="relative inline-flex items-center justify-between gap-1.5 bg-sky-50 hover:bg-sky-100/80 active:scale-[0.98] border border-sky-200/90 rounded-full py-1.5 px-3 min-[380px]:px-3.5 mr-0.5 shadow-2xs transition">
             <span class="text-[10px] min-[380px]:text-[11px] font-semibold text-slate-600 leading-none whitespace-nowrap">
               <span class="hidden min-[390px]:inline">Selecione o </span>Estado:
             </span>
@@ -88,7 +158,7 @@
       </div>
 
       <!-- Linha 3: Seletor Cidade/Praia + Seletor Dia -->
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-2 gap-2.5">
         <form method="get" class="w-full">
           <input type="hidden" name="esporte" value="{{ esporte }}" />
           <input type="hidden" name="estado" value="{{ estado_atual.sigla }}" />
@@ -235,7 +305,7 @@
 
   <main class="max-w-[1320px] mx-auto px-4 sm:px-6 py-6 space-y-6">
     <!-- ================= MOBILE NATIVE APP EXPERIENCE (lg:hidden) ================= -->
-    <div id="mobile-app-shell" class="lg:hidden space-y-4 pb-24">
+    <div id="mobile-app-shell" class="lg:hidden space-y-4 pb-32">
       {% if top5 %}
         {% with p0=top5.0 %}
         <!-- 1. HERO CARD DINÂMICO (LAYOUT APROVADO VERDE ESMERALDA) -->
@@ -243,9 +313,43 @@
                  class="rounded-3xl p-4 sm:p-5 shadow-lg transition-all duration-300 relative {% if p0.score >= 8.0 %}bg-gradient-to-br from-[#0F7657] via-[#0B664B] to-[#084C38] text-white{% elif p0.score >= 6.0 %}bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#0C4A6E] text-white{% elif p0.score >= 4.0 %}bg-gradient-to-br from-[#FEF3C7] via-[#FDE68A]/80 to-[#FCD34D]/60 text-slate-900 border border-amber-300{% else %}bg-gradient-to-br from-slate-200 via-slate-100 to-slate-200 text-slate-900 border border-slate-300{% endif %}">
           <!-- Topo: Nome + Local + Pílula Iluminada de Nota -->
           <div class="flex items-start justify-between gap-3">
-            <div class="space-y-1 min-w-0">
-              <h1 id="mob-hero-nome" class="text-lg sm:text-xl font-extrabold leading-snug tracking-tight break-words">{{ p0.nome }}</h1>
-              <p id="mob-hero-cidade" class="text-xs opacity-85 font-medium">{{ p0.cidade }} • Modo {{ esporte|title }}</p>
+            <div class="space-y-1 min-w-0 relative flex-1" id="mob-pico-selector-wrap">
+              <button type="button" id="mob-btn-pico-dropdown" aria-haspopup="listbox" aria-expanded="false" aria-controls="mob-pico-dropdown-menu"
+                      class="cursor-pointer group inline-flex items-center gap-2 text-left max-w-full rounded-2xl bg-white/10 hover:bg-white/15 active:scale-[0.99] border border-white/20 px-3 py-1.5 transition cursor-pointer relative z-20">
+                <h1 id="mob-hero-nome" class="pointer-events-none text-base sm:text-xl font-extrabold leading-snug tracking-tight truncate">{{ p0.nome }}</h1>
+                <span id="mob-hero-nome-seta" aria-hidden="true" class="pointer-events-none shrink-0 text-sm font-black opacity-90 transition-transform duration-200">▾</span>
+              </button>
+              <p id="mob-hero-cidade" class="text-xs opacity-85 font-medium pl-1">{{ p0.cidade }} • Modo {{ esporte|title }}</p>
+
+              <!-- Menu Dropdown de Picos Ordenados por Nota (Apenas Mobile) -->
+              <div data-mob-dropdown="true" style="z-index: 9999;" id="mob-pico-dropdown-menu" role="listbox" aria-label="Selecionar pico"
+                   class="hidden absolute left-0 top-full mt-2 w-[min(88vw,340px)] z-50 rounded-2xl bg-white text-slate-800 shadow-2xl border border-slate-200/95 overflow-hidden">
+                <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Picos por recomendação</span>
+                  <span class="text-[10px] font-bold text-[#0284C7]">Maior → Menor nota</span>
+                </div>
+                <div id="mob-pico-dropdown-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100 p-1.5 space-y-1">
+                  {% for pico in top5 %}
+                    <button type="button" role="option" data-mob-pidx="{{ forloop.counter0 }}" data-score="{{ pico.score }}"
+                            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                            class="mob-pico-opt w-full text-left rounded-xl px-2.5 py-2 flex items-center justify-between gap-2.5 transition {% if forloop.first %}bg-sky-50/90 border border-sky-200{% else %}hover:bg-slate-50 border border-transparent{% endif %}">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="shrink-0 w-10 h-8 rounded-xl text-xs font-black text-white flex items-center justify-center shadow-2xs"
+                              data-bg="{{ pico.badge_hex }}">
+                          {{ pico.score|floatformat:1 }}
+                        </span>
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5">
+                            <span class="text-xs font-extrabold text-slate-900 truncate">{{ pico.nome }}</span>
+                            <span class="mob-pico-ativo-tag {% if not forloop.first %}hidden{% endif %} shrink-0 px-1.5 py-0.5 rounded-md bg-[#0284C7] text-white text-[9px] font-extrabold uppercase">Ativo</span>
+                          </div>
+                          <span class="text-[11px] text-slate-500 block truncate">{{ pico.melhor_horario_texto }}</span>
+                        </div>
+                      </div>
+                    </button>
+                  {% endfor %}
+                </div>
+              </div>
             </div>
 
             <!-- Badge/Pílula Iluminada de Nota + Selo -->
@@ -262,8 +366,30 @@
             </div>
           </div>
 
+          <!-- Gráfico SVG: Altura da Maré / Condição da Lagoa -->
+          <div id="mob-hero-mare-chart-wrap" class="mt-4 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="mob-hero-chart-titulo" class="text-[10px] font-extrabold uppercase tracking-wider opacity-80">
+                {% if p0.is_lagoa or "lagoa" in p0.nome|lower %}Condição da Lagoa ao Longo do Dia{% else %}Altura da Maré (Evolução do Dia){% endif %}
+              </span>
+              <span id="mob-hero-janela" class="text-[10px] font-bold opacity-85">{{ p0.melhor_horario_texto }}</span>
+            </div>
+            <div class="rounded-2xl p-2.5 border {% if p0.score >= 6.0 %}bg-white/10 border-white/15{% else %}bg-white/80 border-amber-200/80{% endif %}">
+              <svg id="mob-hero-mare-svg" viewBox="0 0 360 115" class="w-full h-28 overflow-visible" role="img" aria-label="Evolução da maré ao longo do dia">
+                <defs>
+                  <linearGradient id="grad-mob-init" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0.02"/>
+                  </linearGradient>
+                </defs>
+                <path d="M 36 44 C 76 28, 116 84, 156 84 C 196 84, 236 28, 276 28 C 300 28, 314 52, 324 62 L 324 115 L 36 115 Z" fill="url(#grad-mob-init)"/>
+                <path d="M 36 44 C 76 28, 116 84, 156 84 C 196 84, 236 28, 276 28 C 300 28, 314 52, 324 62" fill="none" stroke="#6EE7B7" stroke-width="2.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
           <!-- Frase Resumo -->
-          <p id="mob-hero-frase" class="text-xs sm:text-sm font-medium leading-snug mt-3 opacity-95">
+          <p id="mob-hero-frase" hidden class="text-xs sm:text-sm font-medium leading-snug mt-3 opacity-95">
             {{ p0.traducao_1_linha }}
           </p>
 
@@ -323,28 +449,6 @@
             </p>
           </div>
 
-          <!-- Gráfico SVG: Altura da Maré / Condição da Lagoa -->
-          <div id="mob-hero-mare-chart-wrap" class="mt-4 space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span id="mob-hero-chart-titulo" class="text-[10px] font-extrabold uppercase tracking-wider opacity-80">
-                {% if p0.is_lagoa or "lagoa" in p0.nome|lower %}Condição da Lagoa ao Longo do Dia{% else %}Altura da Maré (Evolução do Dia){% endif %}
-              </span>
-              <span id="mob-hero-janela" class="text-[10px] font-bold opacity-85">{{ p0.melhor_horario_texto }}</span>
-            </div>
-            <div class="rounded-2xl p-2.5 border {% if p0.score >= 6.0 %}bg-white/10 border-white/15{% else %}bg-white/80 border-amber-200/80{% endif %}">
-              <svg id="mob-hero-mare-svg" viewBox="0 0 360 115" class="w-full h-28 overflow-visible" role="img" aria-label="Evolução da maré ao longo do dia">
-                <defs>
-                  <linearGradient id="grad-mob-init" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.35"/>
-                    <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0.02"/>
-                  </linearGradient>
-                </defs>
-                <path d="M 36 44 C 76 28, 116 84, 156 84 C 196 84, 236 28, 276 28 C 300 28, 314 52, 324 62 L 324 115 L 36 115 Z" fill="url(#grad-mob-init)"/>
-                <path d="M 36 44 C 76 28, 116 84, 156 84 C 196 84, 236 28, 276 28 C 300 28, 314 52, 324 62" fill="none" stroke="#6EE7B7" stroke-width="2.8" stroke-linecap="round"/>
-              </svg>
-            </div>
-          </div>
-
           <!-- Alerta do Pico na Base -->
           <div class="mt-4 space-y-1">
             <span class="text-[10px] font-extrabold uppercase tracking-wider opacity-80 block">Alerta do Pico</span>
@@ -355,38 +459,7 @@
             </div>
           </div>
         </section>
-        <!-- 1.5 OUTRAS PRAIAS DO LOCAL LOGO NA PRIMEIRA DOBRA -->
-        {% if top5|length > 1 %}
-        <section id="mob-ranking-sec" class="bg-white rounded-3xl border border-slate-200/90 p-3.5 shadow-2xs space-y-2">
-          <div class="flex items-center justify-between px-1">
-            <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
-              Outras praias em {{ cidade_atual.nome|default:estado_atual.nome }}
-            </h2>
-            <span class="text-[11px] font-semibold text-[#0284C7]">Toque para ver</span>
-          </div>
-
-          <div class="space-y-1.5">
-            {% for pico in top5 %}
-              <button type="button" data-mob-pidx="{{ forloop.counter0 }}" onclick="selecionarPicoMobile(Number(this.dataset.mobPidx))"
-                      class="mob-pico-row cursor-pointer touch-manipulation select-none w-full text-left bg-slate-50/70 hover:bg-sky-50/50 rounded-2xl border border-slate-200/80 px-3 py-2.5 items-center justify-between gap-2 transition active:scale-[0.99] {% if forloop.first %}hidden{% else %}flex{% endif %}">
-                <div class="min-w-0 flex items-center gap-2">
-                  <span class="text-rose-500 text-xs shrink-0">📍</span>
-                  <div class="min-w-0">
-                    <span class="text-xs font-extrabold text-slate-800 truncate block">
-                      {{ pico.nome }}
-                    </span>
-                    <span class="text-[11px] text-slate-500 block truncate">{{ pico.melhor_horario_texto }}</span>
-                  </div>
-                </div>
-                <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold text-white shadow-2xs"
-                      data-bg="{{ pico.badge_hex }}">
-                  {{ pico.score|floatformat:1 }}
-                </span>
-              </button>
-            {% endfor %}
-          </div>
-        </section>
-        {% endif %}
+        
 
         <!-- 4.5 CHECK-IN AO VIVO MOBILE -->
         <section id="mob-checkin-sec" class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-2xs space-y-3">
@@ -934,7 +1007,7 @@
 
   </main>
 
-  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-center text-[11px] text-slate-400 space-y-1">
+  <footer class="max-w-[1320px] mx-auto px-4 sm:px-6 pt-6 pb-28 lg:pb-8 text-center text-[11px] text-slate-400 space-y-1">
     <p><strong>Swell<span class="text-[#0284C7]">Now</span></strong> • Previsão automatizada para apoio à decisão.</p>
     <p>Sempre avalie as condições locais e siga as orientações dos guarda-vidas antes de entrar na água.</p>
   </footer>
@@ -1991,13 +2064,13 @@ function aplicarTemaHeroMobile(score) {
   const sc = Number(score);
   const bom = sc >= 6.0;
   if (sc >= 8.0) {
-    card.className = "rounded-3xl p-5 shadow-lg transition-all duration-300 relative overflow-hidden bg-gradient-to-br from-[#0F7657] via-[#0B664B] to-[#084C38] text-white";
+    card.className = "rounded-3xl p-4 sm:p-5 shadow-lg transition-all duration-300 relative bg-gradient-to-br from-[#0F7657] via-[#0B664B] to-[#084C38] text-white";
   } else if (sc >= 6.0) {
-    card.className = "rounded-3xl p-5 shadow-md transition-all duration-300 relative overflow-hidden bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#0C4A6E] text-white";
+    card.className = "rounded-3xl p-4 sm:p-5 shadow-md transition-all duration-300 relative bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#0C4A6E] text-white";
   } else if (sc >= 4.0) {
-    card.className = "rounded-3xl p-5 shadow-md transition-all duration-300 relative overflow-hidden bg-gradient-to-br from-[#FEF3C7] via-[#FDE68A]/80 to-[#FCD34D]/60 text-slate-900 border border-amber-300";
+    card.className = "rounded-3xl p-4 sm:p-5 shadow-md transition-all duration-300 relative bg-gradient-to-br from-[#FEF3C7] via-[#FDE68A]/80 to-[#FCD34D]/60 text-slate-900 border border-amber-300";
   } else {
-    card.className = "rounded-3xl p-5 shadow-md transition-all duration-300 relative overflow-hidden bg-gradient-to-br from-slate-200 via-slate-100 to-slate-200 text-slate-900 border border-slate-300";
+    card.className = "rounded-3xl p-4 sm:p-5 shadow-md transition-all duration-300 relative bg-gradient-to-br from-slate-200 via-slate-100 to-slate-200 text-slate-900 border border-slate-300";
   }
 
   if (ring) {
@@ -2053,7 +2126,7 @@ function selecionarHoraMobile(hIdx) {
   if (elMVentoSub) elMVentoSub.textContent = `${pt.vento_frase || "Vento alinhado"} • ${formatarVentoNaUnidade(pt.vento, pt.rajada, MOB_UNIDADE).desc}`;
   if (elMMare) elMMare.textContent = ehLag ? "Água doce" : (pt.mare_frase || "Estável").split(" (")[0];
   if (elMMareSub) elMMareSub.textContent = pico.mare_extremos_txt || "Variação normal do dia";
-  renderizarCurvaMareHero("mob-hero-mare-svg", pico, hIdx);
+  renderizarCurvaMareHero("mob-hero-mare-svg", pico, pico.agora_idx_mare ?? hIdx);
   document.getElementById("mob-hero-alerta").textContent = pt.alerta_hero;
   aplicarTemaHeroMobile(pt.score);
 
@@ -2178,21 +2251,12 @@ function selecionarPicoMobile(idx) {
   // 3. Atualiza o gráfico SVG da maré / lagoa
   try {
     if (typeof renderizarCurvaMareHero === "function") {
-      renderizarCurvaMareHero("mob-hero-mare-svg", pico, hIdx);
+      renderizarCurvaMareHero("mob-hero-mare-svg", pico, pico.agora_idx_mare ?? hIdx);
     }
   } catch (e) {}
 
   // 4. Oculta da lista o pico ativo no banner e exibe os demais
-  document.querySelectorAll(".mob-pico-row").forEach((row) => {
-    const rIdx = Number(row.dataset.mobPidx);
-    if (rIdx === MOB_PICO_IDX) {
-      row.classList.add("hidden");
-      row.classList.remove("flex");
-    } else {
-      row.classList.remove("hidden");
-      row.classList.add("flex");
-    }
-  });
+  if (typeof renderizarOpcoesDropdownPicoMobile === "function") renderizarOpcoesDropdownPicoMobile();
 
   // 5. Atualiza relatos, ranking e painel técnico para o novo pico
   try {
@@ -2208,12 +2272,89 @@ function selecionarPicoMobile(idx) {
   }
 }
 
-document.querySelectorAll(".mob-pico-row").forEach((btn) => {
-  btn.addEventListener("click", (e) => {
-    e.preventDefault();
-    selecionarPicoMobile(Number(btn.dataset.mobPidx));
-  });
+
+function fecharDropdownPicoMobile() {
+  const menu = document.getElementById("mob-pico-dropdown-menu");
+  const btn = document.getElementById("mob-btn-pico-dropdown");
+  const seta = document.getElementById("mob-hero-nome-seta");
+  if (menu) menu.classList.add("hidden");
+  if (btn) btn.setAttribute("aria-expanded", "false");
+  if (seta) seta.style.transform = "rotate(0deg)";
+}
+
+function alternarDropdownPicoMobile() {
+  const menu = document.getElementById("mob-pico-dropdown-menu");
+  const btn = document.getElementById("mob-btn-pico-dropdown");
+  const seta = document.getElementById("mob-hero-nome-seta");
+  if (!menu) return;
+  const abrir = menu.classList.contains("hidden");
+  menu.classList.toggle("hidden", !abrir);
+  if (btn) btn.setAttribute("aria-expanded", abrir ? "true" : "false");
+  if (seta) seta.style.transform = abrir ? "rotate(180deg)" : "rotate(0deg)";
+}
+
+function renderizarOpcoesDropdownPicoMobile() {
+  const listEl = document.getElementById("mob-pico-dropdown-list");
+  if (!listEl || typeof TOP5_DATA === "undefined" || !Array.isArray(TOP5_DATA)) return;
+
+  // Ordena índices da maior para a menor nota mantendo referência exata em TOP5_DATA
+  const ordenados = TOP5_DATA
+    .map((p, idx) => ({ p, idx, sc: Number(p.score || 0) }))
+    .sort((a, b) => b.sc - a.sc);
+
+  listEl.innerHTML = ordenados.map(({ p, idx, sc }) => {
+    const ativo = idx === MOB_PICO_IDX;
+    const cor = p.badge_hex || (sc >= 8 ? "#10B981" : (sc >= 6 ? "#0284C7" : "#D97706"));
+    return `
+      <button type="button" role="option" data-mob-pidx="${idx}" aria-selected="${ativo ? "true" : "false"}"
+              class="mob-pico-opt w-full text-left rounded-xl px-2.5 py-2 flex items-center justify-between gap-2.5 transition ${ativo ? "bg-sky-50/90 border border-sky-200" : "hover:bg-slate-50 border border-transparent"}">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="shrink-0 w-10 h-8 rounded-xl text-xs font-black text-white flex items-center justify-center shadow-2xs"
+                style="background-color: ${cor};">
+            ${sc.toFixed(1)}
+          </span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-extrabold text-slate-900 truncate">${p.nome || ""}</span>
+              ${ativo ? '<span class="shrink-0 px-1.5 py-0.5 rounded-md bg-[#0284C7] text-white text-[9px] font-extrabold uppercase">Ativo</span>' : ""}
+            </div>
+            <span class="text-[11px] text-slate-500 block truncate">${p.melhor_horario_texto || ""}</span>
+          </div>
+        </div>
+      </button>`;
+  }).join("");
+}
+
+document.addEventListener("click", (ev) => {
+  const btnDrop = ev.target.closest("#mob-btn-pico-dropdown");
+  if (btnDrop) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    renderizarOpcoesDropdownPicoMobile();
+    alternarDropdownPicoMobile();
+    return;
+  }
+
+  const optPico = ev.target.closest(".mob-pico-opt");
+  if (optPico) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const idxEscolhido = Number(optPico.dataset.mobPidx);
+    fecharDropdownPicoMobile();
+    selecionarPicoMobile(idxEscolhido);
+    renderizarOpcoesDropdownPicoMobile();
+    return;
+  }
+
+  if (!ev.target.closest("#mob-pico-selector-wrap")) {
+    fecharDropdownPicoMobile();
+  }
 });
+
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") fecharDropdownPicoMobile();
+});
+
 
 function alternarGraficosMobile(forcarAbrir = false) {
   alternarPainelTecnicoUnificado(forcarAbrir ? true : null);
@@ -2250,6 +2391,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const sc = parseFloat(String(bar.dataset.score || "0").replace(",", ".")) || 0;
     bar.style.height = `${Math.max(6, Math.round((sc / 10) * 26))}px`;
   });
+  if (typeof renderizarOpcoesDropdownPicoMobile === "function") renderizarOpcoesDropdownPicoMobile();
   if (typeof TOP5_DATA !== "undefined" && TOP5_DATA[0]) {
     renderizarCurvaMareHero("mob-hero-mare-svg", TOP5_DATA[0], TOP5_DATA[0].melhor_idx || 0);
     renderizarCurvaMareHero("desk-hero-mare-svg", TOP5_DATA[0], TOP5_DATA[0].melhor_idx || 0);
@@ -2561,7 +2703,16 @@ setTimeout(desenharCurvasMareAtivas, 80);
     const areaD = `${d} L ${pts[pts.length - 1].x.toFixed(1)} ${H} L ${pts[0].x.toFixed(1)} ${H} Z`;
     const maxPt = pts.reduce((a, b) => (b.v > a.v ? b : a), pts[0]);
     const minPt = pts.reduce((a, b) => (b.v < a.v ? b : a), pts[0]);
-    const curPt = pts[Math.min(pts.length - 1, Math.max(0, numSeg(hIdx, 0)))];
+    const horaAgoraBrowser = new Date().getHours();
+    let idxAgoraReal = Number.isFinite(Number(pico.agora_idx_mare)) ? Number(pico.agora_idx_mare) : -1;
+    if (idxAgoraReal < 0 || idxAgoraReal >= pts.length) {
+      idxAgoraReal = pts.reduce((bestIdx, item, i) => {
+        const hItem = parseInt(String(item.lbl || "12").split(":")[0], 10);
+        const hBest = parseInt(String(pts[bestIdx].lbl || "12").split(":")[0], 10);
+        return Math.abs(hItem - horaAgoraBrowser) < Math.abs(hBest - horaAgoraBrowser) ? i : bestIdx;
+      }, 0);
+    }
+    const curPt = pts[Math.min(pts.length - 1, Math.max(0, idxAgoraReal))];
 
     const fTitle = isDesk ? 12 : 10;
     const fSub = isDesk ? 10 : 8.5;
@@ -2642,7 +2793,7 @@ setTimeout(desenharCurvasMareAtivas, 80);
       </text>
 
       <circle cx="${curPt.x.toFixed(1)}" cy="${curPt.y.toFixed(1)}" r="5" fill="#A7F3D0" stroke="#064E3B" stroke-width="1.5"/>
-      ${(curPt.idx !== maxPt.idx && curPt.idx !== minPt.idx) ? `
+      ${true ? `
       <line x1="${curPt.x.toFixed(1)}" y1="${Math.max(10, curPt.y - 24).toFixed(1)}" x2="${curPt.x.toFixed(1)}" y2="${curPt.y.toFixed(1)}"
             stroke="#FFFFFF" stroke-dasharray="2.5 2.5" stroke-opacity="0.75"/>
       <text x="${curPt.x.toFixed(1)}" y="${Math.max(11, curPt.y - 27).toFixed(1)}" text-anchor="middle" fill="#ECFDF5" font-size="${fSub}" font-weight="800">
@@ -2928,7 +3079,7 @@ setTimeout(desenharCurvasMareAtivas, 80);
     });
 
     if (typeof window.renderizarCurvaMareHero === "function") {
-      try { window.renderizarCurvaMareHero("mob-hero-mare-svg", pico, hIdx); } catch (e) {}
+      try { window.renderizarCurvaMareHero("mob-hero-mare-svg", pico, pico.agora_idx_mare ?? hIdx); } catch (e) {}
     }
     if (typeof renderizarCheckins === "function") {
       try { renderizarCheckins(pico); } catch (e) {}
@@ -3002,6 +3153,885 @@ setTimeout(desenharCurvasMareAtivas, 80);
       if (pico) setTimeout(() => desenharGraficosDetalhes(pico), 120);
     }
   }, true);
+})();
+</script>
+<script>
+(function() {
+  const originalToggle = window.togglePicoDropdownMobile;
+  window.togglePicoDropdownMobile = function() {
+    const menu = document.getElementById("mob-pico-dropdown-menu");
+    if (menu) {
+      let pai = menu.parentElement;
+      for (let i = 0; i < 4 && pai; i++) {
+        pai.classList.remove("overflow-hidden");
+        if (getComputedStyle(pai).overflow === "hidden") {
+          pai.style.overflow = "visible";
+        }
+        pai = pai.parentElement;
+      }
+    }
+    if (typeof originalToggle === "function") {
+      originalToggle();
+    }
+    if (menu) {
+      menu.style.zIndex = "9999";
+    }
+  };
+})();
+</script>
+
+<script>
+(function() {
+  function montarListaPicosMobile() {
+    const listEl = document.getElementById("mob-pico-dropdown-list");
+    if (!listEl) return;
+    const dados = Array.isArray(window.TOP5_DATA) ? window.TOP5_DATA : [];
+    const idxAtual = Number(window.MOB_PICO_IDX || 0);
+
+    if (!dados.length) {
+      listEl.innerHTML = '<div class="p-3 text-xs text-slate-500 text-center">Nenhum outro pico disponível neste filtro.</div>';
+      return;
+    }
+
+    const ordenados = dados
+      .map((p, idx) => ({ p, idx, sc: parseFloat(String(p.score || 0).replace(",", ".")) || 0 }))
+      .sort((a, b) => b.sc - a.sc);
+
+    let itensHtml = ordenados.map(({ p, idx, sc }) => {
+      const ativo = idx === idxAtual;
+      const cor = p.badge_hex || (sc >= 8 ? "#10B981" : (sc >= 6 ? "#0284C7" : "#D97706"));
+      return `
+        <button type="button" role="option" data-mob-pidx="${idx}" aria-selected="${ativo ? "true" : "false"}"
+                class="mob-pico-opt w-full text-left rounded-xl px-2.5 py-2 flex items-center justify-between gap-2.5 transition ${ativo ? "bg-sky-50 border border-sky-200" : "hover:bg-slate-50 border border-transparent"}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="shrink-0 w-10 h-8 rounded-xl text-xs font-black text-white flex items-center justify-center shadow-2xs"
+                  style="background-color: ${cor};">
+              ${sc.toFixed(1)}
+            </span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-slate-900 truncate">${p.nome || ""}</span>
+                ${ativo ? '<span class="shrink-0 px-1.5 py-0.5 rounded-md bg-[#0284C7] text-white text-[9px] font-extrabold uppercase">Ativo</span>' : ""}
+              </div>
+              <span class="text-[11px] text-slate-500 block truncate">${p.melhor_horario_texto || p.cidade || ""}</span>
+            </div>
+          </div>
+        </button>`;
+    }).join("");
+
+    if (ordenados.length === 1) {
+      const params = new URLSearchParams(window.location.search);
+      params.delete("cidade");
+      itensHtml += `
+        <a href="?${params.toString()}"
+           class="mt-1 block w-full text-center rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0284C7] font-extrabold text-[11px] py-2 px-3 border border-sky-200/80 transition">
+          Ver todos os picos do Estado →
+        </a>`;
+    }
+
+    listEl.innerHTML = itensHtml;
+  }
+
+  document.addEventListener("click", function(e) {
+    const btn = e.target.closest("#mob-btn-pico-dropdown");
+    const menu = document.getElementById("mob-pico-dropdown-menu");
+    const seta = document.getElementById("mob-hero-nome-seta");
+
+    if (btn && menu) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      // Garante que nenhum ancestral corte o menu
+      let el = menu.parentElement;
+      for (let i = 0; i < 4 && el; i++) {
+        el.style.overflow = "visible";
+        el = el.parentElement;
+      }
+
+      const estavaFechado = menu.classList.contains("hidden");
+      if (estavaFechado) {
+        montarListaPicosMobile();
+        menu.classList.remove("hidden");
+        menu.style.display = "block";
+        btn.setAttribute("aria-expanded", "true");
+        if (seta) seta.style.transform = "rotate(180deg)";
+      } else {
+        menu.classList.add("hidden");
+        menu.style.display = "none";
+        btn.setAttribute("aria-expanded", "false");
+        if (seta) seta.style.transform = "rotate(0deg)";
+      }
+      return;
+    }
+
+    const opt = e.target.closest(".mob-pico-opt");
+    if (opt && menu) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const idx = Number(opt.getAttribute("data-mob-pidx"));
+      menu.classList.add("hidden");
+      menu.style.display = "none";
+      if (seta) seta.style.transform = "rotate(0deg)";
+      if (typeof window.selecionarPicoMobile === "function") {
+        window.selecionarPicoMobile(idx);
+      }
+      return;
+    }
+
+    if (menu && !menu.classList.contains("hidden") && !e.target.closest("#mob-pico-selector-wrap")) {
+      menu.classList.add("hidden");
+      menu.style.display = "none";
+      if (seta) seta.style.transform = "rotate(0deg)";
+    }
+  }, true);
+})();
+</script>
+
+
+<script>
+(function() {
+  function numVal(v, fb = 0) {
+    if (v === null || v === undefined || v === "") return fb;
+    const n = typeof v === "number" ? v : parseFloat(String(v).replace(",", "."));
+    return Number.isFinite(n) ? n : fb;
+  }
+
+  function forcarAtualizacaoCompletaHeroMobile(idx) {
+    const lista = Array.isArray(window.TOP5_DATA) ? window.TOP5_DATA : [];
+    const i = numVal(idx, 0);
+    const pico = lista[i];
+    if (!pico) return;
+
+    window.MOB_PICO_IDX = i;
+    if (typeof MOB_PICO_IDX !== "undefined") MOB_PICO_IDX = i;
+    window.picoAtualObj = pico;
+    if (typeof picoAtualObj !== "undefined") picoAtualObj = pico;
+
+    const hIdx = numVal(pico.melhor_idx, 0);
+    const pt = (Array.isArray(pico.pontos_horarios) && pico.pontos_horarios[hIdx]) ? pico.pontos_horarios[hIdx] : {};
+    const nomeLow = String(pico.nome || "").toLowerCase();
+    const fundoLow = String(pico.tipo_fundo || "").toLowerCase();
+    const isLagoa = Boolean(pico.is_lagoa) || nomeLow.includes("lagoa") || nomeLow.includes("ilha do guajiru") || fundoLow.includes("lagoa") || fundoLow.includes("flatwater");
+
+    const espUrl = new URLSearchParams(window.location.search).get("esporte") || document.body.dataset.esporteSrv || "surf";
+    const espFmt = espUrl.charAt(0).toUpperCase() + espUrl.slice(1);
+
+    const scoreNum = numVal(pico.score, numVal(pt.score, 0));
+    const elNome = document.getElementById("mob-hero-nome");
+    const elCid = document.getElementById("mob-hero-cidade");
+    const elScore = document.getElementById("mob-hero-score");
+    const elSeloTxt = document.getElementById("mob-hero-selo-txt");
+    const elFrase = document.getElementById("mob-hero-frase");
+    const elMotivo = document.getElementById("mob-hero-motivo");
+    const elJanela = document.getElementById("mob-hero-janela");
+    const elAlerta = document.getElementById("mob-hero-alerta");
+
+    if (elNome) elNome.textContent = pico.nome || "";
+    if (elCid) elCid.textContent = `${pico.cidade || ""} • Modo ${espFmt}`;
+    if (elScore) elScore.textContent = scoreNum.toFixed(1).replace(".", ",");
+    if (elSeloTxt) elSeloTxt.textContent = pico.selo_hero || pt.selo_hero || "";
+    if (elFrase) elFrase.textContent = pico.traducao_1_linha || pt.traducao_1_linha || "";
+    if (elMotivo) elMotivo.textContent = pico.motivo_nota || pt.motivo_nota || pico.traducao_1_linha || "";
+    if (elJanela) elJanela.textContent = pico.melhor_horario_texto || "";
+    if (elAlerta) {
+      elAlerta.textContent = isLagoa
+        ? "Lagoa de água lisa (flatwater) • Sem variação de maré oceânica."
+        : (pico.alerta_hero || pt.alerta_hero || "");
+    }
+
+    const un = (typeof MOB_UNIDADE !== "undefined" && MOB_UNIDADE) ? MOB_UNIDADE : ((typeof unidadeVento !== "undefined" && unidadeVento) ? unidadeVento : "kmh");
+    const vKmh = numVal(pt.vento, numVal(pico.vento_atual, 0));
+    const rKmh = numVal(pt.rajada, numVal(pico.rajada_atual, 0));
+    const vFmt = un === "kt" ? `${Math.round(vKmh / 1.852)} nós` : `${Math.round(vKmh)} km/h`;
+    const rFmt = un === "kt" ? `${Math.round(rKmh / 1.852)} nós` : `${Math.round(rKmh)} km/h`;
+
+    const elOndaLbl = document.getElementById("mob-hero-m-onda-lbl");
+    const elOnda = document.getElementById("mob-hero-m-onda");
+    const elOndaSub = document.getElementById("mob-hero-m-onda-sub");
+    const elVento = document.getElementById("mob-hero-m-vento");
+    const elVentoSub = document.getElementById("mob-hero-m-vento-sub");
+    const elMareLbl = document.getElementById("mob-hero-m-mare-lbl");
+    const elMare = document.getElementById("mob-hero-m-mare");
+    const elMareSub = document.getElementById("mob-hero-m-mare-sub");
+    const elChartTit = document.getElementById("mob-hero-chart-titulo");
+
+    if (elOndaLbl) elOndaLbl.textContent = isLagoa ? "Superfície" : "Ondulação";
+    if (elOnda) elOnda.textContent = isLagoa ? "Água lisa" : `${numVal(pt.onda, numVal(pico.onda_atual, 0)).toFixed(1).replace(".", ",")} m`;
+    if (elOndaSub) {
+      elOndaSub.textContent = isLagoa
+        ? "Lagoa sem ondas"
+        : `${pt.onda_bussola || pico.onda_bussola || ""} • ${pt.periodo || pico.periodo_atual || 0}s • ${numVal(pt.potencia, numVal(pico.potencia_atual, 0)).toFixed(0)} kW/m`;
+    }
+
+    if (elVento) elVento.textContent = vFmt;
+    if (elVentoSub) elVentoSub.textContent = `${pt.vento_frase || "Vento alinhado"} • Rajadas ${rFmt}`;
+
+    if (elMareLbl) elMareLbl.textContent = isLagoa ? "Ambiente" : "Maré";
+    if (elMare) elMare.textContent = isLagoa ? "Água doce" : String(pt.mare_frase || "Estável").split(" (")[0];
+    if (elMareSub) elMareSub.textContent = isLagoa ? "Sem variação de maré oceânica" : (pico.mare_extremos_txt || "Variação normal do dia");
+    if (elChartTit) elChartTit.textContent = isLagoa ? "Condição da Lagoa ao Longo do Dia" : "Altura da Maré (Evolução do Dia)";
+
+    if (typeof aplicarTemaHeroMobile === "function") {
+      try { aplicarTemaHeroMobile(scoreNum); } catch (e) {}
+    }
+    if (typeof window.renderizarCurvaMareHero === "function") {
+      try { window.renderizarCurvaMareHero("mob-hero-mare-svg", pico, pico.agora_idx_mare ?? hIdx); } catch (e) {}
+    }
+    if (typeof renderizarCheckins === "function") {
+      try { renderizarCheckins(pico); } catch (e) {}
+    }
+    if (typeof carregarRankingRiders === "function") {
+      try { carregarRankingRiders(); } catch (e) {}
+    }
+    if (typeof renderizarOpcoesDropdownPicoMobile === "function") {
+      try { renderizarOpcoesDropdownPicoMobile(); } catch (e) {}
+    }
+  }
+
+  window.escolherPicoDoDropdownMobile = function(idx) {
+    const menu = document.getElementById("mob-pico-dropdown-menu");
+    const btn = document.getElementById("mob-btn-pico-dropdown");
+    const seta = document.getElementById("mob-hero-nome-seta");
+    forcarAtualizacaoCompletaHeroMobile(idx);
+    if (menu) {
+      menu.classList.add("hidden");
+      menu.style.display = "none";
+    }
+    if (btn) btn.setAttribute("aria-expanded", "false");
+    if (seta) seta.style.transform = "rotate(0deg)";
+  };
+
+  document.addEventListener("click", function(ev) {
+    const opt = ev.target.closest(".mob-pico-opt");
+    if (!opt) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    const idx = Number(opt.getAttribute("data-mob-pidx"));
+    window.escolherPicoDoDropdownMobile(idx);
+  }, true);
+})();
+</script>
+
+
+<script>
+(function() {
+  function parseNum(v, fb = 0) {
+    if (v === null || v === undefined || v === "") return fb;
+    const n = typeof v === "number" ? v : parseFloat(String(v).replace(",", "."));
+    return Number.isFinite(n) ? n : fb;
+  }
+
+  function isLagoa(pico) {
+    if (!pico) return false;
+    if (pico.is_lagoa) return true;
+    const txt = `${pico.nome || ""} ${pico.tipo_fundo || ""} ${pico.alerta_hero || ""}`.toLowerCase();
+    return txt.includes("lagoa") || txt.includes("flatwater");
+  }
+
+  function aplicarPicoNoCartaoMobile(idx) {
+    const lista = Array.isArray(window.TOP5_DATA) ? window.TOP5_DATA : [];
+    const i = parseInt(idx, 10);
+    if (!Number.isFinite(i) || !lista[i]) return;
+
+    const pico = lista[i];
+    window.MOB_PICO_IDX = i;
+    if (typeof MOB_PICO_IDX !== "undefined") MOB_PICO_IDX = i;
+    window.picoAtualObj = pico;
+    if (typeof picoAtualObj !== "undefined") picoAtualObj = pico;
+
+    const hIdx = parseInt(pico.melhor_idx, 10);
+    const ptIdx = Number.isFinite(hIdx) && hIdx >= 0 ? hIdx : 0;
+    const pt = (Array.isArray(pico.pontos_horarios) && pico.pontos_horarios[ptIdx]) ? pico.pontos_horarios[ptIdx] : {};
+    const lagoa = isLagoa(pico);
+
+    const esp = new URLSearchParams(window.location.search).get("esporte") || document.body.dataset.esporteSrv || "surf";
+    const espFmt = esp.charAt(0).toUpperCase() + esp.slice(1);
+    const nota = parseNum(pico.score, parseNum(pt.score, 0));
+
+    const setText = (id, val) => {
+      const el = document.getElementById(id);
+      if (el && val !== undefined && val !== null) el.textContent = String(val);
+    };
+
+    setText("mob-hero-nome", pico.nome || "");
+    setText("mob-hero-cidade", `${pico.cidade || ""} • Modo ${espFmt}`);
+    setText("mob-hero-score", nota.toFixed(1).replace(".", ","));
+    setText("mob-hero-selo-txt", pico.selo_hero || pt.selo_hero || "");
+    setText("mob-hero-frase", pico.traducao_1_linha || pt.traducao_1_linha || "");
+    setText("mob-hero-motivo", pico.motivo_nota || pt.motivo_nota || pico.traducao_1_linha || "");
+    setText("mob-hero-janela", pico.melhor_horario_texto || "");
+    setText(
+      "mob-hero-alerta",
+      lagoa
+        ? "Lagoa de água lisa (flatwater) • Sem variação de maré oceânica."
+        : (pico.alerta_hero || pt.alerta_hero || "")
+    );
+
+    const un = (typeof MOB_UNIDADE !== "undefined" && MOB_UNIDADE)
+      ? MOB_UNIDADE
+      : ((typeof unidadeVento !== "undefined" && unidadeVento) ? unidadeVento : "kmh");
+    const vKmh = parseNum(pt.vento, parseNum(pico.vento_atual, 0));
+    const rKmh = parseNum(pt.rajada, parseNum(pico.rajada_atual, 0));
+    const vTxt = un === "kt" ? `${Math.round(vKmh / 1.852)} nós` : `${Math.round(vKmh)} km/h`;
+    const rTxt = un === "kt" ? `${Math.round(rKmh / 1.852)} nós` : `${Math.round(rKmh)} km/h`;
+
+    setText("mob-hero-m-onda-lbl", lagoa ? "Superfície" : "Ondulação");
+    setText("mob-hero-m-onda", lagoa ? "Água lisa" : `${parseNum(pt.onda, parseNum(pico.onda_atual, 0)).toFixed(1).replace(".", ",")} m`);
+    setText(
+      "mob-hero-m-onda-sub",
+      lagoa
+        ? "Lagoa sem ondas"
+        : `${pt.onda_bussola || pico.onda_bussola || ""} • ${pt.periodo || pico.periodo_atual || 0}s • ${parseNum(pt.potencia, parseNum(pico.potencia_atual, 0)).toFixed(0)} kW/m`
+    );
+
+    setText("mob-hero-m-vento", vTxt);
+    setText("mob-hero-m-vento-sub", `${pt.vento_frase || "Vento alinhado"} • Rajadas ${rTxt}`);
+
+    setText("mob-hero-m-mare-lbl", lagoa ? "Ambiente" : "Maré");
+    setText("mob-hero-m-mare", lagoa ? "Água doce" : String(pt.mare_frase || "Estável").split(" (")[0]);
+    setText("mob-hero-m-mare-sub", lagoa ? "Sem variação de maré oceânica" : (pico.mare_extremos_txt || "Variação normal do dia"));
+    setText("mob-hero-chart-titulo", lagoa ? "Condição da Lagoa ao Longo do Dia" : "Altura da Maré (Evolução do Dia)");
+
+    if (typeof aplicarTemaHeroMobile === "function") {
+      try { aplicarTemaHeroMobile(nota); } catch (e) {}
+    }
+    if (typeof window.renderizarCurvaMareHero === "function") {
+      try { window.renderizarCurvaMareHero("mob-hero-mare-svg", pico, pico.agora_idx_mare ?? ptIdx); } catch (e) {}
+    }
+    if (typeof renderizarCheckins === "function") {
+      try { renderizarCheckins(pico); } catch (e) {}
+    }
+    if (typeof carregarRankingRiders === "function") {
+      try { carregarRankingRiders(); } catch (e) {}
+    }
+    if (typeof renderizarOpcoesDropdownPicoMobile === "function") {
+      try { renderizarOpcoesDropdownPicoMobile(); } catch (e) {}
+    }
+  }
+
+  function fecharMenu() {
+    const menu = document.getElementById("mob-pico-dropdown-menu");
+    const btn = document.getElementById("mob-btn-pico-dropdown");
+    const seta = document.getElementById("mob-hero-nome-seta");
+    if (menu) {
+      menu.classList.add("hidden");
+      menu.style.display = "none";
+    }
+    if (btn) btn.setAttribute("aria-expanded", "false");
+    if (seta) seta.style.transform = "rotate(0deg)";
+  }
+
+  window.escolherPicoDoDropdownMobile = function(idx) {
+    aplicarPicoNoCartaoMobile(idx);
+    fecharMenu();
+  };
+
+  window.selecionarPicoMobile = function(idx) {
+    aplicarPicoNoCartaoMobile(idx);
+    fecharMenu();
+  };
+
+  document.addEventListener("click", function(ev) {
+    const opt = ev.target.closest(".mob-pico-opt");
+    if (!opt) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    const idx = opt.getAttribute("data-mob-pidx");
+    aplicarPicoNoCartaoMobile(idx);
+    fecharMenu();
+  }, true);
+})();
+</script>
+
+
+<script>
+(function() {
+  window.PICO_SELECIONADO_MANUAL = window.PICO_SELECIONADO_MANUAL || false;
+
+  function parseIdx(val, fallback = 0) {
+    const n = parseInt(val, 10);
+    return Number.isFinite(n) && n >= 0 ? n : fallback;
+  }
+
+  function resolverIndiceAlvo(idxSolicitado) {
+    const lista = Array.isArray(window.TOP5_DATA) ? window.TOP5_DATA : [];
+    if (!lista.length) return -1;
+    if (idxSolicitado !== undefined && idxSolicitado !== null && idxSolicitado !== "") {
+      const i = parseIdx(idxSolicitado, -1);
+      if (i >= 0 && i < lista.length) return i;
+    }
+    if (window.PICO_SELECIONADO_MANUAL) {
+      if (window.picoAtualObj) {
+        const achado = lista.findIndex(p =>
+          (p.id !== undefined && window.picoAtualObj.id !== undefined && String(p.id) === String(window.picoAtualObj.id)) ||
+          (p.nome && window.picoAtualObj.nome && p.nome === window.picoAtualObj.nome)
+        );
+        if (achado >= 0) return achado;
+      }
+      const curIdx = parseIdx(window.MOB_PICO_IDX, 0);
+      if (curIdx >= 0 && curIdx < lista.length) return curIdx;
+    }
+    return 0;
+  }
+
+  const origSelecionarPico = window.selecionarPico;
+  window.selecionarPico = function(index) {
+    const lista = Array.isArray(window.TOP5_DATA) ? window.TOP5_DATA : [];
+    const idx = parseIdx(index, -1);
+    if (idx < 0 || !lista[idx]) return;
+
+    window.PICO_SELECIONADO_MANUAL = true;
+    window.MOB_PICO_IDX = idx;
+    if (typeof MOB_PICO_IDX !== "undefined") MOB_PICO_IDX = idx;
+    window.picoAtualObj = lista[idx];
+    if (typeof picoAtualObj !== "undefined") picoAtualObj = lista[idx];
+
+    document.querySelectorAll(".pico-card").forEach((card) => {
+      const cIdx = parseIdx(card.getAttribute("data-index"), -1);
+      if (cIdx === idx) {
+        card.classList.add("hidden");
+        card.classList.remove("flex");
+      } else {
+        card.classList.remove("hidden");
+        card.classList.add("flex");
+      }
+    });
+
+    if (typeof renderizarGraficos === "function") {
+      try { renderizarGraficos(lista[idx]); } catch (e) {}
+    }
+    if (typeof window.renderizarCurvaMareHero === "function") {
+      try {
+        window.renderizarCurvaMareHero("desk-hero-mare-svg", lista[idx], lista[idx].agora_idx_mare ?? (lista[idx].melhor_idx || 0));
+      } catch (e) {}
+    }
+    const heroDesk = document.getElementById("hero-card");
+    if (heroDesk) heroDesk.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+
+  const origAtualizarCurvas = window.atualizarCurvasAgora;
+  if (typeof origAtualizarCurvas === "function") {
+    window.atualizarCurvasAgora = function() {
+      const lista = Array.isArray(window.TOP5_DATA) ? window.TOP5_DATA : [];
+      if (!lista.length) return;
+      const idx = resolverIndiceAlvo();
+      const pico = lista[idx] || lista[0];
+      if (!pico) return;
+      if (typeof window.renderizarCurvaMareHero === "function") {
+        window.renderizarCurvaMareHero("mob-hero-mare-svg", pico, pico.agora_idx_mare ?? (pico.melhor_idx || 0));
+        window.renderizarCurvaMareHero("desk-hero-mare-svg", pico, pico.agora_idx_mare ?? (pico.melhor_idx || 0));
+      }
+    };
+  }
+
+  document.addEventListener("click", function(ev) {
+    const cardDesk = ev.target.closest(".pico-card");
+    if (cardDesk) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      const idx = parseIdx(cardDesk.getAttribute("data-index"), -1);
+      if (idx >= 0) window.selecionarPico(idx);
+      return;
+    }
+
+    const optMob = ev.target.closest(".mob-pico-opt");
+    if (optMob) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      const idx = parseIdx(optMob.getAttribute("data-mob-pidx"), -1);
+      if (idx >= 0) {
+        window.PICO_SELECIONADO_MANUAL = true;
+        if (typeof window.escolherPicoDoDropdownMobile === "function") {
+          window.escolherPicoDoDropdownMobile(idx);
+        } else if (typeof window.selecionarPicoMobile === "function") {
+          window.selecionarPicoMobile(idx);
+        }
+      }
+    }
+  }, true);
+})();
+</script>
+
+<style id="swellnow-fix-contraste-final">
+@media (max-width: 767px) {
+  #mob-pico-dropdown-menu,
+  #mob-pico-dropdown-menu > div,
+  #mob-pico-dropdown-menu .mob-pico-opt {
+    background-color: #FFFFFF !important;
+  }
+  #mob-pico-dropdown-menu .mob-pico-opt[aria-selected="true"] {
+    background-color: #F0F9FF !important;
+  }
+  #mob-pico-dropdown-menu .mob-pico-opt span.text-xs.font-extrabold,
+  #mob-pico-dropdown-menu .mob-pico-opt div.min-w-0 > div > span:first-child {
+    color: #0F172A !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  #mob-pico-dropdown-menu .mob-pico-opt span.text-[11px] {
+    color: #64748B !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  #mob-pico-dropdown-menu span[style*="background-color"],
+  #mob-pico-dropdown-menu span[class*="bg-[#0284C7]"] {
+    color: #FFFFFF !important;
+    opacity: 1 !important;
+  }
+  #mob-hero-card #mob-hero-selo,
+  #mob-hero-card #mob-hero-selo-txt {
+    background-color: #A7F3D0 !important;
+    color: #064E3B !important;
+    opacity: 1 !important;
+  }
+}
+</style>
+<script>
+(function() {
+  function nVal(v, fb = 0) {
+    if (v === null || v === undefined || v === "") return fb;
+    const n = typeof v === "number" ? v : parseFloat(String(v).replace(",", "."));
+    return Number.isFinite(n) ? n : fb;
+  }
+
+  function renderMareComEscala(svgId, pico, hIdxAtivo = 0) {
+    const svg = document.getElementById(svgId);
+    if (!svg || !pico) return;
+
+    const isDesk = svgId.startsWith("desk");
+    const W = isDesk ? 640 : 360;
+    const H = isDesk ? 170 : 142;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+    const padLeft = isDesk ? 46 : 36;
+    const padRight = isDesk ? 24 : 16;
+    const topY = isDesk ? 34 : 28;
+    const botY = isDesk ? 124 : 102;
+
+    const nomeLow = String(pico.nome || "").toLowerCase();
+    const ehLagoa = Boolean(pico.is_lagoa) || nomeLow.includes("lagoa") || nomeLow.includes("ilha do guajiru");
+
+    const pontosDia = Array.isArray(pico.mare_pontos_dia) && pico.mare_pontos_dia.length >= 3 ? pico.mare_pontos_dia : null;
+    const graf = pico.grafico || {};
+    const maresRaw = pontosDia
+      ? pontosDia.map(x => nVal(x.altura, 1.0))
+      : (Array.isArray(graf.mare) && graf.mare.length ? graf.mare.map(v => nVal(v, 1.0)) : [0.6, 1.2, 2.0, 1.3, 0.7, 1.8]);
+    const labels = pontosDia
+      ? pontosDia.map(x => String(x.hora || "00:00h"))
+      : (Array.isArray(graf.labels) && graf.labels.length
+          ? graf.labels.map(h => String(h).includes(":") ? String(h) : `${String(h).replace("h", "").padStart(2, "0")}:00h`)
+          : ["00h", "04h", "08h", "12h", "16h", "20h"]);
+
+    const n = Math.min(maresRaw.length, labels.length);
+    if (n < 2) return;
+
+    const minRaw = Math.min(...maresRaw.slice(0, n));
+    const maxRaw = Math.max(...maresRaw.slice(0, n));
+    const yMin = Math.max(0, Math.floor(minRaw * 2) / 2);
+    const yMax = Math.max(yMin + 1.0, Math.ceil(maxRaw * 2) / 2);
+    const span = Math.max(0.2, yMax - yMin);
+
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const x = padLeft + (i / Math.max(1, n - 1)) * (W - padLeft - padRight);
+      const norm = (maresRaw[i] - yMin) / span;
+      const clamped = Math.max(0, Math.min(1, norm));
+      const y = botY - clamped * (botY - topY);
+      pts.push({ x, y, v: maresRaw[i], lbl: labels[i], idx: i });
+    }
+
+    let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[Math.min(pts.length - 1, i + 2)];
+      const cp1x = p1.x + (p2.x - p0.x) / 6;
+      const cp1y = p1.y + (p2.y - p0.y) / 6;
+      const cp2x = p2.x - (p3.x - p1.x) / 6;
+      const cp2y = p2.y - (p3.y - p1.y) / 6;
+      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+    }
+
+    const areaD = `${d} L ${pts[pts.length - 1].x.toFixed(1)} ${botY} L ${pts[0].x.toFixed(1)} ${botY} Z`;
+
+    const horaAgora = new Date().getHours();
+    let idxCur = Number.isFinite(Number(pico.agora_idx_mare)) ? Number(pico.agora_idx_mare) : -1;
+    if (idxCur < 0 || idxCur >= pts.length) {
+      idxCur = pts.reduce((best, item, i) => {
+        const hItem = parseInt(String(item.lbl || "12").split(":")[0], 10);
+        const hBest = parseInt(String(pts[best].lbl || "12").split(":")[0], 10);
+        return Math.abs(hItem - horaAgora) < Math.abs(hBest - horaAgora) ? i : best;
+      }, 0);
+    }
+    const curPt = pts[Math.min(pts.length - 1, Math.max(0, idxCur))];
+
+    // Linhas de escala vertical em metros à esquerda
+    const passosM = [];
+    const step = span > 1.8 ? 1.0 : 0.5;
+    for (let m = yMin; m <= yMax + 0.001; m += step) {
+      const valM = Math.round(m * 10) / 10;
+      const normY = (valM - yMin) / span;
+      const yPos = botY - Math.max(0, Math.min(1, normY)) * (botY - topY);
+      passosM.push({ valM, yPos });
+    }
+
+    const escalaVertHtml = passosM.map(p => `
+      <line x1="${padLeft}" y1="${p.yPos.toFixed(1)}" x2="${(W - padRight).toFixed(1)}" y2="${p.yPos.toFixed(1)}"
+            stroke="#94A3B8" stroke-opacity="0.28" stroke-dasharray="3 3" stroke-width="1"/>
+      <text x="${(padLeft - 6).toFixed(1)}" y="${(p.yPos + 3.5).toFixed(1)}" text-anchor="end"
+            fill="#475569" font-size="9.5" font-weight="700">${p.valM.toFixed(1)}m</text>
+    `).join("");
+
+    // Rótulos de horas no eixo inferior
+    const horasBase = isDesk
+      ? ["00h", "04h", "08h", "12h", "16h", "20h", "24h"]
+      : ["00h", "06h", "12h", "18h", "24h"];
+    const escalaHorizHtml = horasBase.map((hTxt, i) => {
+      const xH = padLeft + (i / Math.max(1, horasBase.length - 1)) * (W - padLeft - padRight);
+      return `<text x="${xH.toFixed(1)}" y="${(H - 6).toFixed(1)}" text-anchor="middle"
+                    fill="#475569" font-size="9.5" font-weight="700">${hTxt}</text>`;
+    }).join("");
+
+    if (ehLagoa) {
+      svg.innerHTML = `
+        ${escalaVertHtml}
+        <path d="${areaD}" fill="rgba(16, 185, 129, 0.16)"/>
+        <path d="${d}" fill="none" stroke="#059669" stroke-width="2.6" stroke-linecap="round"/>
+        <text x="${((padLeft + W - padRight) / 2).toFixed(1)}" y="${(topY + 4).toFixed(1)}" text-anchor="middle"
+              fill="#065F46" font-size="10.5" font-weight="800">Lagoa (Flatwater) • Sem variação de maré oceânica</text>
+        ${escalaHorizHtml}
+      `;
+      return;
+    }
+
+    // Badge de destaque ("Agora" + horário + altura)
+    const badgeW = isDesk ? 132 : 112;
+    const badgeH = 20;
+    const badgeX = Math.max(padLeft, Math.min(W - padRight - badgeW, curPt.x - badgeW / 2));
+    const badgeY = Math.max(4, curPt.y - 34);
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="grad-scale-${svgId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#10B981" stop-opacity="0.30"/>
+          <stop offset="100%" stop-color="#10B981" stop-opacity="0.03"/>
+        </linearGradient>
+      </defs>
+      ${escalaVertHtml}
+      <path d="${areaD}" fill="url(#grad-scale-${svgId})"/>
+      <path d="${d}" fill="none" stroke="#059669" stroke-width="2.8" stroke-linecap="round"/>
+
+      <line x1="${curPt.x.toFixed(1)}" y1="${(badgeY + badgeH).toFixed(1)}" x2="${curPt.x.toFixed(1)}" y2="${botY.toFixed(1)}"
+            stroke="#0F766E" stroke-dasharray="3 3" stroke-width="1.2"/>
+      <rect x="${badgeX.toFixed(1)}" y="${badgeY.toFixed(1)}" width="${badgeW}" height="${badgeH}" rx="8"
+            fill="#0F766E"/>
+      <text x="${(badgeX + badgeW / 2).toFixed(1)}" y="${(badgeY + 13.5).toFixed(1)}" text-anchor="middle"
+            fill="#FFFFFF" font-size="9.5" font-weight="800">
+        Agora • ${curPt.lbl} (${curPt.v.toFixed(1)}m)
+      </text>
+      <circle cx="${curPt.x.toFixed(1)}" cy="${curPt.y.toFixed(1)}" r="4.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.2"/>
+      ${escalaHorizHtml}
+    `;
+  }
+
+  window.renderizarCurvaMareHero = renderMareComEscala;
+
+  function reDesenharAtual() {
+    const lista = Array.isArray(window.TOP5_DATA) ? window.TOP5_DATA : [];
+    if (!lista.length) return;
+    const idx = Number.isFinite(Number(window.MOB_PICO_IDX)) ? Number(window.MOB_PICO_IDX) : 0;
+    const pico = window.picoAtualObj || lista[idx] || lista[0];
+    renderMareComEscala("mob-hero-mare-svg", pico, pico.agora_idx_mare ?? (pico.melhor_idx || 0));
+    renderMareComEscala("desk-hero-mare-svg", pico, pico.agora_idx_mare ?? (pico.melhor_idx || 0));
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", reDesenharAtual);
+  } else {
+    reDesenharAtual();
+  }
+  window.addEventListener("load", reDesenharAtual);
+  window.addEventListener("resize", reDesenharAtual);
+})();
+</script>
+<script>
+(function() {
+  function nVal(v, fb = 0) {
+    if (v === null || v === undefined || v === "") return fb;
+    const n = typeof v === "number" ? v : parseFloat(String(v).replace(",", "."));
+    return Number.isFinite(n) ? n : fb;
+  }
+
+  function renderMareComEscalaV2(svgId, pico, hIdxAtivo = 0) {
+    const svg = document.getElementById(svgId);
+    if (!svg || !pico) return;
+
+    const isDesk = svgId.startsWith("desk");
+    const W = isDesk ? 680 : 360;
+    const H = isDesk ? 186 : 148;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.style.width = "100%";
+    svg.style.height = isDesk ? "186px" : "148px";
+    svg.style.overflow = "visible";
+
+    const padLeft = isDesk ? 48 : 38;
+    const padRight = isDesk ? 26 : 16;
+    const topY = isDesk ? 34 : 28;
+    const botY = isDesk ? 132 : 104;
+
+    const nomeLow = String(pico.nome || "").toLowerCase();
+    const ehLagoa = Boolean(pico.is_lagoa) || nomeLow.includes("lagoa") || nomeLow.includes("ilha do guajiru");
+
+    const pontosDia = Array.isArray(pico.mare_pontos_dia) && pico.mare_pontos_dia.length >= 3 ? pico.mare_pontos_dia : null;
+    const graf = pico.grafico || {};
+    const maresRaw = pontosDia
+      ? pontosDia.map(x => nVal(x.altura, 1.0))
+      : (Array.isArray(graf.mare) && graf.mare.length ? graf.mare.map(v => nVal(v, 1.0)) : [0.6, 1.2, 2.0, 1.3, 0.7, 1.8]);
+    const labels = pontosDia
+      ? pontosDia.map(x => String(x.hora || "00:00h"))
+      : (Array.isArray(graf.labels) && graf.labels.length
+          ? graf.labels.map(h => String(h).includes(":") ? String(h) : `${String(h).replace("h", "").padStart(2, "0")}:00h`)
+          : ["00h", "04h", "08h", "12h", "16h", "20h"]);
+
+    const n = Math.min(maresRaw.length, labels.length);
+    if (n < 2) return;
+
+    const minRaw = Math.min(...maresRaw.slice(0, n));
+    const maxRaw = Math.max(...maresRaw.slice(0, n));
+    const yMin = Math.max(0, Math.floor(minRaw * 2) / 2);
+    const yMax = Math.max(yMin + 1.0, Math.ceil(maxRaw * 2) / 2);
+    const span = Math.max(0.2, yMax - yMin);
+
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const x = padLeft + (i / Math.max(1, n - 1)) * (W - padLeft - padRight);
+      const norm = (maresRaw[i] - yMin) / span;
+      const clamped = Math.max(0, Math.min(1, norm));
+      const y = botY - clamped * (botY - topY);
+      pts.push({ x, y, v: maresRaw[i], lbl: labels[i], idx: i });
+    }
+
+    let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[Math.min(pts.length - 1, i + 2)];
+      const cp1x = p1.x + (p2.x - p0.x) / 6;
+      const cp1y = p1.y + (p2.y - p0.y) / 6;
+      const cp2x = p2.x - (p3.x - p1.x) / 6;
+      const cp2y = p2.y - (p3.y - p1.y) / 6;
+      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+    }
+
+    const areaD = `${d} L ${pts[pts.length - 1].x.toFixed(1)} ${botY} L ${pts[0].x.toFixed(1)} ${botY} Z`;
+
+    const horaAgora = new Date().getHours();
+    let idxCur = Number.isFinite(Number(pico.agora_idx_mare)) ? Number(pico.agora_idx_mare) : -1;
+    if (idxCur < 0 || idxCur >= pts.length) {
+      idxCur = pts.reduce((best, item, i) => {
+        const hItem = parseInt(String(item.lbl || "12").split(":")[0], 10);
+        const hBest = parseInt(String(pts[best].lbl || "12").split(":")[0], 10);
+        return Math.abs(hItem - horaAgora) < Math.abs(hBest - horaAgora) ? i : best;
+      }, 0);
+    }
+    const curPt = pts[Math.min(pts.length - 1, Math.max(0, idxCur))];
+
+    const corMetro = isDesk ? "#D1FAE5" : "#475569";
+    const corHora = isDesk ? "#ECFDF5" : "#475569";
+    const corLinhaGuia = isDesk ? "#A7F3D0" : "#94A3B8";
+    const corTraco = isDesk ? "#6EE7B7" : "#059669";
+
+    const passosM = [];
+    const step = span > 1.8 ? 1.0 : 0.5;
+    for (let m = yMin; m <= yMax + 0.001; m += step) {
+      const valM = Math.round(m * 10) / 10;
+      const normY = (valM - yMin) / span;
+      const yPos = botY - Math.max(0, Math.min(1, normY)) * (botY - topY);
+      passosM.push({ valM, yPos });
+    }
+
+    const escalaVertHtml = passosM.map(p => `
+      <line x1="${padLeft}" y1="${p.yPos.toFixed(1)}" x2="${(W - padRight).toFixed(1)}" y2="${p.yPos.toFixed(1)}"
+            stroke="${corLinhaGuia}" stroke-opacity="0.28" stroke-dasharray="3 3" stroke-width="1"/>
+      <text x="${(padLeft - 7).toFixed(1)}" y="${(p.yPos + 4).toFixed(1)}" text-anchor="end"
+            fill="${corMetro}" font-size="${isDesk ? "11" : "9.5"}" font-weight="700">${p.valM.toFixed(1)}m</text>
+    `).join("");
+
+    const horasBase = isDesk
+      ? ["00h", "04h", "08h", "12h", "16h", "20h", "24h"]
+      : ["00h", "06h", "12h", "18h", "24h"];
+    const yHora = isDesk ? 162 : (H - 8);
+    const escalaHorizHtml = `
+      <line x1="${padLeft}" y1="${botY}" x2="${(W - padRight).toFixed(1)}" y2="${botY}"
+            stroke="${corLinhaGuia}" stroke-opacity="0.45" stroke-width="1"/>
+      ${horasBase.map((hTxt, i) => {
+        const xH = padLeft + (i / Math.max(1, horasBase.length - 1)) * (W - padLeft - padRight);
+        return `<text x="${xH.toFixed(1)}" y="${yHora}" text-anchor="middle"
+                      fill="${corHora}" font-size="${isDesk ? "11.5" : "9.5"}" font-weight="800">${hTxt}</text>`;
+      }).join("")}
+    `;
+
+    if (ehLagoa) {
+      svg.innerHTML = `
+        ${escalaVertHtml}
+        <path d="${areaD}" fill="rgba(16, 185, 129, 0.18)"/>
+        <path d="${d}" fill="none" stroke="${corTraco}" stroke-width="2.6" stroke-linecap="round"/>
+        <text x="${((padLeft + W - padRight) / 2).toFixed(1)}" y="${(topY + 4).toFixed(1)}" text-anchor="middle"
+              fill="${corHora}" font-size="11" font-weight="800">Lagoa (Flatwater) • Sem variação de maré oceânica</text>
+        ${escalaHorizHtml}
+      `;
+      return;
+    }
+
+    const badgeW = isDesk ? 142 : 114;
+    const badgeH = 22;
+    const badgeX = Math.max(padLeft, Math.min(W - padRight - badgeW, curPt.x - badgeW / 2));
+    const badgeY = Math.max(4, curPt.y - 36);
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="grad-v2-${svgId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${corTraco}" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="${corTraco}" stop-opacity="0.04"/>
+        </linearGradient>
+      </defs>
+      ${escalaVertHtml}
+      <path d="${areaD}" fill="url(#grad-v2-${svgId})"/>
+      <path d="${d}" fill="none" stroke="${corTraco}" stroke-width="2.8" stroke-linecap="round"/>
+
+      <line x1="${curPt.x.toFixed(1)}" y1="${(badgeY + badgeH).toFixed(1)}" x2="${curPt.x.toFixed(1)}" y2="${botY.toFixed(1)}"
+            stroke="${corTraco}" stroke-dasharray="3 3" stroke-width="1.3"/>
+      <rect x="${badgeX.toFixed(1)}" y="${badgeY.toFixed(1)}" width="${badgeW}" height="${badgeH}" rx="8"
+            fill="#064E3B" stroke="#6EE7B7" stroke-width="1"/>
+      <text x="${(badgeX + badgeW / 2).toFixed(1)}" y="${(badgeY + 14.5).toFixed(1)}" text-anchor="middle"
+            fill="#FFFFFF" font-size="10" font-weight="800">
+        Agora • ${curPt.lbl} (${curPt.v.toFixed(1)}m)
+      </text>
+      <circle cx="${curPt.x.toFixed(1)}" cy="${curPt.y.toFixed(1)}" r="4.5" fill="#FFFFFF" stroke="#064E3B" stroke-width="2.2"/>
+      ${escalaHorizHtml}
+    `;
+  }
+
+  window.renderizarCurvaMareHero = renderMareComEscalaV2;
+
+  function refreshMare() {
+    const lista = Array.isArray(window.TOP5_DATA) ? window.TOP5_DATA : [];
+    if (!lista.length) return;
+    const idx = Number.isFinite(Number(window.MOB_PICO_IDX)) ? Number(window.MOB_PICO_IDX) : 0;
+    const pico = window.picoAtualObj || lista[idx] || lista[0];
+    renderMareComEscalaV2("mob-hero-mare-svg", pico, pico.agora_idx_mare ?? (pico.melhor_idx || 0));
+    renderMareComEscalaV2("desk-hero-mare-svg", pico, pico.agora_idx_mare ?? (pico.melhor_idx || 0));
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", refreshMare);
+  } else {
+    refreshMare();
+  }
+  window.addEventListener("load", refreshMare);
+  window.addEventListener("resize", refreshMare);
 })();
 </script>
 </body>

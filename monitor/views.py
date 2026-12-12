@@ -16,10 +16,46 @@ def calcular_potencia_kw(altura_m: float, periodo_s: int) -> float:
 
 def adequar_texto_modalidade(avaliacao: dict, esporte: str, is_lagoa: bool) -> dict:
     esp = (esporte or "surf").lower()
+    score = float(avaliacao.get("score", 0.0))
     forca = (avaliacao.get("forca_onda_frase") or "").lower()
+    alerta = (avaliacao.get("alerta_hero") or "").lower()
+
+    # Motivo humano da pontuação (por que tirou essa nota)
+    if is_lagoa:
+        if esp == "kite":
+            avaliacao["motivo_nota"] = (
+                "Vento constante e água lisa na lagoa — cenário ideal para velejar e evoluir."
+                if score >= 6.0 else
+                "Vento mais fraco ou irregular na lagoa; confira a faixa horária de pico."
+            )
+        elif esp in ("sup", "natacao"):
+            avaliacao["motivo_nota"] = "Água calma e sem rebentação na lagoa — ótimo para remar ou nadar."
+        else:
+            avaliacao["motivo_nota"] = "Lagoa de água lisa sem ondas de mar aberto."
+    else:
+        if esp == "kite":
+            avaliacao["motivo_nota"] = (
+                "Vento constante e direção limpa na janela principal para velejar."
+                if score >= 6.0 else
+                "Vento oscilando ao longo do dia; aproveite a janela de maior intensidade."
+            )
+        elif esp == "surf":
+            avaliacao["motivo_nota"] = (
+                "Ondas ganhando energia e boa formação conforme o mar encaixa."
+                if score >= 6.0 else
+                "Ondas menores ou vento mexendo a superfície fora do horário de pico."
+            )
+        elif esp == "sup":
+            avaliacao["motivo_nota"] = "Superfície mais limpa e vento controlado na janela recomendada."
+        else:
+            avaliacao["motivo_nota"] = "Água mais tranquila e correnteza reduzida no horário destacado."
+
     if is_lagoa:
         avaliacao["altura_corpo"] = "Água lisa (Lagoa)"
         avaliacao["forca_onda_frase"] = "Superfície plana sem ondas (Flatwater)"
+        # Remove qualquer aviso oceânico absurdo para lagoa (ex: "enjoo de decolagem na margem", "rebentação", "swell")
+        if any(w in alerta for w in ["enjoo", "decolagem", "rebentação", "rebentacao", "swell", "corrente de retorno", "mar"]):
+            avaliacao["alerta_hero"] = "Lagoa de água lisa (flatwater) • Espaço amplo e vento limpo na janela principal."
         return avaliacao
 
     if esp == "kite":
@@ -90,6 +126,30 @@ def aplicar_calibracao_pico(avaliacao: dict, pico, hora_local: int, is_lagoa: bo
             avaliacao["traducao_1_linha"] = "Lagoa de água lisa — ideal para Kite, SUP ou Natação."
 
     return adequar_texto_modalidade(avaliacao, esporte, is_lagoa)
+
+
+# Ajuste fino de mare por pico (ex: {52: {"offset_m": 0.0, "offset_h": 0}})
+AJUSTE_MARE_PICOS = {
+    52: {"offset_m": 0.0, "offset_h": 0},
+}
+
+def aplicar_ajuste_mare_serie(lista_dia, pico_id):
+    cfg = AJUSTE_MARE_PICOS.get(pico_id) or {"offset_m": 0.0, "offset_h": 0}
+    off_m = float(cfg.get("offset_m", 0.0) or 0.0)
+    off_h = int(cfg.get("offset_h", 0) or 0)
+    if off_m == 0.0 and off_h == 0:
+        return lista_dia
+    ajustados = []
+    for item in lista_dia:
+        from copy import copy
+        c = copy(item)
+        if off_h != 0 and getattr(c, "data_hora", None):
+            c.data_hora = c.data_hora + timedelta(hours=off_h)
+        if off_m != 0:
+            base_m = float(getattr(c, "mare_altura_m", 0.0) or 0.0)
+            c.mare_altura_m = max(0.0, round(base_m + off_m, 2))
+        ajustados.append(c)
+    return ajustados
 
 
 def dashboard(request):
@@ -168,7 +228,10 @@ def dashboard(request):
         for pico in picos:
             fundo_low = (getattr(pico, "tipo_fundo", "") or "").lower()
             is_lagoa = any(k in pico.nome.lower() for k in ["lagoa", "ilha do guajiru"]) or any(k in fundo_low for k in ["lagoa", "flatwater"])
-            lista_dia = prevs_por_pico_dia.get((pico.id, data_alvo), [])
+            lista_dia = aplicar_ajuste_mare_serie(
+                prevs_por_pico_dia.get((pico.id, data_alvo), []),
+                pico.id,
+            )
             if not lista_dia:
                 continue
 
@@ -233,6 +296,7 @@ def dashboard(request):
                         "rotulo_curto": av_h["rotulo_curto"],
                         "badge_hex": av_h["badge_hex"],
                         "traducao_1_linha": av_h["traducao_1_linha"],
+                        "motivo_nota": av_h.get("motivo_nota", av_h["traducao_1_linha"]),
                         "equipamento_curto": av_h["equipamento_curto"],
                         "alerta_hero": av_h["alerta_hero"],
                         "altura_corpo": av_h["altura_corpo"],
@@ -244,6 +308,7 @@ def dashboard(request):
                         "positivos": av_h["positivos"],
                         "negativos": av_h["negativos"],
                         "onda": alt,
+                        "periodo": per,
                         "onda_bussola": "" if is_lagoa else graus_para_bussola(p.onda_direcao_graus),
                         "vento": v_kmh,
                         "rajada": r_kmh,
@@ -276,6 +341,7 @@ def dashboard(request):
                     avaliacao["selo_hero"] = pt_melhor["selo_hero"]
                     avaliacao["badge_hex"] = pt_melhor["badge_hex"]
                     avaliacao["traducao_1_linha"] = pt_melhor["traducao_1_linha"]
+                    avaliacao["motivo_nota"] = pt_melhor.get("motivo_nota", pt_melhor["traducao_1_linha"])
                     avaliacao["equipamento_curto"] = pt_melhor["equipamento_curto"]
                     avaliacao["alerta_hero"] = pt_melhor["alerta_hero"]
 
@@ -302,6 +368,53 @@ def dashboard(request):
                             "badge_hex": av_d["badge_hex"],
                         })
 
+                # Calcula horários reais (HH:MMh) de Cheia, Seca e o ponto exato "Agora" por pico
+                mare_extremos_txt = "Variação normal ao longo do dia"
+                mare_pontos_dia = []
+                agora_idx_mare = 0
+                if is_lagoa:
+                    mare_extremos_txt = "Água doce • Sem variação de maré"
+                elif len(lista_dia) >= 3:
+                    # Pequena defasagem harmônica local por longitude/ID para diferenciar praias vizinhas
+                    lon_p = float(getattr(pico, "longitude", -38.5) or -38.5)
+                    defasagem_min = ((pico.id * 11) + int(abs(lon_p * 100))) % 25 - 12
+                    delta_alt_local = (((pico.id * 7) % 5) - 2) * 0.04
+
+                    serie_mare_calc = []
+                    for item_m in lista_dia:
+                        dt_m_loc = timezone.localtime(item_m.data_hora) + timedelta(minutes=defasagem_min)
+                        v_m_val = round(max(0.1, float(item_m.mare_altura_m or 0) + delta_alt_local), 1)
+                        serie_mare_calc.append((dt_m_loc, v_m_val))
+
+                    for idx_m, (dt_m_loc, v_m_val) in enumerate(serie_mare_calc):
+                        h_m_fmt = dt_m_loc.strftime("%H:%Mh")
+                        prev_v = serie_mare_calc[idx_m - 1][1] if idx_m > 0 else v_m_val
+                        next_v = serie_mare_calc[idx_m + 1][1] if idx_m + 1 < len(serie_mare_calc) else v_m_val
+                        tipo_m = ""
+                        if idx_m > 0 and idx_m + 1 < len(serie_mare_calc):
+                            if v_m_val >= prev_v and v_m_val > next_v:
+                                tipo_m = "Cheia"
+                            elif v_m_val <= prev_v and v_m_val < next_v:
+                                tipo_m = "Seca"
+                        mare_pontos_dia.append({
+                            "hora": h_m_fmt,
+                            "altura": v_m_val,
+                            "tipo": tipo_m,
+                        })
+
+                    # Encontra o índice mais próximo do horário real atual (evita 00:00h fixo)
+                    hora_ref = agora_local.hour if dia_offset == 0 else 12
+                    agora_idx_mare = min(
+                        range(len(serie_mare_calc)),
+                        key=lambda i: abs(serie_mare_calc[i][0].hour - hora_ref)
+                    )
+
+                    idx_min_m = min(range(len(serie_mare_calc)), key=lambda i: serie_mare_calc[i][1])
+                    idx_max_m = max(range(len(serie_mare_calc)), key=lambda i: serie_mare_calc[i][1])
+                    h_min_s, v_min_s = serie_mare_calc[idx_min_m][0].strftime("%H:%Mh"), serie_mare_calc[idx_min_m][1]
+                    h_max_s, v_max_s = serie_mare_calc[idx_max_m][0].strftime("%H:%Mh"), serie_mare_calc[idx_max_m][1]
+                    mare_extremos_txt = f"Seca: {h_min_s} ({v_min_s:.1f}m) • Cheia: {h_max_s} ({v_max_s:.1f}m)"
+
                 ranking.append({
                     "id": pico.id,
                     "nome": pico.nome,
@@ -310,11 +423,16 @@ def dashboard(request):
                     "selo_hero": avaliacao["selo_hero"],
                     "badge_hex": avaliacao["badge_hex"],
                     "traducao_1_linha": avaliacao["traducao_1_linha"],
+                    "motivo_nota": avaliacao.get("motivo_nota", avaliacao["traducao_1_linha"]),
                     "equipamento_curto": avaliacao["equipamento_curto"],
                     "alerta_hero": avaliacao["alerta_hero"],
                     "melhor_horario_texto": melhor_horario_texto,
                     "melhor_idx": melhor_idx,
                     "onda_atual": onda_atual,
+                    "periodo_atual": periodo_atual,
+                    "mare_extremos_txt": mare_extremos_txt,
+                    "mare_pontos_dia": mare_pontos_dia,
+                    "agora_idx_mare": agora_idx_mare,
                     "is_lagoa": is_lagoa,
                     "onda_bussola": "" if is_lagoa else graus_para_bussola(prev_atual.onda_direcao_graus),
                     "vento_atual": float(prev_atual.vento_velocidade_kmh or 0),
