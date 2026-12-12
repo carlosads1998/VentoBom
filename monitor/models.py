@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 class Estado(models.Model):
@@ -49,3 +50,22 @@ class PrevisaoHoraria(models.Model):
     class Meta:
         unique_together = ("pico", "data_hora")
         ordering = ["data_hora"]
+
+
+class RelatoAoVivo(models.Model):
+    STATUS_CHOICES = [
+        ("na_agua", "Na água"),
+        ("na_areia", "Na areia"),
+        ("chegando", "Chegando agora"),
+    ]
+    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="relatos")
+    pico = models.ForeignKey(Pico, on_delete=models.CASCADE, related_name="relatos")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="na_agua")
+    texto = models.CharField(max_length=240)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-criado_em"]
+
+    def __str__(self):
+        return f"{self.usuario.first_name or self.usuario.username} @ {self.pico.nome}"

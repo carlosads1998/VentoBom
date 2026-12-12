@@ -3,7 +3,10 @@ from datetime import datetime, timedelta
 from django.shortcuts import render
 from django.utils import timezone
 from django.db.models import Q
-from .models import Estado, Cidade, Pico, PrevisaoHoraria
+import json
+from django.utils.timesince import timesince
+from django.views.decorators.http import require_POST
+from .models import Estado, Cidade, Pico, PrevisaoHoraria, RelatoAoVivo
 from .services import calcular_score, graus_para_bussola
 
 DIAS_SEMANA_PT = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
@@ -233,6 +236,10 @@ def dashboard(request):
         "dias_navegacao": dias_navegacao,
         "dia_selecionado": dias_navegacao[dia_offset],
         "top5": top5,
+        "todos_picos_json": json.dumps([
+            {"id": p.id, "nome": p.nome, "cidade_id": p.cidade_id, "cidade_nome": p.cidade.nome, "estado_sigla": p.cidade.estado.sigla, "estado_nome": p.cidade.estado.nome}
+            for p in Pico.objects.filter(ativo=True).select_related("cidade__estado").order_by("cidade__estado__sigla", "cidade__nome", "nome")
+        ]),
     })
 
 
@@ -262,3 +269,59 @@ def cron_atualizar(request):
     _ATUALIZACAO_EM_ANDAMENTO = True
     threading.Thread(target=_rodar_atualizacao_bg, daemon=True).start()
     return JsonResponse({"status": "Atualização iniciada em segundo plano!"})
+
+
+def _serializar_relato(r):
+    nome = (r.usuario.first_name or r.usuario.username.split("@")[0]).strip().title()
+    foto_url = ""
+    if hasattr(r.usuario, "socialaccount_set"):
+        sa = r.usuario.socialaccount_set.filter(provider="google").first()
+        if sa and isinstance(sa.extra_data, dict):
+            foto_url = sa.extra_data.get("picture", "")
+    return {
+        "id": r.id,
+        "autor": nome,
+        "inicial": nome[0].upper() if nome else "P",
+        "foto_url": foto_url,
+        "status_label": r.get_status_display(),
+        "status_code": r.status,
+        "tempo": f"há {timesince(r.criado_em).split(',')[0]}",
+        "texto": r.texto,
+        "pico_nome": r.pico.nome,
+    }
+
+
+def api_relatos(request):
+    pico_id = request.GET.get("pico_id")
+    limite = timezone.now() - timedelta(hours=6)
+    qs = RelatoAoVivo.objects.filter(criado_em__gte=limite).select_related("usuario", "pico")
+    if pico_id:
+        qs = qs.filter(pico_id=pico_id)
+    return JsonResponse({"relatos": [_serializar_relato(r) for r in qs[:15]]})
+
+
+@require_POST
+def api_criar_relato(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"erro": "Faça login com Google para publicar."}, status=401)
+    try:
+        dados = json.loads(request.body.decode("utf-8"))
+    except Exception:
+        dados = request.POST
+    pico_id = dados.get("pico_id")
+    status = dados.get("status", "na_agua")
+    texto = (dados.get("texto") or "").strip()
+    if not pico_id or not texto:
+        return JsonResponse({"erro": "Selecione o pico e escreva como está o mar."}, status=400)
+    if status not in {"na_agua", "na_areia", "chegando"}:
+        status = "na_agua"
+    pico = Pico.objects.filter(id=pico_id, ativo=True).first()
+    if not pico:
+        return JsonResponse({"erro": "Praia/lagoa inválida."}, status=404)
+    relato = RelatoAoVivo.objects.create(
+        usuario=request.user,
+        pico=pico,
+        status=status,
+        texto=texto[:240],
+    )
+    return JsonResponse({"ok": True, "relato": _serializar_relato(relato)})

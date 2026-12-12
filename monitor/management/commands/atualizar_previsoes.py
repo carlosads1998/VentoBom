@@ -45,7 +45,7 @@ CATALOGO_NACIONAL = [
 ]
 
 def fetch_json_com_retry(url, tentativas=3):
-    headers = {"User-Agent": "VentoBom/1.0 (https://ventobom.onrender.com)"}
+    headers = {"User-Agent": "SwellNow/1.0 (https://swellnow.onrender.com)"}
     for tentativa in range(tentativas):
         try:
             req = urllib.request.Request(url, headers=headers)

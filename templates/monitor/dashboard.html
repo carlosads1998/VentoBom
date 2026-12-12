@@ -1,13 +1,14 @@
+{% load socialaccount %}
 {% load static %}
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VentoBom — Inteligência Marítima</title>
+  <title>SwellNow — Inteligência Marítima</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="icon" type="image/svg+xml" href="/static/img/logo-ventobom.svg">
+  <link rel="icon" type="image/svg+xml" href="/static/img/logo-swellnow.svg">
 </head>
 <body class="bg-[#F4F7FA] text-slate-800 font-sans antialiased">
 
@@ -42,7 +43,7 @@
   <path d="M44.3 21.7L54 11l-7.5 16.5-2.2-5.8Z" fill="#059669"/>
 </svg>
           <div>
-            <span class="font-extrabold text-lg tracking-tight text-[#082F49] block leading-none">Vento<span class="text-[#0284C7]">Bom</span></span>
+            <span class="font-extrabold text-lg tracking-tight text-[#082F49] block leading-none">Swell<span class="text-[#0284C7]">Now</span></span>
             <span class="text-[11px] text-slate-400 block mt-0.5">Previsão sem complicações</span>
           </div>
         </div>
@@ -151,7 +152,7 @@
   <path d="M44.3 21.7L54 11l-7.5 16.5-2.2-5.8Z" fill="#059669"/>
 </svg>
           <div>
-            <span class="font-extrabold text-xl tracking-tight text-[#082F49] block leading-none">Vento<span class="text-[#0284C7]">Bom</span></span>
+            <span class="font-extrabold text-xl tracking-tight text-[#082F49] block leading-none">Swell<span class="text-[#0284C7]">Now</span></span>
             <span class="text-[10px] text-slate-400 hidden sm:block">O mar tem condições. Você tem a informação.</span>
           </div>
         </div>
@@ -563,12 +564,12 @@
           </div>
         </section>
 
-        <!-- Prova Social: Leitura real de quem está na água agora -->
+                <!-- Prova Social: Leitura real de quem está na água agora -->
         <section class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
               <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Leitura real de quem está na água agora</h2>
-              <p class="text-[11px] text-slate-400 mt-0.5">Relatos ao vivo na praia — complementam a previsão automática</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Relatos reais das últimas 6h — verificados via Google</p>
             </div>
             <button type="button" id="btn-abrir-form-checkin"
                     class="shrink-0 px-3 py-1.5 rounded-full bg-[#0284C7] hover:bg-sky-700 text-white text-xs font-bold transition shadow-xs">
@@ -576,15 +577,47 @@
             </button>
           </div>
 
-          <div id="form-checkin-box" class="hidden bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2">
-            <input type="text" id="checkin-autor" placeholder="Seu nome (ex: Lucas)"
-                   class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-sky-500" />
-            <input type="text" id="checkin-texto" placeholder="Ex: Vento lateral gostoso e mar organizado"
-                   class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-sky-500" />
-            <button type="button" id="btn-enviar-checkin"
-                    class="w-full py-2 rounded-xl bg-[#082F49] text-white text-xs font-bold hover:bg-sky-900 transition">
-              Publicar relato ao vivo
-            </button>
+          <div id="form-checkin-box" class="hidden bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
+            {% if user.is_authenticated %}
+              <div class="flex items-center justify-between text-[11px] text-slate-600 pb-1 border-b border-slate-200/80">
+                <span>Publicando como <strong class="text-slate-800">{{ user.first_name|default:user.username }}</strong></span>
+                <a href="/accounts/logout/" class="text-slate-400 hover:text-rose-600 font-semibold">Sair</a>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select id="checkin-estado" aria-label="Estado"
+                        class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-sky-500"></select>
+                <select id="checkin-cidade" aria-label="Cidade"
+                        class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-sky-500"></select>
+                <select id="checkin-pico" aria-label="Praia ou Lagoa"
+                        class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-sky-500"></select>
+              </div>
+
+              <div class="flex gap-1.5">
+                <select id="checkin-status" aria-label="Status"
+                        class="bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="na_agua">🏄 Na água</option>
+                  <option value="na_areia">🏖️ Na areia</option>
+                  <option value="chegando">🚗 Chegando agora</option>
+                </select>
+                <input type="text" id="checkin-texto" maxlength="240" placeholder="Ex: Vento lateral constante (16kt), água lisa..."
+                       class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+
+              <button type="button" id="btn-enviar-checkin"
+                      class="w-full py-2 rounded-xl bg-[#082F49] text-white text-xs font-bold hover:bg-sky-900 transition">
+                Publicar relato ao vivo
+              </button>
+            {% else %}
+              <div class="text-center py-2 space-y-2.5">
+                <p class="text-xs text-slate-600">Para evitar relatos falsos, entre rápido com sua conta Google antes de comentar como está o mar.</p>
+                <a href="{% provider_login_url 'google' next=request.get_full_path %}"
+                   class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold shadow-2xs transition">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
+                  Continuar com Google para relatar
+                </a>
+              </div>
+            {% endif %}
           </div>
 
           <div id="lista-checkins" class="space-y-2.5 text-xs"></div>
@@ -706,7 +739,7 @@
       </div>
 
       <p class="text-center text-[11px] text-slate-400 pt-1">
-        Fonte: VentoBom Oceanografia e Open-Meteo • Dados atualizados
+        Fonte: SwellNow Oceanografia e Open-Meteo • Dados atualizados
       </p>
     </section>
     {% endif %}
@@ -714,7 +747,7 @@
   </main>
 
   <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-center text-[11px] text-slate-400 space-y-1">
-    <p><strong>Vento<span class="text-[#0284C7]">Bom</span></strong> • Previsão automatizada para apoio à decisão.</p>
+    <p><strong>Swell<span class="text-[#0284C7]">Now</span></strong> • Previsão automatizada para apoio à decisão.</p>
     <p>Sempre avalie as condições locais e siga as orientações dos guarda-vidas antes de entrar na água.</p>
   </footer>
 
@@ -723,7 +756,8 @@
   <script>
     const TOP5_DATA = JSON.parse(document.getElementById("top5-data").textContent);
   </script>
-  <script>
+  <script id="todos-picos-data" type="application/json">{{ todos_picos_json|safe }}</script>
+<script>
 let waveChartInstance = null, windChartInstance = null, tideChartInstance = null;
 let picoAtualObj = null;
 let idxHoraAtual = 0;
@@ -840,32 +874,97 @@ function inicializarScrubber(pico) {
   atualizarHoraNoHero(0);
 }
 
-function renderizarCheckins(pico) {
+const _elPicosData = document.getElementById("todos-picos-data");
+const TODOS_PICOS_RELATO = _elPicosData ? JSON.parse(_elPicosData.textContent) : [];
+
+function getCookieCSRF(name) {
+  const v = `; ${document.cookie}`;
+  const parts = v.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(";").shift();
+  return "";
+}
+
+function inicializarSelectsRelato(picoPreSelecionadoId) {
+  const selEst = document.getElementById("checkin-estado");
+  const selCid = document.getElementById("checkin-cidade");
+  const selPic = document.getElementById("checkin-pico");
+  if (!selEst || !selCid || !selPic || !TODOS_PICOS_RELATO.length) return;
+
+  const alvo = TODOS_PICOS_RELATO.find(p => p.id === Number(picoPreSelecionadoId)) || TODOS_PICOS_RELATO[0];
+
+  const estadosMap = new Map();
+  TODOS_PICOS_RELATO.forEach(p => estadosMap.set(p.estado_sigla, p.estado_nome));
+  selEst.innerHTML = Array.from(estadosMap.entries())
+    .map(([sigla, nome]) => `<option value="${sigla}">${sigla} — ${nome}</option>`).join("");
+  selEst.value = alvo.estado_sigla;
+
+  function popularCidades(estadoSigla, cidadeSelecionadaId = null) {
+    const cidadesMap = new Map();
+    TODOS_PICOS_RELATO.filter(p => p.estado_sigla === estadoSigla)
+      .forEach(p => cidadesMap.set(p.cidade_id, p.cidade_nome));
+    selCid.innerHTML = Array.from(cidadesMap.entries())
+      .map(([id, nome]) => `<option value="${id}">${nome}</option>`).join("");
+    if (cidadeSelecionadaId && cidadesMap.has(Number(cidadeSelecionadaId))) {
+      selCid.value = String(cidadeSelecionadaId);
+    }
+    popularPicos(selCid.value, cidadeSelecionadaId ? alvo.id : null);
+  }
+
+  function popularPicos(cidadeId, picoSelecionadoId = null) {
+    const lista = TODOS_PICOS_RELATO.filter(p => p.cidade_id === Number(cidadeId));
+    selPic.innerHTML = lista.map(p => `<option value="${p.id}">${p.nome}</option>`).join("");
+    if (picoSelecionadoId && lista.some(p => p.id === Number(picoSelecionadoId))) {
+      selPic.value = String(picoSelecionadoId);
+    }
+  }
+
+  popularCidades(alvo.estado_sigla, alvo.cidade_id);
+  selEst.onchange = () => popularCidades(selEst.value);
+  selCid.onchange = () => popularPicos(selCid.value);
+}
+
+async function renderizarCheckins(pico) {
   const lista = document.getElementById("lista-checkins");
   if (!lista || !pico) return;
-  const chave = `marecerta_checkins_${pico.id}`;
-  const salvos = JSON.parse(localStorage.getItem(chave) || "[]");
+  inicializarSelectsRelato(pico.id);
 
-  const exemplos = [
-    { autor: "Lucas", inicial: "L", tempo: "há 18 min", texto: "Vento lateral gostoso e mar organizado, séries fáceis de pegar" },
-    { autor: "Mariana", inicial: "M", tempo: "há 45 min", texto: "Mar bem tranquilo na entrada, pouca correnteza agora" }
-  ];
+  try {
+    const resp = await fetch(`/api/relatos/?pico_id=${pico.id}`);
+    const data = await resp.json();
+    const relatos = data.relatos || [];
 
-  const exibir = salvos.length > 0 ? salvos : exemplos;
+    if (relatos.length === 0) {
+      lista.innerHTML = `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center space-y-1">
+          <p class="text-slate-600 font-semibold">Nenhum relato nas últimas 6 horas em ${pico.nome}.</p>
+          <p class="text-[11px] text-slate-400">Está na praia ou lagoa agora? Clique em <strong>+ Contar como está</strong> e ajude a galera!</p>
+        </div>`;
+      return;
+    }
 
-  lista.innerHTML = exibir.map(item => `
-    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-700 font-bold flex items-center justify-center text-[11px]">${item.inicial || item.autor[0].toUpperCase()}</span>
-          <strong class="text-slate-800">${item.autor}</strong>
-          <span class="text-[11px] text-slate-400">• ${item.tempo}</span>
-        </div>
-        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Na água</span>
-      </div>
-      <p class="text-slate-600 leading-relaxed">${item.texto}</p>
-    </div>
-  `).join("");
+    lista.innerHTML = relatos.map(item => {
+      const avatar = item.foto_url
+        ? `<img src="${item.foto_url}" alt="${item.autor}" class="w-6 h-6 rounded-full object-cover" referrerpolicy="no-referrer" />`
+        : `<span class="w-6 h-6 rounded-full bg-sky-100 text-[#0284C7] font-bold flex items-center justify-center text-[11px]">${item.inicial}</span>`;
+      const badgeCls = item.status_code === "na_agua"
+        ? "bg-emerald-100 text-emerald-800"
+        : (item.status_code === "na_areia" ? "bg-amber-100 text-amber-800" : "bg-sky-100 text-sky-800");
+      return `
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              ${avatar}
+              <strong class="text-slate-800 truncate">${item.autor}</strong>
+              <span class="text-[11px] text-slate-400 shrink-0">• ${item.tempo}</span>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-full ${badgeCls} text-[10px] font-bold">${item.status_label}</span>
+          </div>
+          <p class="text-slate-600 leading-relaxed">${item.texto}</p>
+        </div>`;
+    }).join("");
+  } catch (err) {
+    lista.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">Não foi possível carregar os relatos agora.</p>`;
+  }
 }
 
 function renderizarGraficos(pico) {
@@ -1041,20 +1140,38 @@ if (btnAbrirForm && formCheckinBox) {
 
 const btnCheckin = document.getElementById("btn-enviar-checkin");
 if (btnCheckin) {
-  btnCheckin.addEventListener("click", () => {
-    if (!picoAtualObj) return;
-    const autor = document.getElementById("checkin-autor").value.trim() || "Praticante";
-    const texto = document.getElementById("checkin-texto").value.trim();
-    if (!texto) return;
+  btnCheckin.addEventListener("click", async () => {
+    const picoSelect = document.getElementById("checkin-pico");
+    const statusSelect = document.getElementById("checkin-status");
+    const textoInput = document.getElementById("checkin-texto");
+    const picoId = picoSelect ? picoSelect.value : (picoAtualObj && picoAtualObj.id);
+    const texto = textoInput ? textoInput.value.trim() : "";
+    if (!picoId || !texto) return;
 
-    const chave = `marecerta_checkins_${picoAtualObj.id}`;
-    const salvos = JSON.parse(localStorage.getItem(chave) || "[]");
-    salvos.unshift({ autor, inicial: autor[0].toUpperCase(), tempo: "agora mesmo", texto });
-    localStorage.setItem(chave, JSON.stringify(salvos.slice(0, 10)));
-
-    document.getElementById("checkin-texto").value = "";
-    formCheckinBox.classList.add("hidden");
-    renderizarCheckins(picoAtualObj);
+    btnCheckin.disabled = true;
+    btnCheckin.innerText = "Publicando...";
+    try {
+      const resp = await fetch("/api/relatos/criar/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": getCookieCSRF("csrftoken"),
+        },
+        body: JSON.stringify({
+          pico_id: Number(picoId),
+          status: statusSelect ? statusSelect.value : "na_agua",
+          texto: texto,
+        }),
+      });
+      if (resp.ok) {
+        textoInput.value = "";
+        formCheckinBox.classList.add("hidden");
+        if (picoAtualObj) renderizarCheckins(picoAtualObj);
+      }
+    } finally {
+      btnCheckin.disabled = false;
+      btnCheckin.innerText = "Publicar relato ao vivo";
+    }
   });
 }
 
@@ -1073,7 +1190,7 @@ if (btnCheckin) {
 
 // ================= INTERATIVIDADE MOBILE APP (NÃO AFETA DESKTOP) =================
 let MOB_PICO_IDX = 0;
-let MOB_UNIDADE = localStorage.getItem("ventobom_unidade") || "kmh";
+let MOB_UNIDADE = localStorage.getItem("swellnow_unidade") || "kmh";
 
 function formatarVentoMobile(kmh, rajadaKmh) {
   const v = Number(kmh || 0);
@@ -1088,7 +1205,7 @@ function formatarVentoMobile(kmh, rajadaKmh) {
 
 function setUnidadeVentoMobile(un) {
   MOB_UNIDADE = un;
-  localStorage.setItem("ventobom_unidade", un);
+  localStorage.setItem("swellnow_unidade", un);
   const btnKt = document.getElementById("mob-unit-kt");
   const btnKmh = document.getElementById("mob-unit-kmh");
   if (btnKt && btnKmh) {
@@ -1224,7 +1341,7 @@ function alternarGraficosMobile(forcarAbrir = false) {
 
 function abrirModalAlertaMobile() {
   const m = document.getElementById("mob-modal-alerta");
-  const salvo = localStorage.getItem("ventobom_alerta_nota");
+  const salvo = localStorage.getItem("swellnow_alerta_nota");
   if (salvo) document.getElementById("mob-alerta-nota").value = salvo;
   if (m) m.classList.remove("hidden");
 }
@@ -1235,7 +1352,7 @@ function fecharModalAlertaMobile() {
 
 function salvarAlertaMobile() {
   const val = document.getElementById("mob-alerta-nota").value;
-  localStorage.setItem("ventobom_alerta_nota", val);
+  localStorage.setItem("swellnow_alerta_nota", val);
   const st = document.getElementById("mob-alerta-status");
   if (st) {
     st.textContent = `Alerta salvo! Avisaremos visualmente quando a nota passar de ${val}/10.`;
@@ -1254,3 +1371,5 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
+
+
