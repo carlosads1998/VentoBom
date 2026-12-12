@@ -12,7 +12,6 @@
 </head>
 <body class="bg-[#F4F7FA] text-slate-800 font-sans antialiased">
 
-  <!-- Cabeçalho Widescreen -->
   <!-- MOBILE APP HEADER (lg:hidden) -->
   <header class="lg:hidden bg-white border-b border-slate-200/80 sticky top-0 z-30">
     <div class="px-4 pt-3 pb-2.5 space-y-2.5">
@@ -20,28 +19,24 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <svg class="w-9 h-9 shrink-0" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="vbRing" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0284C7"/>
-      <stop offset="100%" stop-color="#082F49"/>
-    </linearGradient>
-    <linearGradient id="vbWave" x1="14" y1="30" x2="50" y2="52" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0EA5E9"/>
-      <stop offset="100%" stop-color="#0369A1"/>
-    </linearGradient>
-  </defs>
-  <!-- Anel externo da bússola -->
-  <path d="M40.5 13.6A20 20 0 1 0 51.6 28" stroke="url(#vbRing)" stroke-width="3.6" stroke-linecap="round"/>
-  <!-- Pontos cardeais -->
-  <path d="M32 6v6M32 52v6M6 32h6M52 32h6" stroke="#082F49" stroke-width="3" stroke-linecap="round"/>
-  <path d="M18.5 18.5l3 3M18.5 45.5l3-3" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round"/>
-  <!-- Onda estilizada no interior -->
-  <path d="M13.5 36.5c5.5 0 9.5-7.5 16.5-7.5 4.2 0 7.2 2.4 7.2 5.4 0 2.3-1.8 3.8-3.8 3.8-1.7 0-2.8-1.2-2.4-2.6-2.4.2-4.2 2.3-4.2 4.8 0 3.2 3.2 5.2 8.2 5.2 5.8 0 10.5-2.6 14.5-6.2A20 20 0 0 1 13.5 36.5Z" fill="url(#vbWave)"/>
-  <path d="M16 42.5c5.5-2.2 10.5-1.5 16 1 4.5 2 9.5 1.8 14.5-.5" stroke="#082F49" stroke-width="2.4" stroke-linecap="round"/>
-  <!-- Seta direcional verde-esmeralda (Nordeste) -->
-  <path d="M38 19.5L54 11l-7.5 16.5-2.2-5.8-6.3-2.2Z" fill="#10B981"/>
-  <path d="M44.3 21.7L54 11l-7.5 16.5-2.2-5.8Z" fill="#059669"/>
-</svg>
+            <defs>
+              <linearGradient id="vbRing" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0284C7"/>
+                <stop offset="100%" stop-color="#082F49"/>
+              </linearGradient>
+              <linearGradient id="vbWave" x1="14" y1="30" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0EA5E9"/>
+                <stop offset="100%" stop-color="#0369A1"/>
+              </linearGradient>
+            </defs>
+            <path d="M40.5 13.6A20 20 0 1 0 51.6 28" stroke="url(#vbRing)" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M32 6v6M32 52v6M6 32h6M52 32h6" stroke="#082F49" stroke-width="3" stroke-linecap="round"/>
+            <path d="M18.5 18.5l3 3M18.5 45.5l3-3" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M13.5 36.5c5.5 0 9.5-7.5 16.5-7.5 4.2 0 7.2 2.4 7.2 5.4 0 2.3-1.8 3.8-3.8 3.8-1.7 0-2.8-1.2-2.4-2.6-2.4.2-4.2 2.3-4.2 4.8 0 3.2 3.2 5.2 8.2 5.2 5.8 0 10.5-2.6 14.5-6.2A20 20 0 0 1 13.5 36.5Z" fill="url(#vbWave)"/>
+            <path d="M16 42.5c5.5-2.2 10.5-1.5 16 1 4.5 2 9.5 1.8 14.5-.5" stroke="#082F49" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M38 19.5L54 11l-7.5 16.5-2.2-5.8-6.3-2.2Z" fill="#10B981"/>
+            <path d="M44.3 21.7L54 11l-7.5 16.5-2.2-5.8Z" fill="#059669"/>
+          </svg>
           <div>
             <span class="font-extrabold text-lg tracking-tight text-[#082F49] block leading-none">Swell<span class="text-[#0284C7]">Now</span></span>
             <span class="text-[11px] text-slate-400 block mt-0.5">Previsão sem complicações</span>
@@ -123,34 +118,30 @@
     </div>
   </header>
 
-  <!-- DESKTOP HEADER ORIGINAL (100% intocado) -->
+  <!-- DESKTOP HEADER ORIGINAL -->
   <header class="hidden lg:block bg-white border-b border-slate-200/80 lg:sticky lg:top-0 z-30 shadow-xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
       <div class="flex items-center justify-between gap-6">
         <div class="flex items-center gap-2">
           <svg class="w-10 h-10 shrink-0" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="vbRing" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0284C7"/>
-      <stop offset="100%" stop-color="#082F49"/>
-    </linearGradient>
-    <linearGradient id="vbWave" x1="14" y1="30" x2="50" y2="52" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0EA5E9"/>
-      <stop offset="100%" stop-color="#0369A1"/>
-    </linearGradient>
-  </defs>
-  <!-- Anel externo da bússola -->
-  <path d="M40.5 13.6A20 20 0 1 0 51.6 28" stroke="url(#vbRing)" stroke-width="3.6" stroke-linecap="round"/>
-  <!-- Pontos cardeais -->
-  <path d="M32 6v6M32 52v6M6 32h6M52 32h6" stroke="#082F49" stroke-width="3" stroke-linecap="round"/>
-  <path d="M18.5 18.5l3 3M18.5 45.5l3-3" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round"/>
-  <!-- Onda estilizada no interior -->
-  <path d="M13.5 36.5c5.5 0 9.5-7.5 16.5-7.5 4.2 0 7.2 2.4 7.2 5.4 0 2.3-1.8 3.8-3.8 3.8-1.7 0-2.8-1.2-2.4-2.6-2.4.2-4.2 2.3-4.2 4.8 0 3.2 3.2 5.2 8.2 5.2 5.8 0 10.5-2.6 14.5-6.2A20 20 0 0 1 13.5 36.5Z" fill="url(#vbWave)"/>
-  <path d="M16 42.5c5.5-2.2 10.5-1.5 16 1 4.5 2 9.5 1.8 14.5-.5" stroke="#082F49" stroke-width="2.4" stroke-linecap="round"/>
-  <!-- Seta direcional verde-esmeralda (Nordeste) -->
-  <path d="M38 19.5L54 11l-7.5 16.5-2.2-5.8-6.3-2.2Z" fill="#10B981"/>
-  <path d="M44.3 21.7L54 11l-7.5 16.5-2.2-5.8Z" fill="#059669"/>
-</svg>
+            <defs>
+              <linearGradient id="vbRing" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0284C7"/>
+                <stop offset="100%" stop-color="#082F49"/>
+              </linearGradient>
+              <linearGradient id="vbWave" x1="14" y1="30" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0EA5E9"/>
+                <stop offset="100%" stop-color="#0369A1"/>
+              </linearGradient>
+            </defs>
+            <path d="M40.5 13.6A20 20 0 1 0 51.6 28" stroke="url(#vbRing)" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M32 6v6M32 52v6M6 32h6M52 32h6" stroke="#082F49" stroke-width="3" stroke-linecap="round"/>
+            <path d="M18.5 18.5l3 3M18.5 45.5l3-3" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M13.5 36.5c5.5 0 9.5-7.5 16.5-7.5 4.2 0 7.2 2.4 7.2 5.4 0 2.3-1.8 3.8-3.8 3.8-1.7 0-2.8-1.2-2.4-2.6-2.4.2-4.2 2.3-4.2 4.8 0 3.2 3.2 5.2 8.2 5.2 5.8 0 10.5-2.6 14.5-6.2A20 20 0 0 1 13.5 36.5Z" fill="url(#vbWave)"/>
+            <path d="M16 42.5c5.5-2.2 10.5-1.5 16 1 4.5 2 9.5 1.8 14.5-.5" stroke="#082F49" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M38 19.5L54 11l-7.5 16.5-2.2-5.8-6.3-2.2Z" fill="#10B981"/>
+            <path d="M44.3 21.7L54 11l-7.5 16.5-2.2-5.8Z" fill="#059669"/>
+          </svg>
           <div>
             <span class="font-extrabold text-xl tracking-tight text-[#082F49] block leading-none">Swell<span class="text-[#0284C7]">Now</span></span>
             <span class="text-[10px] text-slate-400 hidden sm:block">O mar tem condições. Você tem a informação.</span>
@@ -223,7 +214,7 @@
     <div id="mobile-app-shell" class="lg:hidden space-y-4 pb-24">
       {% if top5 %}
         {% with p0=top5.0 %}
-        <!-- 1. HERO CARD DINÂMICO (Azul Oceano >= 7.0 | Âmbar Suave < 7.0) -->
+        <!-- 1. HERO CARD DINÂMICO -->
         <section id="mob-hero-card"
                  class="rounded-3xl p-5 shadow-md transition-all duration-300 relative overflow-hidden {% if p0.score >= 7.0 %}bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#0C4A6E] text-white{% else %}bg-gradient-to-br from-[#FEF3C7] via-[#FDE68A]/80 to-[#FCD34D]/60 text-slate-900 border border-amber-300{% endif %}">
           <div class="flex items-start justify-between gap-3">
@@ -368,6 +359,83 @@
               </button>
             {% endfor %}
           </div>
+        </section>
+
+        <!-- 4.5 CHECK-IN AO VIVO MOBILE -->
+        <section id="mob-checkin-sec" class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-2xs space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Quem está na água agora</h2>
+              <p class="text-[10px] text-slate-400 mt-0.5">Relatos das últimas 6h • Verificados via Google</p>
+            </div>
+            <button type="button" id="mob-btn-abrir-checkin"
+                    class="shrink-0 px-3 py-1.5 rounded-full bg-[#0284C7] text-white text-[11px] font-bold shadow-2xs active:scale-95 transition">
+              + Check-in
+            </button>
+          </div>
+
+          <div id="mob-form-checkin-box" class="hidden bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2.5">
+            {% if user.is_authenticated %}
+              <div class="flex items-center justify-between text-[11px] text-slate-600 pb-1 border-b border-slate-200/80">
+                <span>Publicando como <strong class="text-slate-800">{{ user.first_name|default:user.username }}</strong></span>
+                <a href="/accounts/logout/" class="text-slate-400 hover:text-rose-600 font-semibold">Sair</a>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <select id="mob-checkin-esporte" aria-label="Esporte" class="bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700">
+                  <option value="kite">🪁 Kite</option>
+                  <option value="surf">🏄 Surf</option>
+                  <option value="sup">🚣 SUP</option>
+                  <option value="natacao">🏊 Natação</option>
+                </select>
+                <select id="mob-checkin-status" aria-label="Status" class="bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700">
+                  <option value="na_agua">🌊 Na água</option>
+                  <option value="na_areia">🏖️ Na areia</option>
+                  <option value="chegando">🚗 Chegando agora</option>
+                </select>
+              </div>
+              <input type="text" id="mob-checkin-texto" maxlength="240" placeholder="Ex: Vento lateral constante (16kt), água lisa..."
+                     class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-sky-500" />
+              <div class="flex items-center justify-between gap-2">
+                <label for="mob-checkin-foto"
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">
+                  <span>📷 Câmera / Foto</span>
+                  <span class="text-[#0284C7]">+5 pts</span>
+                </label>
+                <input type="file" id="mob-checkin-foto" accept="image/*" class="hidden" />
+                <span id="mob-checkin-foto-nome" class="text-[11px] text-slate-500 truncate"></span>
+              </div>
+              <button type="button" id="mob-btn-enviar-checkin"
+                      class="w-full py-2.5 rounded-xl bg-[#082F49] text-white text-xs font-bold">
+                Fazer Check-in (+10 pts)
+              </button>
+            {% else %}
+              <div class="text-center py-2 space-y-2">
+                <p class="text-xs text-slate-600">Entre rápido com Google para fazer check-in e pontuar no ranking.</p>
+                <a href="{% provider_login_url 'google' next=request.get_full_path %}"
+                   class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-bold shadow-2xs">
+                  Continuar com Google
+                </a>
+              </div>
+            {% endif %}
+          </div>
+
+          <div id="mob-lista-checkins" class="space-y-2 text-xs"></div>
+        </section>
+
+        <!-- 4.6 RANKING MENSAL MOBILE -->
+        <section class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">🏆 Ranking da Galera (Mensal)</h2>
+              <p class="text-[10px] text-slate-400 mt-0.5">+10 pts check-in • +5 foto • +5 1º da água • +2 👍</p>
+            </div>
+            <div class="inline-flex rounded-full bg-slate-100 p-0.5 text-[10px] font-bold">
+              <button type="button" data-rank-escopo="pico" class="rank-tab px-2 py-1 rounded-full bg-white text-slate-800 shadow-2xs">Pico</button>
+              <button type="button" data-rank-escopo="cidade" class="rank-tab px-2 py-1 rounded-full text-slate-500">Cidade</button>
+              <button type="button" data-rank-escopo="estado" class="rank-tab px-2 py-1 rounded-full text-slate-500">Estado</button>
+            </div>
+          </div>
+          <div id="mob-lista-ranking-riders" class="space-y-2 text-xs"></div>
         </section>
 
         <!-- 5. SANFONA GRÁFICOS DETALHADOS -->
@@ -515,7 +583,7 @@
           </div>
         </section>
 
-        <!-- BLOCO COMPACTO: GUIA RÁPIDO DA SESSÃO (Preenche o espaço à esquerda sem exigir clique extra) -->
+        <!-- BLOCO COMPACTO: GUIA RÁPIDO DA SESSÃO -->
         <section class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-100 space-y-1">
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 flex items-center gap-1.5">
@@ -535,7 +603,7 @@
 
       </div>
 
-      <!-- COLUNA DIREITA (5/12): RANKING DE PRAIAS + RELATOS AO VIVO -->
+      <!-- COLUNA DIREITA (5/12): RANKING DE PRAIAS + CHECK-IN + RANKING DA GALERA -->
       <div class="lg:col-span-5 space-y-5">
 
         <!-- Melhores Praias Hoje -->
@@ -564,7 +632,7 @@
           </div>
         </section>
 
-                <!-- Prova Social: Leitura real de quem está na água agora -->
+        <!-- Prova Social: Leitura real de quem está na água agora -->
         <section class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
@@ -593,20 +661,38 @@
                         class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-sky-500"></select>
               </div>
 
-              <div class="flex gap-1.5">
+              <div class="grid grid-cols-2 gap-1.5">
+                <select id="checkin-esporte" aria-label="Esporte"
+                        class="bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="kite">🪁 Kite</option>
+                  <option value="surf">🏄 Surf</option>
+                  <option value="sup">🚣 SUP</option>
+                  <option value="natacao">🏊 Natação</option>
+                </select>
                 <select id="checkin-status" aria-label="Status"
                         class="bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-sky-500">
-                  <option value="na_agua">🏄 Na água</option>
+                  <option value="na_agua">🌊 Na água</option>
                   <option value="na_areia">🏖️ Na areia</option>
                   <option value="chegando">🚗 Chegando agora</option>
                 </select>
-                <input type="text" id="checkin-texto" maxlength="240" placeholder="Ex: Vento lateral constante (16kt), água lisa..."
-                       class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+
+              <input type="text" id="checkin-texto" maxlength="240" placeholder="Ex: Vento lateral constante (16kt), água lisa..."
+                     class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-sky-500" />
+
+              <div class="flex items-center justify-between gap-2">
+                <label for="checkin-foto"
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-bold cursor-pointer transition">
+                  <span>📷 Foto do pico</span>
+                  <span class="text-[#0284C7]">+5 pts</span>
+                </label>
+                <input type="file" id="checkin-foto" accept="image/*" class="hidden" />
+                <span id="checkin-foto-nome" class="text-[11px] text-slate-500 truncate"></span>
               </div>
 
               <button type="button" id="btn-enviar-checkin"
                       class="w-full py-2 rounded-xl bg-[#082F49] text-white text-xs font-bold hover:bg-sky-900 transition">
-                Publicar relato ao vivo
+                Fazer Check-in (+10 pts)
               </button>
             {% else %}
               <div class="text-center py-2 space-y-2.5">
@@ -623,6 +709,22 @@
           <div id="lista-checkins" class="space-y-2.5 text-xs"></div>
         </section>
 
+        <!-- Ranking Estilo Strava: Local Legends (30 dias) -->
+        <section class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">🏆 Ranking da Galera (Mensal)</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">+10 pts check-in • +5 foto • +5 1º da água • +2 👍</p>
+            </div>
+            <div class="inline-flex rounded-full bg-slate-100 p-0.5 text-[11px] font-bold">
+              <button type="button" data-rank-escopo="pico" class="rank-tab px-2.5 py-1 rounded-full bg-white text-slate-800 shadow-2xs">Pico</button>
+              <button type="button" data-rank-escopo="cidade" class="rank-tab px-2.5 py-1 rounded-full text-slate-500">Cidade</button>
+              <button type="button" data-rank-escopo="estado" class="rank-tab px-2.5 py-1 rounded-full text-slate-500">Estado</button>
+            </div>
+          </div>
+          <div id="lista-ranking-riders" class="space-y-2 text-xs"></div>
+        </section>
+
       </div>
     </div>
 
@@ -634,7 +736,7 @@
       </button>
     </div>
 
-        <!-- GAVETA TÉCNICA RECOLHIDA POR PADRÃO (Visual Ultra-Humanizado) -->
+    <!-- GAVETA TÉCNICA RECOLHIDA POR PADRÃO -->
     <section id="gaveta-detalhes-tecnicos" class="hidden bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-xs space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-4 gap-3">
         <div>
@@ -694,7 +796,6 @@
             </div>
           </div>
 
-          <!-- Termómetro Simplificado em 3 Etapas -->
           <div class="py-2 space-y-2">
             <div class="text-center">
               <span id="power-stage-badge" class="inline-block px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 text-xs font-extrabold text-slate-800 shadow-2xs">
@@ -711,7 +812,6 @@
             </div>
           </div>
 
-          <!-- Ilustração de Onda + Dica Prática -->
           <div class="bg-white rounded-xl p-3 border border-slate-200/70 text-center space-y-1">
             <div class="text-2xl leading-none text-sky-600">🌊</div>
             <p class="text-xs font-semibold text-slate-700 leading-snug" id="detalhe-forca-dica">
@@ -774,18 +874,15 @@ function atualizarPainelTecnico() {
   if (!picoAtualObj || !picoAtualObj.pontos_horarios || !picoAtualObj.pontos_horarios[idxHoraAtual]) return;
   const h = picoAtualObj.pontos_horarios[idxHoraAtual];
 
-  // 1. Resumo Ondas
   const altCurta = h.altura_corpo.split("•")[0].trim();
   const statusOnda = h.onda < 0.9 ? "Ondas calmas" : (h.onda <= 1.5 ? "Séries regulares" : "Mar pesado");
   document.getElementById("detalhe-onda-resumo").innerHTML = `<span>🌊</span> <span>${altCurta} • ${statusOnda}</span>`;
 
-  // 2. Resumo Vento e Trancos
   const valVento = unidadeVento === "kt" ? `${(h.vento / 1.852).toFixed(0)} nós` : `${h.vento.toFixed(0)} km/h`;
   const dirCurta = h.vento_frase.includes("Da terra") ? "Sopra pra fora" : (h.vento_frase.includes("Direto") ? "Sopra pra praia" : "Vem de lado");
   const adjetivoVento = h.vento / 1.852 <= 18 ? "Vento gostoso" : "Vento forte";
   document.getElementById("detalhe-vento-resumo").innerHTML = `<span>💨</span> <span>${adjetivoVento} (${valVento}) • ${dirCurta}</span>`;
 
-  // 3. Força da Onda (Termómetro 3 etapas)
   let stageText = "Fraca (fácil)";
   let dicaText = "Onda tranquila, boa para quem está aprendendo";
   let pct = 18;
@@ -804,7 +901,6 @@ function atualizarPainelTecnico() {
   const dot = document.getElementById("power-gauge-dot");
   if (dot) dot.style.left = `${pct}%`;
 
-  // 4. Nível da Maré (identifica hora mais funda)
   let horaCheia = "17h";
   let maxMare = -1;
   picoAtualObj.pontos_horarios.forEach(pt => {
@@ -923,47 +1019,160 @@ function inicializarSelectsRelato(picoPreSelecionadoId) {
   selCid.onchange = () => popularPicos(selCid.value);
 }
 
+async function curtirRelato(relatoId) {
+  try {
+    const resp = await fetch(`/api/relatos/${relatoId}/curtir/`, {
+      method: "POST",
+      headers: { "X-CSRFToken": getCookieCSRF("csrftoken") },
+    });
+    if (resp.status === 401) {
+      alert("Entre com sua conta Google no botão de check-in para confirmar relatos!");
+      return;
+    }
+    if (resp.ok && picoAtualObj) {
+      renderizarCheckins(picoAtualObj);
+      carregarRankingRiders();
+    }
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function montarHtmlRelatos(relatos, picoNome) {
+  if (relatos.length === 0) {
+    return `
+      <div class="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center space-y-1">
+        <p class="text-slate-600 font-semibold">Nenhum relato nas últimas 6 horas em ${picoNome}.</p>
+        <p class="text-[11px] text-slate-400">Está na praia ou lagoa agora? Faça seu check-in e ajude a galera!</p>
+      </div>`;
+  }
+
+  return relatos.map(item => {
+    const avatarSrc = item.avatar_url || "";
+    const avatar = avatarSrc
+      ? `<img src="${avatarSrc}" alt="${item.autor}" class="w-6 h-6 rounded-full object-cover" referrerpolicy="no-referrer" />`
+      : `<span class="w-6 h-6 rounded-full bg-sky-100 text-[#0284C7] font-bold flex items-center justify-center text-[11px]">${item.inicial}</span>`;
+    const badgeCls = item.status_code === "na_agua"
+      ? "bg-emerald-100 text-emerald-800"
+      : (item.status_code === "na_areia" ? "bg-amber-100 text-amber-800" : "bg-sky-100 text-sky-800");
+    const fotoPicoHtml = item.foto_url
+      ? `<img src="${item.foto_url}" alt="Foto em ${item.pico_nome}" class="w-full max-h-56 object-cover rounded-xl border border-slate-200/80 mt-1" loading="lazy" />`
+      : "";
+    const ptsTag = item.pontos > 0
+      ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-[#0284C7] text-[10px] font-extrabold">+${item.pontos} pts</span>`
+      : "";
+    const primeiroTag = item.is_primeiro_da_agua
+      ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold">🌅 1º da Água</span>`
+      : "";
+    const streakTag = item.bonus_streak
+      ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-extrabold">🔥 Streak 3d</span>`
+      : "";
+
+    const btnValeu = item.is_autor
+      ? `<span class="text-[11px] text-slate-400">👍 ${item.curtidas} ${item.curtidas === 1 ? "confirmação" : "confirmações"}</span>`
+      : `<button type="button" onclick="curtirRelato(${item.id})"
+                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition ${item.ja_curtiu ? "bg-emerald-600 text-white" : "bg-white border border-slate-200 text-slate-600 hover:border-sky-400 hover:text-[#0284C7]"}">
+           <span>👍 Valeu pelo relato!</span>
+           <span>(${item.curtidas})</span>
+         </button>`;
+
+    return `
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+            ${avatar}
+            <strong class="text-slate-800 truncate">${item.autor}</strong>
+            <span class="text-[10px] font-bold text-slate-500 bg-white px-1.5 py-0.5 rounded-md border border-slate-200">${item.esporte_label || "Kite"}</span>
+            ${ptsTag}
+            ${primeiroTag}
+            ${streakTag}
+            <span class="text-[11px] text-slate-400 shrink-0">• ${item.tempo}</span>
+          </div>
+          <span class="shrink-0 px-2 py-0.5 rounded-full ${badgeCls} text-[10px] font-bold">${item.status_label}</span>
+        </div>
+        <p class="text-slate-600 leading-relaxed">${item.texto}</p>
+        ${fotoPicoHtml}
+        <div class="pt-1 flex items-center justify-between">
+          ${btnValeu}
+        </div>
+      </div>`;
+  }).join("");
+}
+
 async function renderizarCheckins(pico) {
-  const lista = document.getElementById("lista-checkins");
-  if (!lista || !pico) return;
+  const listaDesk = document.getElementById("lista-checkins");
+  const listaMob = document.getElementById("mob-lista-checkins");
+  if (!pico || (!listaDesk && !listaMob)) return;
   inicializarSelectsRelato(pico.id);
 
   try {
     const resp = await fetch(`/api/relatos/?pico_id=${pico.id}`);
     const data = await resp.json();
     const relatos = data.relatos || [];
-
-    if (relatos.length === 0) {
-      lista.innerHTML = `
-        <div class="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center space-y-1">
-          <p class="text-slate-600 font-semibold">Nenhum relato nas últimas 6 horas em ${pico.nome}.</p>
-          <p class="text-[11px] text-slate-400">Está na praia ou lagoa agora? Clique em <strong>+ Contar como está</strong> e ajude a galera!</p>
-        </div>`;
-      return;
-    }
-
-    lista.innerHTML = relatos.map(item => {
-      const avatar = item.foto_url
-        ? `<img src="${item.foto_url}" alt="${item.autor}" class="w-6 h-6 rounded-full object-cover" referrerpolicy="no-referrer" />`
-        : `<span class="w-6 h-6 rounded-full bg-sky-100 text-[#0284C7] font-bold flex items-center justify-center text-[11px]">${item.inicial}</span>`;
-      const badgeCls = item.status_code === "na_agua"
-        ? "bg-emerald-100 text-emerald-800"
-        : (item.status_code === "na_areia" ? "bg-amber-100 text-amber-800" : "bg-sky-100 text-sky-800");
-      return `
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              ${avatar}
-              <strong class="text-slate-800 truncate">${item.autor}</strong>
-              <span class="text-[11px] text-slate-400 shrink-0">• ${item.tempo}</span>
-            </div>
-            <span class="shrink-0 px-2 py-0.5 rounded-full ${badgeCls} text-[10px] font-bold">${item.status_label}</span>
-          </div>
-          <p class="text-slate-600 leading-relaxed">${item.texto}</p>
-        </div>`;
-    }).join("");
+    const conteudo = montarHtmlRelatos(relatos, pico.nome);
+    if (listaDesk) listaDesk.innerHTML = conteudo;
+    if (listaMob) listaMob.innerHTML = conteudo;
   } catch (err) {
-    lista.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">Não foi possível carregar os relatos agora.</p>`;
+    const errHtml = `<p class="text-[11px] text-slate-400 text-center py-2">Não foi possível carregar os relatos agora.</p>`;
+    if (listaDesk) listaDesk.innerHTML = errHtml;
+    if (listaMob) listaMob.innerHTML = errHtml;
+  }
+}
+
+let ESCOPO_RANKING_ATUAL = "pico";
+
+async function carregarRankingRiders() {
+  const boxDesk = document.getElementById("lista-ranking-riders");
+  const boxMob = document.getElementById("mob-lista-ranking-riders");
+  if (!boxDesk && !boxMob) return;
+
+  const params = new URLSearchParams({ escopo: ESCOPO_RANKING_ATUAL });
+  if (ESCOPO_RANKING_ATUAL === "pico" && picoAtualObj) {
+    params.set("pico_id", picoAtualObj.id);
+  } else if (ESCOPO_RANKING_ATUAL === "cidade" && picoAtualObj && TODOS_PICOS_RELATO.length) {
+    const info = TODOS_PICOS_RELATO.find(p => Number(p.id) === Number(picoAtualObj.id));
+    if (info) params.set("cidade_id", info.cidade_id);
+  } else {
+    const selEstado = document.querySelector('select[name="estado"]');
+    params.set("estado", selEstado ? selEstado.value : "CE");
+  }
+
+  try {
+    const resp = await fetch(`/api/ranking/?${params.toString()}`);
+    const data = await resp.json();
+    const lista = data.ranking || [];
+
+    const htmlRank = lista.length === 0
+      ? `<p class="text-[11px] text-slate-400 text-center py-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200">Nenhum check-in pontuado neste filtro ainda. Seja o 1º Local Legend!</p>`
+      : lista.map(r => {
+          const avatar = r.avatar_url
+            ? `<img src="${r.avatar_url}" alt="${r.nome}" class="w-7 h-7 rounded-full object-cover" referrerpolicy="no-referrer" />`
+            : `<span class="w-7 h-7 rounded-full bg-sky-100 text-[#0284C7] font-bold flex items-center justify-center text-xs">${r.inicial}</span>`;
+          const coroa = r.is_local_legend
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">👑 Local Legend</span>`
+            : `<span class="text-[11px] font-bold text-slate-400 w-5 text-center">#${r.posicao}</span>`;
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl ${r.is_local_legend ? "bg-amber-50/60 border border-amber-200/80" : "bg-slate-50 border border-slate-200/70"}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${avatar}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <strong class="text-slate-800 truncate">${r.nome}</strong>
+                    ${coroa}
+                  </div>
+                  <span class="text-[11px] text-slate-400">${r.sessoes} ${r.sessoes === 1 ? "sessão" : "sessões"} neste mês</span>
+                </div>
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-full bg-[#082F49] text-white text-[11px] font-extrabold">${r.pontos} pts</span>
+            </div>`;
+        }).join("");
+
+    if (boxDesk) boxDesk.innerHTML = htmlRank;
+    if (boxMob) boxMob.innerHTML = htmlRank;
+  } catch (err) {
+    const errHtml = `<p class="text-[11px] text-slate-400 text-center py-2">Erro ao carregar ranking.</p>`;
+    if (boxDesk) boxDesk.innerHTML = errHtml;
+    if (boxMob) boxMob.innerHTML = errHtml;
   }
 }
 
@@ -977,8 +1186,8 @@ function renderizarGraficos(pico) {
 
   inicializarScrubber(pico);
   renderizarCheckins(pico);
+  carregarRankingRiders();
 
-  // Setas direcionais com rótulos humanos ("De lado", "Pra fora", "Pra praia")
   const arrowsRow = document.getElementById("wind-arrows-row");
   if (arrowsRow && pico.pontos_horarios) {
     arrowsRow.innerHTML = pico.pontos_horarios.slice(0, 8).map(h => {
@@ -992,7 +1201,6 @@ function renderizarGraficos(pico) {
   if (windChartInstance) windChartInstance.destroy();
   if (tideChartInstance) tideChartInstance.destroy();
 
-  // 1. Gráfico de Barras das Ondas com Escala Humana no eixo Y
   waveChartInstance = new Chart(document.getElementById("waveChart"), {
     type: "bar",
     data: {
@@ -1030,7 +1238,6 @@ function renderizarGraficos(pico) {
     }
   });
 
-  // 2. Gráfico Empilhado de Vento Constante (azul) + Trancos de Vento (laranja)
   const fator = unidadeVento === "kt" ? (1 / 1.852) : 1;
   const vSerie = pico.grafico.vento.map(v => +(v * fator).toFixed(1));
   const deltaRajada = pico.grafico.rajada.map((r, i) => +Math.max(0, (r - pico.grafico.vento[i]) * fator).toFixed(1));
@@ -1055,7 +1262,6 @@ function renderizarGraficos(pico) {
     }
   });
 
-  // 3. Curva Suave da Tábua de Marés
   tideChartInstance = new Chart(document.getElementById("tideChart"), {
     type: "line",
     data: {
@@ -1138,55 +1344,145 @@ if (btnAbrirForm && formCheckinBox) {
   btnAbrirForm.addEventListener("click", () => formCheckinBox.classList.toggle("hidden"));
 }
 
-const btnCheckin = document.getElementById("btn-enviar-checkin");
-if (btnCheckin) {
-  btnCheckin.addEventListener("click", async () => {
-    const picoSelect = document.getElementById("checkin-pico");
-    const statusSelect = document.getElementById("checkin-status");
-    const textoInput = document.getElementById("checkin-texto");
-    const picoId = picoSelect ? picoSelect.value : (picoAtualObj && picoAtualObj.id);
-    const texto = textoInput ? textoInput.value.trim() : "";
-    if (!picoId || !texto) return;
-
-    btnCheckin.disabled = true;
-    btnCheckin.innerText = "Publicando...";
-    try {
-      const resp = await fetch("/api/relatos/criar/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-CSRFToken": getCookieCSRF("csrftoken"),
-        },
-        body: JSON.stringify({
-          pico_id: Number(picoId),
-          status: statusSelect ? statusSelect.value : "na_agua",
-          texto: texto,
-        }),
-      });
-      if (resp.ok) {
-        textoInput.value = "";
-        formCheckinBox.classList.add("hidden");
-        if (picoAtualObj) renderizarCheckins(picoAtualObj);
-      }
-    } finally {
-      btnCheckin.disabled = false;
-      btnCheckin.innerText = "Publicar relato ao vivo";
+const inputFotoCheckin = document.getElementById("checkin-foto");
+if (inputFotoCheckin) {
+  inputFotoCheckin.addEventListener("change", () => {
+    const labelNome = document.getElementById("checkin-foto-nome");
+    if (labelNome) {
+      labelNome.innerText = inputFotoCheckin.files[0] ? inputFotoCheckin.files[0].name : "";
     }
   });
 }
 
+const btnCheckin = document.getElementById("btn-enviar-checkin");
+if (btnCheckin) {
+  btnCheckin.addEventListener("click", async () => {
+    const picoSelect = document.getElementById("checkin-pico");
+    const esporteSelect = document.getElementById("checkin-esporte");
+    const statusSelect = document.getElementById("checkin-status");
+    const textoInput = document.getElementById("checkin-texto");
+    const fotoInput = document.getElementById("checkin-foto");
 
-  document.querySelectorAll('[data-mobile-pico-index]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const idx = Number(btn.getAttribute('data-mobile-pico-index'));
-      if (typeof selecionarPico === 'function') selecionarPico(idx);
-      document.querySelectorAll('[data-mobile-pico-index]').forEach((b, i) => {
-        b.classList.toggle('bg-slate-900', i === idx);
-        b.classList.toggle('text-white', i === idx);
+    const picoId = picoSelect ? picoSelect.value : (picoAtualObj && picoAtualObj.id);
+    const texto = textoInput ? textoInput.value.trim() : "";
+    if (!picoId || !texto) return;
+
+    const formData = new FormData();
+    formData.append("pico_id", picoId);
+    formData.append("esporte", esporteSelect ? esporteSelect.value : "kite");
+    formData.append("status", statusSelect ? statusSelect.value : "na_agua");
+    formData.append("texto", texto);
+    if (fotoInput && fotoInput.files && fotoInput.files[0]) {
+      formData.append("foto", fotoInput.files[0]);
+    }
+
+    btnCheckin.disabled = true;
+    btnCheckin.innerText = "Enviando check-in...";
+    try {
+      const resp = await fetch("/api/relatos/criar/", {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": getCookieCSRF("csrftoken"),
+        },
+        body: formData,
       });
+      if (resp.ok) {
+        textoInput.value = "";
+        if (fotoInput) fotoInput.value = "";
+        const nomeFotoEl = document.getElementById("checkin-foto-nome");
+        if (nomeFotoEl) nomeFotoEl.innerText = "";
+        formCheckinBox.classList.add("hidden");
+        if (picoAtualObj) renderizarCheckins(picoAtualObj);
+        carregarRankingRiders();
+      }
+    } finally {
+      btnCheckin.disabled = false;
+      btnCheckin.innerText = "Fazer Check-in (+10 pts)";
+    }
+  });
+}
+
+document.querySelectorAll(".rank-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    ESCOPO_RANKING_ATUAL = btn.getAttribute("data-rank-escopo") || "pico";
+    document.querySelectorAll(".rank-tab").forEach(b => {
+      const ativo = b.getAttribute("data-rank-escopo") === ESCOPO_RANKING_ATUAL;
+      b.classList.toggle("bg-white", ativo);
+      b.classList.toggle("text-slate-800", ativo);
+      b.classList.toggle("shadow-2xs", ativo);
+      b.classList.toggle("text-slate-500", !ativo);
+    });
+    carregarRankingRiders();
+  });
+});
+
+const mobBtnAbrir = document.getElementById("mob-btn-abrir-checkin");
+const mobFormBox = document.getElementById("mob-form-checkin-box");
+if (mobBtnAbrir && mobFormBox) {
+  mobBtnAbrir.addEventListener("click", () => mobFormBox.classList.toggle("hidden"));
+}
+
+const mobFotoInput = document.getElementById("mob-checkin-foto");
+if (mobFotoInput) {
+  mobFotoInput.addEventListener("change", () => {
+    const lbl = document.getElementById("mob-checkin-foto-nome");
+    if (lbl) lbl.innerText = mobFotoInput.files[0] ? mobFotoInput.files[0].name : "";
+  });
+}
+
+const mobBtnEnviar = document.getElementById("mob-btn-enviar-checkin");
+if (mobBtnEnviar) {
+  mobBtnEnviar.addEventListener("click", async () => {
+    const textoEl = document.getElementById("mob-checkin-texto");
+    const espEl = document.getElementById("mob-checkin-esporte");
+    const stEl = document.getElementById("mob-checkin-status");
+    const picoId = picoAtualObj && picoAtualObj.id;
+    const texto = textoEl ? textoEl.value.trim() : "";
+    if (!picoId || !texto) return;
+
+    const fd = new FormData();
+    fd.append("pico_id", picoId);
+    fd.append("esporte", espEl ? espEl.value : "kite");
+    fd.append("status", stEl ? stEl.value : "na_agua");
+    fd.append("texto", texto);
+    if (mobFotoInput && mobFotoInput.files && mobFotoInput.files[0]) {
+      fd.append("foto", mobFotoInput.files[0]);
+    }
+
+    mobBtnEnviar.disabled = true;
+    mobBtnEnviar.innerText = "Enviando check-in...";
+    try {
+      const resp = await fetch("/api/relatos/criar/", {
+        method: "POST",
+        headers: { "X-CSRFToken": getCookieCSRF("csrftoken") },
+        body: fd,
+      });
+      if (resp.ok) {
+        textoEl.value = "";
+        if (mobFotoInput) mobFotoInput.value = "";
+        const lbl = document.getElementById("mob-checkin-foto-nome");
+        if (lbl) lbl.innerText = "";
+        mobFormBox.classList.add("hidden");
+        renderizarCheckins(picoAtualObj);
+        carregarRankingRiders();
+      }
+    } finally {
+      mobBtnEnviar.disabled = false;
+      mobBtnEnviar.innerText = "Fazer Check-in (+10 pts)";
+    }
+  });
+}
+
+document.querySelectorAll('[data-mobile-pico-index]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const idx = Number(btn.getAttribute('data-mobile-pico-index'));
+    if (typeof selecionarPico === 'function') selecionarPico(idx);
+    document.querySelectorAll('[data-mobile-pico-index]').forEach((b, i) => {
+      b.classList.toggle('bg-slate-900', i === idx);
+      b.classList.toggle('text-white', i === idx);
     });
   });
-
+});
 
 // ================= INTERATIVIDADE MOBILE APP (NÃO AFETA DESKTOP) =================
 let MOB_PICO_IDX = 0;
@@ -1297,7 +1593,6 @@ function selecionarPicoMobile(idx) {
   document.getElementById("mob-hero-cidade").textContent = `${pico.cidade}`;
   document.getElementById("mob-hero-janela").textContent = pico.melhor_horario_texto;
 
-  // Reconstrói faixa de horários do pico selecionado
   const strip = document.getElementById("mob-horas-strip");
   if (strip && pico.pontos_horarios) {
     strip.innerHTML = pico.pontos_horarios.map((pt, i) => `
@@ -1311,14 +1606,12 @@ function selecionarPicoMobile(idx) {
     `).join("");
   }
 
-  // Destaca linha ativa no ranking
   document.querySelectorAll(".mob-pico-row").forEach((row, i) => {
     row.className = i === idx
       ? "mob-pico-row w-full text-left bg-white rounded-2xl border px-3.5 py-3 shadow-2xs flex items-center justify-between gap-2 transition active:scale-[0.99] border-[#0284C7] ring-1 ring-[#0284C7]/30"
       : "mob-pico-row w-full text-left bg-white rounded-2xl border px-3.5 py-3 shadow-2xs flex items-center justify-between gap-2 transition active:scale-[0.99] border-slate-200/80";
   });
 
-  // Atualiza também os gráficos e o estado global
   if (typeof selecionarPico === "function") selecionarPico(idx);
   selecionarHoraMobile(pico.melhor_idx || 0);
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1371,5 +1664,3 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
-
-

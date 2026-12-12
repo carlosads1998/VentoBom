@@ -271,57 +271,252 @@ def cron_atualizar(request):
     return JsonResponse({"status": "Atualização iniciada em segundo plano!"})
 
 
-def _serializar_relato(r):
-    nome = (r.usuario.first_name or r.usuario.username.split("@")[0]).strip().title()
-    foto_url = ""
-    if hasattr(r.usuario, "socialaccount_set"):
-        sa = r.usuario.socialaccount_set.filter(provider="google").first()
+from django.db.models import Sum, Count, F
+
+
+def _dados_usuario(user):
+    nome = (user.first_name or user.username.split("@")[0]).strip().title()
+    foto_perfil = ""
+    if hasattr(user, "socialaccount_set"):
+        sa = user.socialaccount_set.filter(provider="google").first()
         if sa and isinstance(sa.extra_data, dict):
-            foto_url = sa.extra_data.get("picture", "")
+            foto_perfil = sa.extra_data.get("picture", "")
+    return nome, foto_perfil
+
+
+def _serializar_relato(r, user_atual=None):
+    nome, foto_perfil = _dados_usuario(r.usuario)
+    total_curtidas = r.curtidas.count()
+    ja_curtiu = False
+    is_autor = False
+    if user_atual and user_atual.is_authenticated:
+        is_autor = (r.usuario_id == user_atual.id)
+        ja_curtiu = r.curtidas.filter(usuario=user_atual).exists()
+
     return {
         "id": r.id,
         "autor": nome,
         "inicial": nome[0].upper() if nome else "P",
-        "foto_url": foto_url,
+        "avatar_url": foto_perfil,
+        "esporte": r.esporte,
+        "esporte_label": r.get_esporte_display(),
         "status_label": r.get_status_display(),
         "status_code": r.status,
         "tempo": f"há {timesince(r.criado_em).split(',')[0]}",
         "texto": r.texto,
+        "foto_url": r.foto_url or "",
+        "pontos": r.pontos,
+        "is_primeiro_da_agua": r.is_primeiro_da_agua,
+        "bonus_streak": r.bonus_streak,
+        "curtidas": total_curtidas,
+        "ja_curtiu": ja_curtiu,
+        "is_autor": is_autor,
         "pico_nome": r.pico.nome,
+        "cidade_nome": r.pico.cidade.nome,
     }
 
 
 def api_relatos(request):
     pico_id = request.GET.get("pico_id")
     limite = timezone.now() - timedelta(hours=6)
-    qs = RelatoAoVivo.objects.filter(criado_em__gte=limite).select_related("usuario", "pico")
+    qs = (
+        RelatoAoVivo.objects.filter(criado_em__gte=limite)
+        .select_related("usuario", "pico__cidade")
+        .prefetch_related("curtidas")
+    )
     if pico_id:
         qs = qs.filter(pico_id=pico_id)
-    return JsonResponse({"relatos": [_serializar_relato(r) for r in qs[:15]]})
+    return JsonResponse({"relatos": [_serializar_relato(r, request.user) for r in qs[:15]]})
 
 
 @require_POST
 def api_criar_relato(request):
     if not request.user.is_authenticated:
-        return JsonResponse({"erro": "Faça login com Google para publicar."}, status=401)
-    try:
-        dados = json.loads(request.body.decode("utf-8"))
-    except Exception:
+        return JsonResponse({"erro": "Faça login com Google para fazer check-in."}, status=401)
+
+    if request.content_type and "multipart/form-data" in request.content_type:
         dados = request.POST
+        arquivo_foto = request.FILES.get("foto")
+    else:
+        try:
+            dados = json.loads(request.body.decode("utf-8"))
+        except Exception:
+            dados = request.POST
+        arquivo_foto = None
+
     pico_id = dados.get("pico_id")
+    esporte = dados.get("esporte", "kite")
     status = dados.get("status", "na_agua")
     texto = (dados.get("texto") or "").strip()
+
     if not pico_id or not texto:
         return JsonResponse({"erro": "Selecione o pico e escreva como está o mar."}, status=400)
+
+    if esporte not in {"kite", "surf", "sup", "natacao"}:
+        esporte = "kite"
     if status not in {"na_agua", "na_areia", "chegando"}:
         status = "na_agua"
-    pico = Pico.objects.filter(id=pico_id, ativo=True).first()
+
+    pico = Pico.objects.filter(id=pico_id, ativo=True).select_related("cidade__estado").first()
     if not pico:
         return JsonResponse({"erro": "Praia/lagoa inválida."}, status=404)
+
+    foto_url = None
+    if arquivo_foto:
+        try:
+            import cloudinary.uploader  # type: ignore
+            upload = cloudinary.uploader.upload(
+                arquivo_foto,
+                folder="swellnow_checkins",
+                transformation=[{"width": 1200, "crop": "limit", "quality": "auto"}],
+            )
+            foto_url = upload.get("secure_url")
+        except Exception as exc:
+            print(f"Erro no upload da foto: {exc}")
+
+    agora_loc = timezone.localtime(timezone.now())
+    hoje_inicio = agora_loc.replace(hour=0, minute=0, second=0, microsecond=0)
+
+    ja_pontuou_hoje = RelatoAoVivo.objects.filter(
+        usuario=request.user,
+        pico=pico,
+        criado_em__gte=hoje_inicio,
+        pontos__gt=0,
+    ).exists()
+
+    is_primeiro = False
+    ganhou_streak = False
+
+    if ja_pontuou_hoje:
+        pontos = 0
+    else:
+        pontos = 15 if foto_url else 10
+
+        ninguem_no_pico_hoje = not RelatoAoVivo.objects.filter(
+            pico=pico,
+            criado_em__gte=hoje_inicio,
+            pontos__gt=0,
+        ).exists()
+        if agora_loc.hour < 9 and ninguem_no_pico_hoje:
+            pontos += 5
+            is_primeiro = True
+
+        ontem_inicio = hoje_inicio - timedelta(days=1)
+        anteontem_inicio = hoje_inicio - timedelta(days=2)
+        semana_inicio = hoje_inicio - timedelta(days=6)
+
+        fez_ontem = RelatoAoVivo.objects.filter(
+            usuario=request.user, criado_em__gte=ontem_inicio, criado_em__lt=hoje_inicio, pontos__gt=0
+        ).exists()
+        fez_anteontem = RelatoAoVivo.objects.filter(
+            usuario=request.user, criado_em__gte=anteontem_inicio, criado_em__lt=ontem_inicio, pontos__gt=0
+        ).exists()
+        ja_ganhou_streak_semana = RelatoAoVivo.objects.filter(
+            usuario=request.user, criado_em__gte=semana_inicio, bonus_streak=True
+        ).exists()
+
+        if fez_ontem and fez_anteontem and not ja_ganhou_streak_semana:
+            pontos += 10
+            ganhou_streak = True
+
     relato = RelatoAoVivo.objects.create(
         usuario=request.user,
         pico=pico,
+        esporte=esporte,
         status=status,
         texto=texto[:240],
+        foto_url=foto_url,
+        pontos=pontos,
+        is_primeiro_da_agua=is_primeiro,
+        bonus_streak=ganhou_streak,
     )
-    return JsonResponse({"ok": True, "relato": _serializar_relato(relato)})
+    return JsonResponse({
+        "ok": True,
+        "pontos_ganhos": pontos,
+        "relato": _serializar_relato(relato, request.user),
+    })
+
+
+@require_POST
+def api_curtir_relato(request, relato_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"erro": "Entre com Google para confirmar relatos."}, status=401)
+
+    relato = RelatoAoVivo.objects.filter(id=relato_id).first()
+    if not relato:
+        return JsonResponse({"erro": "Relato não encontrado."}, status=404)
+
+    if relato.usuario_id == request.user.id:
+        return JsonResponse({"erro": "Você não pode confirmar o próprio relato."}, status=400)
+
+    from .models import CurtidaRelato
+    curtida, criada = CurtidaRelato.objects.get_or_create(relato=relato, usuario=request.user)
+    if criada:
+        RelatoAoVivo.objects.filter(id=relato.id).update(pontos=F("pontos") + 2)
+        curtiu = True
+    else:
+        curtida.delete()
+        RelatoAoVivo.objects.filter(id=relato.id, pontos__gte=2).update(pontos=F("pontos") - 2)
+        curtiu = False
+
+    relato.refresh_from_db()
+    return JsonResponse({
+        "ok": True,
+        "curtiu": curtiu,
+        "curtidas": relato.curtidas.count(),
+        "pontos": relato.pontos,
+    })
+
+
+def api_ranking_riders(request):
+    escopo = request.GET.get("escopo", "estado")
+    estado_sigla = request.GET.get("estado", "CE")
+    cidade_id = request.GET.get("cidade_id")
+    pico_id = request.GET.get("pico_id")
+    esporte = request.GET.get("esporte", "")
+
+    inicio_mes = timezone.localtime(timezone.now()).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    qs = RelatoAoVivo.objects.filter(criado_em__gte=inicio_mes, pontos__gt=0)
+
+    if esporte in {"kite", "surf", "sup", "natacao"}:
+        qs = qs.filter(esporte=esporte)
+
+    if escopo == "pico" and pico_id:
+        qs = qs.filter(pico_id=pico_id)
+    elif escopo == "cidade" and cidade_id:
+        qs = qs.filter(pico__cidade_id=cidade_id)
+    else:
+        qs = qs.filter(pico__cidade__estado__sigla=estado_sigla)
+
+    agregado = (
+        qs.values("usuario_id", "usuario__first_name", "usuario__username")
+        .annotate(
+            total_pontos=Sum("pontos"),
+            total_checkins=Count("id"),
+        )
+        .order_by("-total_pontos", "-total_checkins")[:10]
+    )
+
+    from django.contrib.auth import get_user_model
+    User = get_user_model()
+    usuarios_map = {
+        u.id: u
+        for u in User.objects.filter(id__in=[item["usuario_id"] for item in agregado]).prefetch_related("socialaccount_set")
+    }
+
+    lideres = []
+    for pos, item in enumerate(agregado, start=1):
+        u = usuarios_map.get(item["usuario_id"])
+        nome, avatar = _dados_usuario(u) if u else (item["usuario__first_name"] or "Rider", "")
+        lideres.append({
+            "posicao": pos,
+            "usuario_id": item["usuario_id"],
+            "nome": nome,
+            "inicial": nome[0].upper() if nome else "R",
+            "avatar_url": avatar,
+            "pontos": item["total_pontos"],
+            "sessoes": item["total_checkins"],
+            "is_local_legend": pos == 1,
+        })
+
+    return JsonResponse({"escopo": escopo, "ranking": lideres})

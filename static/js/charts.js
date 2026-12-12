@@ -114,32 +114,161 @@ function inicializarScrubber(pico) {
   atualizarHoraNoHero(0);
 }
 
-function renderizarCheckins(pico) {
+const _elPicosData = document.getElementById("todos-picos-data");
+const TODOS_PICOS_RELATO = _elPicosData ? JSON.parse(_elPicosData.textContent) : [];
+
+function getCookieCSRF(name) {
+  const v = `; ${document.cookie}`;
+  const parts = v.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(";").shift();
+  return "";
+}
+
+function inicializarSelectsRelato(picoPreSelecionadoId) {
+  const selEst = document.getElementById("checkin-estado");
+  const selCid = document.getElementById("checkin-cidade");
+  const selPic = document.getElementById("checkin-pico");
+  if (!selEst || !selCid || !selPic || !TODOS_PICOS_RELATO.length) return;
+
+  const alvo = TODOS_PICOS_RELATO.find(p => p.id === Number(picoPreSelecionadoId)) || TODOS_PICOS_RELATO[0];
+
+  const estadosMap = new Map();
+  TODOS_PICOS_RELATO.forEach(p => estadosMap.set(p.estado_sigla, p.estado_nome));
+  selEst.innerHTML = Array.from(estadosMap.entries())
+    .map(([sigla, nome]) => `<option value="${sigla}">${sigla} — ${nome}</option>`).join("");
+  selEst.value = alvo.estado_sigla;
+
+  function popularCidades(estadoSigla, cidadeSelecionadaId = null) {
+    const cidadesMap = new Map();
+    TODOS_PICOS_RELATO.filter(p => p.estado_sigla === estadoSigla)
+      .forEach(p => cidadesMap.set(p.cidade_id, p.cidade_nome));
+    selCid.innerHTML = Array.from(cidadesMap.entries())
+      .map(([id, nome]) => `<option value="${id}">${nome}</option>`).join("");
+    if (cidadeSelecionadaId && cidadesMap.has(Number(cidadeSelecionadaId))) {
+      selCid.value = String(cidadeSelecionadaId);
+    }
+    popularPicos(selCid.value, cidadeSelecionadaId ? alvo.id : null);
+  }
+
+  function popularPicos(cidadeId, picoSelecionadoId = null) {
+    const lista = TODOS_PICOS_RELATO.filter(p => p.cidade_id === Number(cidadeId));
+    selPic.innerHTML = lista.map(p => `<option value="${p.id}">${p.nome}</option>`).join("");
+    if (picoSelecionadoId && lista.some(p => p.id === Number(picoSelecionadoId))) {
+      selPic.value = String(picoSelecionadoId);
+    }
+  }
+
+  popularCidades(alvo.estado_sigla, alvo.cidade_id);
+  selEst.onchange = () => popularCidades(selEst.value);
+  selCid.onchange = () => popularPicos(selCid.value);
+}
+
+async function renderizarCheckins(pico) {
   const lista = document.getElementById("lista-checkins");
   if (!lista || !pico) return;
-  const chave = `marecerta_checkins_${pico.id}`;
-  const salvos = JSON.parse(localStorage.getItem(chave) || "[]");
+  inicializarSelectsRelato(pico.id);
 
-  const exemplos = [
-    { autor: "Lucas", inicial: "L", tempo: "há 18 min", texto: "Vento lateral gostoso e mar organizado, séries fáceis de pegar" },
-    { autor: "Mariana", inicial: "M", tempo: "há 45 min", texto: "Mar bem tranquilo na entrada, pouca correnteza agora" }
-  ];
+  try {
+    const resp = await fetch(`/api/relatos/?pico_id=${pico.id}`);
+    const data = await resp.json();
+    const relatos = data.relatos || [];
 
-  const exibir = salvos.length > 0 ? salvos : exemplos;
+    if (relatos.length === 0) {
+      lista.innerHTML = `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center space-y-1">
+          <p class="text-slate-600 font-semibold">Nenhum relato nas últimas 6 horas em ${pico.nome}.</p>
+          <p class="text-[11px] text-slate-400">Está na praia ou lagoa agora? Clique em <strong>+ Contar como está</strong> e ajude a galera!</p>
+        </div>`;
+      return;
+    }
 
-  lista.innerHTML = exibir.map(item => `
-    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-700 font-bold flex items-center justify-center text-[11px]">${item.inicial || item.autor[0].toUpperCase()}</span>
-          <strong class="text-slate-800">${item.autor}</strong>
-          <span class="text-[11px] text-slate-400">• ${item.tempo}</span>
-        </div>
-        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Na água</span>
-      </div>
-      <p class="text-slate-600 leading-relaxed">${item.texto}</p>
-    </div>
-  `).join("");
+    lista.innerHTML = relatos.map(item => {
+      const avatarSrc = item.avatar_url || "";
+      const avatar = avatarSrc
+        ? `<img src="${avatarSrc}" alt="${item.autor}" class="w-6 h-6 rounded-full object-cover" referrerpolicy="no-referrer" />`
+        : `<span class="w-6 h-6 rounded-full bg-sky-100 text-[#0284C7] font-bold flex items-center justify-center text-[11px]">${item.inicial}</span>`;
+      const badgeCls = item.status_code === "na_agua"
+        ? "bg-emerald-100 text-emerald-800"
+        : (item.status_code === "na_areia" ? "bg-amber-100 text-amber-800" : "bg-sky-100 text-sky-800");
+      const fotoPicoHtml = item.foto_url
+        ? `<img src="${item.foto_url}" alt="Foto em ${item.pico_nome}" class="w-full max-h-56 object-cover rounded-xl border border-slate-200/80 mt-1" loading="lazy" />`
+        : "";
+      const ptsTag = item.pontos > 0
+        ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-[#0284C7] text-[10px] font-extrabold">+${item.pontos} pts</span>`
+        : "";
+      return `
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              ${avatar}
+              <strong class="text-slate-800 truncate">${item.autor}</strong>
+              <span class="text-[10px] font-bold text-slate-500 bg-white px-1.5 py-0.5 rounded-md border border-slate-200">${item.esporte_label || "Kite"}</span>
+              ${ptsTag}
+              <span class="text-[11px] text-slate-400 shrink-0">• ${item.tempo}</span>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-full ${badgeCls} text-[10px] font-bold">${item.status_label}</span>
+          </div>
+          <p class="text-slate-600 leading-relaxed">${item.texto}</p>
+          ${fotoPicoHtml}
+        </div>`;
+    }).join("");
+  } catch (err) {
+    lista.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">Não foi possível carregar os relatos agora.</p>`;
+  }
+}
+
+let ESCOPO_RANKING_ATUAL = "pico";
+
+async function carregarRankingRiders() {
+  const box = document.getElementById("lista-ranking-riders");
+  if (!box) return;
+
+  const params = new URLSearchParams({ escopo: ESCOPO_RANKING_ATUAL });
+  if (ESCOPO_RANKING_ATUAL === "pico" && picoAtualObj) {
+    params.set("pico_id", picoAtualObj.id);
+  } else if (ESCOPO_RANKING_ATUAL === "cidade" && picoAtualObj && TODOS_PICOS_RELATO.length) {
+    const info = TODOS_PICOS_RELATO.find(p => Number(p.id) === Number(picoAtualObj.id));
+    if (info) params.set("cidade_id", info.cidade_id);
+  } else {
+    const selEstado = document.querySelector('select[name="estado"]');
+    params.set("estado", selEstado ? selEstado.value : "CE");
+  }
+
+  try {
+    const resp = await fetch(`/api/ranking/?${params.toString()}`);
+    const data = await resp.json();
+    const lista = data.ranking || [];
+
+    if (lista.length === 0) {
+      box.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200">Nenhum check-in pontuado neste filtro ainda. Seja o 1º Local Legend!</p>`;
+      return;
+    }
+
+    box.innerHTML = lista.map(r => {
+      const avatar = r.avatar_url
+        ? `<img src="${r.avatar_url}" alt="${r.nome}" class="w-7 h-7 rounded-full object-cover" referrerpolicy="no-referrer" />`
+        : `<span class="w-7 h-7 rounded-full bg-sky-100 text-[#0284C7] font-bold flex items-center justify-center text-xs">${r.inicial}</span>`;
+      const coroa = r.is_local_legend
+        ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">👑 Local Legend</span>`
+        : `<span class="text-[11px] font-bold text-slate-400 w-5 text-center">#${r.posicao}</span>`;
+      return `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl ${r.is_local_legend ? "bg-amber-50/60 border border-amber-200/80" : "bg-slate-50 border border-slate-200/70"}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${avatar}
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <strong class="text-slate-800 truncate">${r.nome}</strong>
+                ${coroa}
+              </div>
+              <span class="text-[11px] text-slate-400">${r.sessoes} ${r.sessoes === 1 ? "sessão" : "sessões"} nos últimos 30d</span>
+            </div>
+          </div>
+          <span class="shrink-0 px-2.5 py-1 rounded-full bg-[#082F49] text-white text-[11px] font-extrabold">${r.pontos} pts</span>
+        </div>`;
+    }).join("");
+  } catch (err) {
+    box.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">Erro ao carregar ranking.</p>`;
+  }
 }
 
 function renderizarGraficos(pico) {
@@ -152,6 +281,7 @@ function renderizarGraficos(pico) {
 
   inicializarScrubber(pico);
   renderizarCheckins(pico);
+  carregarRankingRiders();
 
   // Setas direcionais com rótulos humanos ("De lado", "Pra fora", "Pra praia")
   const arrowsRow = document.getElementById("wind-arrows-row");
@@ -313,21 +443,74 @@ if (btnAbrirForm && formCheckinBox) {
   btnAbrirForm.addEventListener("click", () => formCheckinBox.classList.toggle("hidden"));
 }
 
-const btnCheckin = document.getElementById("btn-enviar-checkin");
-if (btnCheckin) {
-  btnCheckin.addEventListener("click", () => {
-    if (!picoAtualObj) return;
-    const autor = document.getElementById("checkin-autor").value.trim() || "Praticante";
-    const texto = document.getElementById("checkin-texto").value.trim();
-    if (!texto) return;
-
-    const chave = `marecerta_checkins_${picoAtualObj.id}`;
-    const salvos = JSON.parse(localStorage.getItem(chave) || "[]");
-    salvos.unshift({ autor, inicial: autor[0].toUpperCase(), tempo: "agora mesmo", texto });
-    localStorage.setItem(chave, JSON.stringify(salvos.slice(0, 10)));
-
-    document.getElementById("checkin-texto").value = "";
-    formCheckinBox.classList.add("hidden");
-    renderizarCheckins(picoAtualObj);
+const inputFotoCheckin = document.getElementById("checkin-foto");
+if (inputFotoCheckin) {
+  inputFotoCheckin.addEventListener("change", () => {
+    const labelNome = document.getElementById("checkin-foto-nome");
+    if (labelNome) {
+      labelNome.innerText = inputFotoCheckin.files[0] ? inputFotoCheckin.files[0].name : "";
+    }
   });
 }
+
+const btnCheckin = document.getElementById("btn-enviar-checkin");
+if (btnCheckin) {
+  btnCheckin.addEventListener("click", async () => {
+    const picoSelect = document.getElementById("checkin-pico");
+    const esporteSelect = document.getElementById("checkin-esporte");
+    const statusSelect = document.getElementById("checkin-status");
+    const textoInput = document.getElementById("checkin-texto");
+    const fotoInput = document.getElementById("checkin-foto");
+
+    const picoId = picoSelect ? picoSelect.value : (picoAtualObj && picoAtualObj.id);
+    const texto = textoInput ? textoInput.value.trim() : "";
+    if (!picoId || !texto) return;
+
+    const formData = new FormData();
+    formData.append("pico_id", picoId);
+    formData.append("esporte", esporteSelect ? esporteSelect.value : "kite");
+    formData.append("status", statusSelect ? statusSelect.value : "na_agua");
+    formData.append("texto", texto);
+    if (fotoInput && fotoInput.files && fotoInput.files[0]) {
+      formData.append("foto", fotoInput.files[0]);
+    }
+
+    btnCheckin.disabled = true;
+    btnCheckin.innerText = "Enviando check-in...";
+    try {
+      const resp = await fetch("/api/relatos/criar/", {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": getCookieCSRF("csrftoken"),
+        },
+        body: formData,
+      });
+      if (resp.ok) {
+        textoInput.value = "";
+        if (fotoInput) fotoInput.value = "";
+        const nomeFotoEl = document.getElementById("checkin-foto-nome");
+        if (nomeFotoEl) nomeFotoEl.innerText = "";
+        formCheckinBox.classList.add("hidden");
+        if (picoAtualObj) renderizarCheckins(picoAtualObj);
+        carregarRankingRiders();
+      }
+    } finally {
+      btnCheckin.disabled = false;
+      btnCheckin.innerText = "Fazer Check-in (+10 pts)";
+    }
+  });
+}
+
+document.querySelectorAll(".rank-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    ESCOPO_RANKING_ATUAL = btn.getAttribute("data-rank-escopo") || "pico";
+    document.querySelectorAll(".rank-tab").forEach(b => {
+      const ativo = b === btn;
+      b.classList.toggle("bg-white", ativo);
+      b.classList.toggle("text-slate-800", ativo);
+      b.classList.toggle("shadow-2xs", ativo);
+      b.classList.toggle("text-slate-500", !ativo);
+    });
+    carregarRankingRiders();
+  });
+});
