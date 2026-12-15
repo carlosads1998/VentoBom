@@ -2202,3 +2202,42 @@
 })();
 </script>
 <!-- UNIFICACAO_DESK_MOB_FIM -->
+<!-- CHECKIN_MOB_BIND_INICIO -->
+<script>
+(function() {
+  function acionarCheckinMobile(ev) {
+    const alvo = ev && ev.target ? ev.target.closest("[data-checkin], [id*='checkin' i], [class*='checkin' i], button, a") : null;
+    if (!alvo) return;
+    const texto = (alvo.textContent || "").toLowerCase();
+    const idCls = ((alvo.id || "") + " " + (typeof alvo.className === "string" ? alvo.className : "")).toLowerCase();
+    if (!/check[-_]?in/.test(texto) && !/check[-_]?in/.test(idCls) && !alvo.hasAttribute("data-checkin")) return;
+
+    const selPico = document.getElementById("mob-checkin-pico") || document.getElementById("desk-3col-tel-pico");
+    const picoId = selPico ? selPico.value : "54";
+    const modal = document.getElementById("mob-checkin-modal") || document.getElementById("modal-checkin") || document.querySelector("[data-checkin-modal]");
+
+    if (modal) {
+      ev.preventDefault();
+      modal.classList.remove("hidden");
+      modal.style.display = "block";
+      const inputPico = modal.querySelector("[name='pico'], [name='pico_id'], #checkin-pico-id");
+      if (inputPico && picoId) inputPico.value = picoId;
+      return;
+    }
+
+    if (typeof window.abrirModalCheckin === "function") {
+      ev.preventDefault();
+      window.abrirModalCheckin(picoId);
+      return;
+    }
+
+    if (typeof window.realizarCheckin === "function") {
+      ev.preventDefault();
+      window.realizarCheckin(picoId);
+    }
+  }
+
+  document.addEventListener("click", acionarCheckinMobile, true);
+})();
+</script>
+<!-- CHECKIN_MOB_BIND_FIM -->
