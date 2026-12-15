@@ -1,0 +1,55 @@
+{% load socialaccount %}
+<header class="sticky top-0 z-30 bg-[#07131a]/95 backdrop-blur-md border-b border-white/10 px-4 py-3">
+  <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+    <a href="/" class="flex items-center gap-2.5 min-w-0 group">
+      <div class="w-9 h-9 rounded-full bg-sky-500/15 border border-emerald-400/40 flex items-center justify-center shrink-0 shadow-xs">
+        <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 14c3-4 6-4 9 0s6 4 11-1"/>
+          <path d="M3 18c3-3 6-3 9 0s6 3 9-1"/>
+          <path d="M14 5l5 2-2 5"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="text-base font-black tracking-tight text-white leading-none">
+          Swell<span class="text-emerald-400">Now</span>
+        </div>
+        <p class="text-[11px] font-medium text-slate-400 truncate mt-1">
+          {{ subtitulo|default:"Feed & Comunidade" }}
+        </p>
+      </div>
+    </a>
+
+    {% if user.is_authenticated %}
+      <div class="shrink-0 flex items-center gap-2.5">
+        <div class="relative shrink-0">
+          {% with conta_social=user.socialaccount_set.first %}
+            {% if conta_social and conta_social.get_avatar_url %}
+              <img src="{{ conta_social.get_avatar_url }}" alt="{{ user.first_name|default:user.username }}"
+                   class="w-9 h-9 rounded-full object-cover border border-white/20" />
+            {% else %}
+              <div class="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-extrabold text-xs flex items-center justify-center uppercase">
+                {{ user.first_name|default:user.username|slice:":1" }}
+              </div>
+            {% endif %}
+          {% endwith %}
+          <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#07131a]"></span>
+        </div>
+        <div class="flex flex-col items-start">
+          <span class="text-xs font-extrabold text-white leading-tight max-w-[96px] truncate">
+            {{ user.first_name|default:user.username }}
+          </span>
+          <a href="/accounts/logout/"
+             class="mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/5 hover:bg-rose-500/20 border border-white/10 text-[10px] font-semibold text-slate-300 hover:text-rose-300 transition">
+            <span>↪</span>
+            <span>Sair</span>
+          </a>
+        </div>
+      </div>
+    {% else %}
+      <a href="{% provider_login_url 'google' next=request.get_full_path %}"
+         class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-xs transition">
+        <span>Entrar</span>
+      </a>
+    {% endif %}
+  </div>
+</header>

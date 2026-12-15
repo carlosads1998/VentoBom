@@ -1,0 +1,417 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Previsão por Estado, Cidade e Pico — SwellNow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-white antialiased pb-24">
+  {% include "monitor/partials/header_app.html" with subtitulo="Previsão & Condições" %}
+
+  <main class="max-w-6xl mx-auto px-3.5 py-4 space-y-3.5">
+    <form method="get" id="form-previsao" class="bg-slate-900 border border-white/10 rounded-2xl p-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+      <div>
+        <label class="block text-[10px] font-bold text-slate-400 mb-1">Estado</label>
+        <select name="estado" id="sel-estado" onchange="aoMudarEstado(this.form)" class="w-full px-2.5 py-2 rounded-xl bg-slate-800 border border-white/15 text-xs font-semibold text-white">
+          <option value="">Selecione...</option>
+          {% for est in estados %}
+            <option value="{{ est.sigla }}" {% if est.sigla == estado_selecionado %}selected{% endif %}>{{ est.sigla }} — {{ est.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-[10px] font-bold text-slate-400 mb-1">Cidade</label>
+        <select name="cidade" id="sel-cidade" onchange="aoMudarCidade(this.form)" class="w-full px-2.5 py-2 rounded-xl bg-slate-800 border border-white/15 text-xs font-semibold text-white">
+          <option value="">Todas as cidades</option>
+          {% for cid in cidades %}
+            <option value="{{ cid.id }}" {% if cid.id == cidade_selecionada %}selected{% endif %}>{{ cid.rotulo }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-[10px] font-bold text-slate-400 mb-1">Pico</label>
+        <select name="pico" id="sel-pico" onchange="this.form.submit()" class="w-full px-2.5 py-2 rounded-xl bg-slate-800 border border-white/15 text-xs font-semibold text-white">
+          <option value="">Selecione o pico</option>
+          {% for p in picos %}
+            <option value="{{ p.id }}" {% if p.id|stringformat:"s" == pico_selecionado|stringformat:"s" %}selected{% endif %}>{{ p.nome }}{% if p.cidade %} ({{ p.cidade }}){% endif %}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-[10px] font-bold text-slate-400 mb-1">Modalidade</label>
+        <select name="esporte" id="sel-esporte" onchange="this.form.submit()" class="w-full px-2.5 py-2 rounded-xl bg-slate-800 border border-white/15 text-xs font-semibold text-white">
+          {% for cod, rotulo in esportes %}
+            <option value="{{ cod }}" {% if cod == esporte_selecionado %}selected{% endif %}>{{ rotulo }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-400 mb-1">Dia</label>
+        <select name="dia" id="sel-dia" onchange="if(this.value) window.location.href=this.value" class="w-full px-2.5 py-2 rounded-xl bg-slate-800 border border-white/15 text-xs font-semibold text-white">
+          {% for d in dias_opcoes %}
+            <option value="?estado={{ estado_selecionado|urlencode }}&cidade={{ cidade_selecionada|urlencode }}&pico={{ pico_selecionado|urlencode }}&esporte={{ esporte_selecionado|urlencode }}&dia={{ d.valor|urlencode }}" {% if d.valor == dia_selecionado %}selected{% endif %}>{{ d.rotulo }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </form>
+
+    {% if pico_ativo %}
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px] font-bold">
+        <button type="button" data-secao="todas" onclick="filtrarSecao('todas')" class="sec-chip px-3 py-1.5 rounded-full bg-emerald-500 text-slate-950 shrink-0">Todas as secções</button>
+        <button type="button" data-secao="ondas" onclick="filtrarSecao('ondas')" class="sec-chip px-3 py-1.5 rounded-full bg-slate-800 text-slate-200 border border-white/10 shrink-0">🌊 Altura das ondas</button>
+        <button type="button" data-secao="vento" onclick="filtrarSecao('vento')" class="sec-chip px-3 py-1.5 rounded-full bg-slate-800 text-slate-200 border border-white/10 shrink-0">💨 Vento &amp; rajadas</button>
+        <button type="button" data-secao="energia" onclick="filtrarSecao('energia')" class="sec-chip px-3 py-1.5 rounded-full bg-slate-800 text-slate-200 border border-white/10 shrink-0">⚡ Energia &amp; período</button>
+        <button type="button" data-secao="mare" onclick="filtrarSecao('mare')" class="sec-chip px-3 py-1.5 rounded-full bg-slate-800 text-slate-200 border border-white/10 shrink-0">📈 Tabela de marés</button>
+      </div>
+
+      <div class="bg-slate-900 border border-white/10 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">{{ pico_ativo.estado_sigla }} • {{ pico_ativo.cidade }} • {{ esporte_label }}</span>
+          <h2 class="text-base font-black text-white truncate">{{ pico_ativo.nome }}</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-2">{{ pico_ativo.observacao }}</p>
+        </div>
+        <div class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-right shrink-0">
+          <div class="text-base font-black text-emerald-300">{{ pico_ativo.nota }}/10</div>
+          <div class="text-[10px] font-bold uppercase text-emerald-200">{{ pico_ativo.status_texto }}</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <section id="card-ondas" class="bg-slate-900 border border-white/10 rounded-2xl p-3.5 flex flex-col justify-between space-y-2.5">
+          <div>
+            <div class="text-[10px] font-black uppercase tracking-wider text-slate-400">Altura das ondas</div>
+            <div id="ondas-resumo" class="text-xs font-extrabold text-white mt-1"></div>
+          </div>
+          <div id="grafico-ondas" class="w-full"></div>
+        </section>
+
+        <section id="card-vento" class="bg-slate-900 border border-white/10 rounded-2xl p-3.5 flex flex-col justify-between space-y-2.5">
+          <div>
+            <div class="text-[10px] font-black uppercase tracking-wider text-slate-400">Vento &amp; rajadas</div>
+            <div id="vento-resumo" class="text-xs font-extrabold text-white mt-1"></div>
+            <div class="flex items-center gap-3 mt-1 text-[10px] text-slate-300">
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-sky-500 inline-block"></span>Vento constante</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-amber-400 inline-block"></span>Rajadas</span>
+            </div>
+          </div>
+          <div id="grafico-vento" class="w-full"></div>
+        </section>
+
+        <section id="card-energia" class="bg-slate-900 border border-white/10 rounded-2xl p-3.5 flex flex-col justify-between space-y-2.5">
+          <div>
+            <div class="text-[10px] font-black uppercase tracking-wider text-slate-400">Energia &amp; período</div>
+            <div id="energia-titulo" class="text-xs font-extrabold text-white mt-1"></div>
+          </div>
+          <div id="grafico-energia" class="w-full space-y-2.5"></div>
+        </section>
+
+        <section id="card-mare" class="bg-slate-900 border border-white/10 rounded-2xl p-3.5 flex flex-col justify-between space-y-2.5">
+          <div>
+            <div id="mare-cabecalho" class="text-[10px] font-black uppercase tracking-wider text-slate-400">Tabela de marés</div>
+            <div id="mare-resumo" class="text-xs font-extrabold text-white mt-1"></div>
+          </div>
+          <div id="grafico-mare" class="w-full space-y-2.5"></div>
+        </section>
+      </div>
+    {% else %}
+      <div class="p-4 rounded-2xl bg-slate-900 border border-white/10 text-xs text-slate-300">
+        Escolha um <strong>Estado</strong>, <strong>Cidade</strong> e <strong>Pico</strong> acima para carregar todos os gráficos e indicadores técnicos.
+      </div>
+    {% endif %}
+  </main>
+
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur border-t border-white/10 grid grid-cols-4 text-[11px] font-bold">
+    <a href="/" class="py-2.5 flex flex-col items-center justify-center text-slate-400 hover:text-white"><span>📱</span><span>Feed</span></a>
+    <a href="/previsao/" class="py-2.5 flex flex-col items-center justify-center text-emerald-400"><span>🌊</span><span>Previsão</span></a>
+    <a href="/#comunidade" class="py-2.5 flex flex-col items-center justify-center text-slate-400 hover:text-white"><span>🏄</span><span>Comunidade</span></a>
+    <a href="/ranking/" class="py-2.5 flex flex-col items-center justify-center text-slate-400 hover:text-white"><span>🏆</span><span>Ranking</span></a>
+  </nav>
+
+  <script>
+    function aoMudarEstado(form) {
+      const cid = document.getElementById("sel-cidade");
+      const pic = document.getElementById("sel-pico");
+      if (cid) cid.value = "";
+      if (pic) pic.value = "";
+      form.submit();
+    }
+    function aoMudarCidade(form) {
+      const pic = document.getElementById("sel-pico");
+      if (pic) pic.value = "";
+      form.submit();
+    }
+
+    function filtrarSecao(secao) {
+      const mapa = {
+        ondas: "card-ondas",
+        vento: "card-vento",
+        energia: "card-energia",
+        mare: "card-mare",
+      };
+      document.querySelectorAll(".sec-chip").forEach(btn => {
+        const ativo = btn.dataset.secao === secao;
+        btn.className = ativo
+          ? "sec-chip px-3 py-1.5 rounded-full bg-emerald-500 text-slate-950 shrink-0"
+          : "sec-chip px-3 py-1.5 rounded-full bg-slate-800 text-slate-200 border border-white/10 shrink-0";
+      });
+      Object.entries(mapa).forEach(([chave, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.display = (secao === "todas" || secao === chave) ? "" : "none";
+      });
+    }
+
+    (function renderizarGraficosCompletos() {
+      const serie = {{ serie_horaria_json|safe }};
+      const esporte = "{{ esporte_selecionado|escapejs }}";
+      const ehLagoa = {{ eh_lagoa|yesno:"true,false" }};
+      if (!Array.isArray(serie) || !serie.length) return;
+
+      const fatia = serie.slice(0, 8);
+
+      // 1. ALTURA DAS ONDAS
+      const ondasResumo = document.getElementById("ondas-resumo");
+      const ondasBox = document.getElementById("grafico-ondas");
+      const maxOnda = Math.max(...fatia.map(d => Number(d.onda) || 0), 0);
+      if (ondasResumo) {
+        ondasResumo.textContent = maxOnda <= 0.05
+          ? "Água lisa • Sem ondas (Flatwater)"
+          : `Ondulação até ${maxOnda.toFixed(2)} m • ${esporte.toUpperCase()}`;
+      }
+      if (ondasBox) {
+        const w = 320, h = 150, pl = 28, pr = 10, pt = 14, pb = 22;
+        const pw = w - pl - pr, ph = h - pt - pb;
+        const escalaMax = Math.max(2.0, Math.ceil(maxOnda * 1.25 * 10) / 10);
+        const pts = fatia.map((d, i) => {
+          const val = Number(d.onda) || 0;
+          const x = pl + (fatia.length === 1 ? pw / 2 : (i / (fatia.length - 1)) * pw);
+          const y = pt + ph - (val / escalaMax) * ph;
+          return { x, y, val, hora: d.hora };
+        });
+        const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+        const ticksY = [0, 0.4, 0.8, 1.2, 1.6, 2.0].filter(v => v <= escalaMax + 0.01);
+        const gridY = ticksY.map(v => {
+          const yy = pt + ph - (v / escalaMax) * ph;
+          return `<line x1="${pl}" y1="${yy.toFixed(1)}" x2="${w - pr}" y2="${yy.toFixed(1)}" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+                  <text x="${pl - 5}" y="${(yy + 3).toFixed(1)}" fill="#94a3b8" font-size="8.5" text-anchor="end">${v.toFixed(1).replace(".", ",")}</text>`;
+        }).join("");
+        const labelsX = pts.map(p => `<text x="${p.x.toFixed(1)}" y="${h - 5}" fill="#94a3b8" font-size="8.5" text-anchor="middle">${p.hora}</text>`).join("");
+        const dots = maxOnda > 0.05 ? pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="#34d399" />`).join("") : "";
+        const line = maxOnda > 0.05 ? `<polyline fill="none" stroke="#34d399" stroke-width="2.2" points="${poly}" />` : "";
+        ondasBox.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto">${gridY}${line}${dots}${labelsX}</svg>`;
+      }
+
+      // 2. VENTO & RAJADAS
+      const ventoResumo = document.getElementById("vento-resumo");
+      const ventoBox = document.getElementById("grafico-vento");
+      const ultimo = fatia[fatia.length - 1] || {};
+      if (ventoResumo) {
+        ventoResumo.textContent = `${Number(ultimo.vento || 0).toFixed(0)} km/h (rajadas ${Number(ultimo.rajada || 0).toFixed(0)} km/h)`;
+      }
+      if (ventoBox) {
+        const w = 320, h = 150, pl = 24, pr = 8, pt = 12, pb = 20;
+        const pw = w - pl - pr, ph = h - pt - pb;
+        const maxV = Math.max(...fatia.map(d => Math.max(Number(d.vento) || 0, Number(d.rajada) || 0)), 35);
+        const topV = Math.ceil(maxV / 5) * 5;
+        const slotW = pw / fatia.length;
+        const barW = Math.min(16, slotW * 0.56);
+
+        const barrasSvg = fatia.map((d, i) => {
+          const vBase = Number(d.vento) || 0;
+          const vRaj = Math.max(vBase, Number(d.rajada) || vBase);
+          const xCenter = pl + i * slotW + slotW / 2;
+          const xLeft = xCenter - barW / 2;
+
+          const hRaj = (vRaj / topV) * ph;
+          const hBase = (vBase / topV) * ph;
+          const yRaj = pt + ph - hRaj;
+          const yBase = pt + ph - hBase;
+
+          return `
+            <rect x="${xLeft.toFixed(1)}" y="${yRaj.toFixed(1)}" width="${barW.toFixed(1)}" height="${hRaj.toFixed(1)}" rx="2" fill="#fbbf24" />
+            <rect x="${xLeft.toFixed(1)}" y="${yBase.toFixed(1)}" width="${barW.toFixed(1)}" height="${hBase.toFixed(1)}" rx="2" fill="#0284c7" />
+            <text x="${xCenter.toFixed(1)}" y="${h - 4}" fill="#94a3b8" font-size="8.5" text-anchor="middle">${d.hora}</text>
+          `;
+        }).join("");
+
+        const yTicks = [0, 5, 10, 15, 20, 25, 30, 35].filter(v => v <= topV).map(v => {
+          const yy = pt + ph - (v / topV) * ph;
+          return `<line x1="${pl}" y1="${yy.toFixed(1)}" x2="${w - pr}" y2="${yy.toFixed(1)}" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
+                  <text x="${pl - 4}" y="${(yy + 3).toFixed(1)}" fill="#94a3b8" font-size="8" text-anchor="end">${v}</text>`;
+        }).join("");
+
+        const direcoesHtml = `
+          <div class="grid grid-cols-8 gap-0.5 pt-2 border-t border-white/10 text-center text-[9px] text-slate-300">
+            ${fatia.map(d => `<div><div>↑</div><div class="font-bold">${d.dir || "NE"}</div><div class="text-slate-400">${Math.round(Number(d.vento) || 0)}</div></div>`).join("")}
+          </div>
+        `;
+
+        ventoBox.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto">${yTicks}${barrasSvg}</svg>${direcoesHtml}`;
+      }
+
+      // 3. ENERGIA & PERIODO
+      const energiaTitulo = document.getElementById("energia-titulo");
+      const energiaBox = document.getElementById("grafico-energia");
+      const maxPeriodo = Math.max(...fatia.map(d => Number(d.periodo) || 0), 0);
+      const ventoMedio = fatia.reduce((acc, d) => acc + (Number(d.vento) || 0), 0) / fatia.length;
+
+      let pctPos = 15;
+      let badgeTxt = "Flatwater";
+      let descCaixaTitulo = "Superfície tranquila";
+      let descCaixaTexto = "Condição leve para entrada na água.";
+
+      if (esporte === "kite") {
+        pctPos = Math.min(92, Math.max(12, ((ventoMedio - 8) / 22) * 100));
+        badgeTxt = ventoMedio >= 18 ? "Vento Forte" : "Vento Ativo";
+        descCaixaTitulo = `${ehLagoa ? "Lagoa • Foco em vento" : "Mar • Foco em vento"}`;
+        descCaixaTexto = `Vento médio de ${ventoMedio.toFixed(1)} km/h na janela analisada.`;
+      } else if (maxOnda <= 0.05) {
+        pctPos = 12;
+        badgeTxt = "Flatwater";
+        descCaixaTitulo = ehLagoa ? "Lagoa de água doce • Foco em vento" : "Água lisa sem swell";
+        descCaixaTexto = ehLagoa
+          ? "Água lisa na lagoa sem rebentação de swell."
+          : "Superfície plana sem ondas significativas no período.";
+      } else {
+        pctPos = Math.min(92, Math.max(18, ((maxOnda * 0.55 + maxPeriodo * 0.04) / 1.8) * 100));
+        badgeTxt = maxOnda >= 1.5 ? "Energia Alta" : "Moderada";
+        descCaixaTitulo = `Período até ${maxPeriodo}s • Swell ${maxOnda.toFixed(2)} m`;
+        descCaixaTexto = `Avalie séries e correnteza antes de cair para ${esporte.toUpperCase()}.`;
+      }
+
+      if (energiaTitulo) {
+        energiaTitulo.textContent = maxOnda <= 0.05 && esporte !== "kite"
+          ? "Superfície plana sem ondas (Flatwater)"
+          : `${badgeTxt} • ${esporte.toUpperCase()}`;
+      }
+      if (energiaBox) {
+        energiaBox.innerHTML = `
+          <div class="text-center">
+            <span class="inline-block px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30 text-[11px] font-extrabold">${badgeTxt}</span>
+          </div>
+          <div class="relative pt-2">
+            <div class="h-2.5 w-full rounded-full" style="background: linear-gradient(90deg, #22c55e 0%, #eab308 55%, #ef4444 100%);"></div>
+            <div class="w-4 h-4 rounded-full bg-slate-900 border-2 border-white shadow absolute top-1.5 -translate-x-1/2" style="left: ${pctPos.toFixed(1)}%;"></div>
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-400">
+            <span><strong class="text-slate-200 block">Fraca</strong>(fácil)</span>
+            <span class="text-center"><strong class="text-slate-200 block">Moderada</strong></span>
+            <span class="text-right"><strong class="text-slate-200 block">Pesada</strong>(cuidado)</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-800/80 border border-white/10 text-center space-y-0.5">
+            <div class="text-xs font-extrabold text-sky-300">${descCaixaTitulo}</div>
+            <div class="text-[11px] text-slate-300">${descCaixaTexto}</div>
+          </div>
+        `;
+      }
+
+      // 4. TABELA DE MARES / AMBIENTE DA LAGOA
+      const mareCab = document.getElementById("mare-cabecalho");
+      const mareResumo = document.getElementById("mare-resumo");
+      const mareBox = document.getElementById("grafico-mare");
+
+      if (ehLagoa) {
+        if (mareCab) mareCab.textContent = "Ambiente da lagoa";
+        if (mareResumo) mareResumo.textContent = "Água doce • Sem variação de maré oceânica";
+        if (mareBox) {
+          const w = 320, h = 130, pl = 26, pr = 10, pt = 14, pb = 24;
+          const pw = w - pl - pr, ph = h - pt - pb;
+          const pts = fatia.map((d, i) => {
+            const x = pl + (fatia.length === 1 ? pw / 2 : (i / (fatia.length - 1)) * pw);
+            const y = pt + ph;
+            return { x, y, hora: d.hora };
+          });
+          const ticks = [0, 0.5, 1.0, 1.5, 2.0, 2.5].map(v => {
+            const yy = pt + ph - (v / 2.5) * ph;
+            return `<line x1="${pl}" y1="${yy.toFixed(1)}" x2="${w - pr}" y2="${yy.toFixed(1)}" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+                    <text x="${pl - 4}" y="${(yy + 3).toFixed(1)}" fill="#94a3b8" font-size="8" text-anchor="end">${v.toString().replace(".", ",")}</text>`;
+          }).join("");
+          const dotsX = pts.map(p => `
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="#f97316" />
+            <text x="${p.x.toFixed(1)}" y="${h - 5}" fill="#94a3b8" font-size="8" text-anchor="middle">0.0m</text>
+          `).join("");
+          mareBox.innerHTML = `
+            <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto">
+              ${ticks}
+              <line x1="${pl}" y1="${(pt + ph).toFixed(1)}" x2="${w - pr}" y2="${(pt + ph).toFixed(1)}" stroke="#f97316" stroke-width="2" />
+              ${dotsX}
+            </svg>
+            <div class="p-2.5 rounded-xl bg-slate-800/80 border border-white/10 text-center">
+              <div class="text-[10px] text-slate-400">Melhor hora para entrar:</div>
+              <div class="text-xs font-black text-white mt-0.5">Melhor horário: 12:00 – 14:00</div>
+            </div>
+          `;
+        }
+      } else {
+        if (mareCab) mareCab.textContent = "Tabela de marés";
+        const valsMare = fatia.map(d => Number(d.mare) || 0);
+        const minMare = Math.min(...valsMare, 0);
+        const maxMare = Math.max(...valsMare, 0.2);
+        const spanMare = Math.max(0.4, (maxMare - minMare) * 1.45);
+        const baseEscala = Math.max(0, minMare - spanMare * 0.15);
+        const topoEscala = baseEscala + spanMare;
+
+        if (mareResumo) mareResumo.textContent = `Maré de ${minMare.toFixed(2)} m a ${maxMare.toFixed(2)} m`;
+        if (mareBox) {
+          const w = 320, h = 135, pl = 30, pr = 10, pt = 18, pb = 22;
+          const pw = w - pl - pr, ph = h - pt - pb;
+          const pts = fatia.map((d, i) => {
+            const val = Number(d.mare) || 0;
+            const x = pl + (fatia.length === 1 ? pw / 2 : (i / (fatia.length - 1)) * pw);
+            const norm = Math.min(1, Math.max(0, (val - baseEscala) / (topoEscala - baseEscala)));
+            const y = pt + ph - norm * ph;
+            return { x, y, val, hora: d.hora };
+          });
+          const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+          const labelsX = pts.map(p => `<text x="${p.x.toFixed(1)}" y="${h - 5}" fill="#94a3b8" font-size="8.5" text-anchor="middle">${p.hora}</text>`).join("");
+          const dots = pts.map(p => `
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#38bdf8" />
+            <text x="${p.x.toFixed(1)}" y="${Math.max(10, p.y - 6).toFixed(1)}" fill="#bae6fd" font-size="7.5" text-anchor="middle">${p.val.toFixed(1)}</text>
+          `).join("");
+          mareBox.innerHTML = `
+            <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto">
+              <line x1="${pl}" y1="${(pt + ph).toFixed(1)}" x2="${w - pr}" y2="${(pt + ph).toFixed(1)}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+              <line x1="${pl}" y1="${pt.toFixed(1)}" x2="${w - pr}" y2="${pt.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+              <text x="${pl - 4}" y="${(pt + 4).toFixed(1)}" fill="#94a3b8" font-size="8" text-anchor="end">${topoEscala.toFixed(1)}</text>
+              <text x="${pl - 4}" y="${(pt + ph + 3).toFixed(1)}" fill="#94a3b8" font-size="8" text-anchor="end">${baseEscala.toFixed(1)}</text>
+              <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${poly}" />
+              ${dots}
+              ${labelsX}
+            </svg>
+            <div class="p-2.5 rounded-xl bg-slate-800/80 border border-white/10 text-center">
+              <div class="text-[10px] text-slate-400">Janela de referência:</div>
+              <div class="text-xs font-black text-white mt-0.5">Melhor horário: 07:00 – 10:00</div>
+            </div>
+          `;
+        }
+      }
+    })();
+  </script>
+<nav id="sn-shared-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#07131a]/95 backdrop-blur-md border-t border-white/10 px-2 py-1.5 flex items-center justify-around shadow-lg">
+      <a href="/previsao/" class="flex flex-col items-center gap-0.5 px-3 py-1 text-emerald-400 font-extrabold text-[11px] transition">
+        <span class="text-lg leading-none">≋</span>
+        <span>Previsão</span>
+      </a>
+      <a href="/" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-400 hover:text-emerald-400 font-bold text-[11px] transition">
+        <span class="text-lg leading-none">💬</span>
+        <span>Feed</span>
+      </a>
+      <a href="/ranking/" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-400 hover:text-emerald-400 font-bold text-[11px] transition">
+        <span class="text-lg leading-none">🏆</span>
+        <span>Ranking</span>
+      </a>
+    </nav>
+
+<style id="swellnow-nav-desk-hide">
+@media (min-width: 1024px) {
+  #mob-bottom-nav { display: none !important; }
+}
+</style>
+
+</body>
+</html>

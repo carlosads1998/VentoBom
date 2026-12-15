@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SwellNow">
+  <circle cx="30" cy="34" r="21" fill="none" stroke="#0284C7" stroke-width="4.5"/>
+  <path d="M12 37c5-6 12-7 18-3 4 2.6 8 2.2 12-1.5v9.5H12V37z" fill="#0284C7"/>
+  <path d="M13 42c6 3.5 14 3.5 22-1 4-2.2 8-2.2 12 0" fill="none" stroke="#082F49" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Marcas cardeais da bússola -->
+  <line x1="30" y1="8" x2="30" y2="13" stroke="#082F49" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="30" y1="55" x2="30" y2="60" stroke="#082F49" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="4" y1="34" x2="9" y2="34" stroke="#082F49" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="51" y1="34" x2="56" y2="34" stroke="#082F49" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Seta de vento/rumo em verde -->
+  <polygon points="36,22 55,11 46,30 42,24" fill="#10B981"/>
+</svg>
