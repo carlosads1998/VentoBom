@@ -96,4 +96,4 @@ for uf, nome_uf, nome_cid, nome_pico, lat, lon, ang in PICOS_INICIAIS:
     else:
         Pico.objects.create(cidade=cid, nome=nome_pico, latitude=lat, longitude=lon, angulo_costa=ang, ativo=True)
 
-print(f"Seed sincronizado com {len(tuplas)} picos ativos do banco local.")
+print(f"Seed sincronizado com {len(PICOS_INICIAIS)} picos ativos do banco local.")
