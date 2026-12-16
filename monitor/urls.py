@@ -13,4 +13,5 @@ urlpatterns = [
     path("feed/", views.feed_tarefas, name="feed"),
     path("tarefas/<int:tarefa_id>/concluir/", views.concluir_tarefa, name="concluir_tarefa"),
     path("rankings/", views.rankings_view, name="rankings"),
+    path("cron/atualizar/", views.cron_atualizar_previsoes, name="cron_atualizar"),
 ]

@@ -1,3 +1,4 @@
+import os
 from datetime import datetime, timedelta
 from urllib.parse import urlencode
 
@@ -5,10 +6,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
+from django.core.management import call_command
 from django.db.models import Count, Sum
+from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.http import require_GET
 
 from monitor.models import (
     CheckIn,
@@ -526,3 +530,23 @@ def rankings_view(request):
         "modalidades_opcoes": list(CheckIn.MODALIDADE_CHOICES),
     }
     return render(request, "monitor/rankings.html", contexto)
+
+
+@require_GET
+def cron_atualizar_previsoes(request):
+    token_esperado = os.getenv("CRON_TOKEN", "vento2026").strip()
+    token_recebido = (request.GET.get("token") or "").strip()
+
+    if not token_esperado or token_recebido != token_esperado:
+        return HttpResponseForbidden("Token inválido.")
+
+    try:
+        call_command("atualizar_previsoes", dias=3)
+        return JsonResponse(
+            {
+                "status": "ok",
+                "mensagem": "Previsões horárias atualizadas com sucesso.",
+            }
+        )
+    except Exception as exc:
+        return JsonResponse({"status": "erro", "detalhe": str(exc)}, status=500)
