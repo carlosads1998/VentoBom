@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 from statistics import median
+import time
 from typing import Any
 
 from django.utils import timezone
@@ -17,6 +18,9 @@ MARINE_URL = "https://marine-api.open-meteo.com/v1/marine"
 MODALIDADES_MAR = ("surf", "bodyboard", "kitesurf", "windsurf", "natacao", "sup")
 MODALIDADES_LAGOA = ("kitesurf", "windsurf", "natacao", "sup")
 MODELOS_VENTO = ("best_match", "ecmwf_ifs025", "gfs_seamless")
+
+# Pausa curta entre consultas para respeitar rate limit da API pública
+INTERVALO_ENTRE_REQUISICOES_S = 0.6
 
 # Fator multiplicador opcional para calibrar altura de swell/onda em surf/bodyboard por pico
 # (ex.: {"titanzinho": 1.0} — mantenha 1.0 caso queira usar o valor bruto sem ajuste)
@@ -186,15 +190,28 @@ def _calcular_score_modalidade(
     return nota_final, _classificar_score(nota_final)
 
 
-def _buscar_json_com_retry(url: str, params: dict[str, Any], tentativas: int = 3) -> dict[str, Any]:
+def _buscar_json_com_retry(url: str, params: dict[str, Any], tentativas: int = 5) -> dict[str, Any]:
     ultimo_erro: Exception | None = None
-    for _ in range(tentativas):
+    for tentativa in range(tentativas):
         try:
-            resp = requests.get(url, params=params, timeout=15)
+            if INTERVALO_ENTRE_REQUISICOES_S > 0:
+                time.sleep(INTERVALO_ENTRE_REQUISICOES_S)
+            resp = requests.get(url, params=params, timeout=20)
+            if resp.status_code == 429:
+                retry_after = resp.headers.get("Retry-After")
+                try:
+                    espera = max(2.0, float(retry_after)) if retry_after else (2.0 * (2 ** tentativa))
+                except ValueError:
+                    espera = 2.0 * (2 ** tentativa)
+                time.sleep(min(espera, 30.0))
+                ultimo_erro = requests.HTTPError(f"429 Client Error: Too Many Requests for url: {resp.url}", response=resp)
+                continue
             resp.raise_for_status()
             return resp.json()
         except Exception as exc:
             ultimo_erro = exc
+            if tentativa < tentativas - 1:
+                time.sleep(min(1.5 * (2 ** tentativa), 15.0))
     raise RuntimeError(f"Falha ao consultar {url}: {ultimo_erro}")
 
 
