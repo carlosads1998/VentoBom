@@ -1,13 +1,17 @@
 from django.conf import settings
+from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
 
 
 class Estado(models.Model):
-    sigla = models.CharField(max_length=2, unique=True)
     nome = models.CharField(max_length=50)
+    sigla = models.CharField(max_length=2, unique=True)
 
     class Meta:
-        ordering = ["sigla"]
+        ordering = ["nome"]
 
     def __str__(self):
         return f"{self.nome} ({self.sigla})"
@@ -16,215 +20,327 @@ class Estado(models.Model):
 class Cidade(models.Model):
     estado = models.ForeignKey(Estado, on_delete=models.CASCADE, related_name="cidades")
     nome = models.CharField(max_length=100)
-    slug = models.SlugField(max_length=120)
 
     class Meta:
-        unique_together = ("estado", "slug")
         ordering = ["nome"]
+        unique_together = ("estado", "nome")
 
     def __str__(self):
         return f"{self.nome} - {self.estado.sigla}"
 
 
-class Pico(models.Model):
-    cidade = models.ForeignKey(Cidade, on_delete=models.CASCADE, related_name="picos")
+class PortoReferencia(models.Model):
     nome = models.CharField(max_length=100)
-    slug = models.SlugField(max_length=120)
+    codigo_chm = models.CharField(max_length=20, unique=True)
     latitude = models.DecimalField(max_digits=9, decimal_places=6)
     longitude = models.DecimalField(max_digits=9, decimal_places=6)
-    angulo_costa = models.IntegerField(help_text="Azimute 0-360° para onde a praia olha")
-    tipo_fundo = models.CharField(max_length=30, default="areia")
-    ativo = models.BooleanField(default=True)
 
     def __str__(self):
-        return f"{self.nome} ({self.cidade.nome})"
+        return f"{self.nome} ({self.codigo_chm})"
+
+
+class ExtremoMare(models.Model):
+    TIPO_CHOICES = (
+        ("PREAMAR", "Preamar"),
+        ("BAIXAMAR", "Baixa-mar"),
+    )
+    porto = models.ForeignKey(PortoReferencia, on_delete=models.CASCADE, related_name="extremos_mare")
+    data_hora = models.DateTimeField(db_index=True)
+    altura_metros = models.DecimalField(max_digits=4, decimal_places=2)
+    tipo = models.CharField(max_length=10, choices=TIPO_CHOICES)
+
+    class Meta:
+        ordering = ["data_hora"]
+        unique_together = ("porto", "data_hora")
+
+    def __str__(self):
+        return f"{self.porto.nome} | {self.tipo}: {self.altura_metros}m ({self.data_hora})"
+
+
+class Pico(models.Model):
+    AMBIENTE_CHOICES = (
+        ("MAR", "Mar"),
+        ("LAGOA", "Lagoa"),
+    )
+    FUNDO_CHOICES = (
+        ("AREIA", "Areia / Beach Break"),
+        ("CORAL", "Recife / Coral"),
+        ("PEDRA", "Pedra / Point Break"),
+        ("LAMA", "Lama / Misto (Lagoa)"),
+    )
+
+    cidade = models.ForeignKey(Cidade, on_delete=models.CASCADE, related_name="picos")
+    nome = models.CharField(max_length=120)
+    ambiente = models.CharField(max_length=10, choices=AMBIENTE_CHOICES, default="MAR")
+    latitude = models.DecimalField(max_digits=9, decimal_places=6)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6)
+    orientacao_graus = models.PositiveSmallIntegerField(validators=[MaxValueValidator(359)])
+    tipo_fundo = models.CharField(max_length=10, choices=FUNDO_CHOICES, default="AREIA")
+
+    porto_referencia = models.ForeignKey(
+        PortoReferencia, on_delete=models.SET_NULL, null=True, blank=True, related_name="picos"
+    )
+    defasagem_minutos = models.IntegerField(default=0)
+    amplitude_media_fallback = models.DecimalField(max_digits=4, decimal_places=2, default=2.00)
+
+    def resumo_avaliacao(self):
+        agregado = self.checkins.aggregate(
+            media=models.Avg("avaliacao_pico"),
+            total=models.Count("id"),
+        )
+        return {
+            "media": round(agregado["media"], 1) if agregado["media"] else 0.0,
+            "total": agregado["total"] or 0,
+        }
+
+    def __str__(self):
+        return f"{self.nome} ({self.get_ambiente_display()}) - {self.cidade.nome}"
 
 
 class PrevisaoHoraria(models.Model):
     pico = models.ForeignKey(Pico, on_delete=models.CASCADE, related_name="previsoes")
-    data_hora = models.DateTimeField()
-    onda_altura_m = models.DecimalField(max_digits=4, decimal_places=2, null=True)
-    onda_periodo_s = models.IntegerField(null=True)
-    onda_direcao_graus = models.IntegerField(null=True)
-    vento_velocidade_kmh = models.DecimalField(max_digits=5, decimal_places=1, null=True)
-    vento_rajada_kmh = models.DecimalField(max_digits=5, decimal_places=1, null=True)
-    vento_direcao_graus = models.IntegerField(null=True)
-    mare_altura_m = models.DecimalField(max_digits=4, decimal_places=2, null=True)
+    data_hora = models.DateTimeField(db_index=True)
+
+    temperatura_ar = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+    vento_velocidade_knots = models.DecimalField(max_digits=4, decimal_places=1)
+    vento_rajada_knots = models.DecimalField(max_digits=4, decimal_places=1)
+    vento_direcao_graus = models.PositiveSmallIntegerField()
+    direcao_vento_relativa = models.CharField(max_length=20)
+    precipitacao_mm = models.DecimalField(max_digits=5, decimal_places=2, default=0.0)
+    cobertura_nuvens_pct = models.PositiveSmallIntegerField(default=0)
+    indice_uv = models.DecimalField(max_digits=4, decimal_places=1, default=0.0)
+
+    swell_altura_m = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
+    swell_periodo_s = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+    swell_direcao_graus = models.PositiveSmallIntegerField(null=True, blank=True)
+    onda_total_altura_m = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
+    onda_total_periodo_s = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+    temperatura_agua = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+
+    mare_altura_m = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
+    mare_tendencia = models.CharField(
+        max_length=15,
+        null=True,
+        blank=True,
+        choices=(
+            ("ENCHENDO", "Enchendo"),
+            ("CHEIA", "Cheia"),
+            ("VAZANDO", "Vazando"),
+            ("SECA", "Seca"),
+        ),
+    )
 
     class Meta:
-        unique_together = ("pico", "data_hora")
         ordering = ["data_hora"]
+        unique_together = ("pico", "data_hora")
 
 
-class PerfilAtleta(models.Model):
-    usuario = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="perfil_atleta")
-    streak_atual = models.PositiveIntegerField(default=0)
-    maior_streak = models.PositiveIntegerField(default=0)
-    ultima_atividade_data = models.DateField(null=True, blank=True)
-    meta_semanal_sessoes = models.PositiveIntegerField(default=4)
-    bio = models.CharField(max_length=160, blank=True, default="")
-
-    def __str__(self):
-        return f"Perfil de {self.usuario.first_name or self.usuario.username}"
-
-
-class RelatoAoVivo(models.Model):
-    STATUS_CHOICES = [
-        ("na_agua", "Na água"),
-        ("na_areia", "Na areia"),
-        ("chegando", "Chegando agora"),
-    ]
-    ESPORTE_CHOICES = [
-        ("kite", "Kite"),
+class ScoreModalidadeHorario(models.Model):
+    MODALIDADE_CHOICES = (
         ("surf", "Surf"),
-        ("sup", "SUP"),
+        ("bodyboard", "Bodyboard"),
+        ("kitesurf", "Kitesurf"),
+        ("windsurf", "Windsurf"),
         ("natacao", "Natação"),
-    ]
-    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="relatos")
-    pico = models.ForeignKey(Pico, on_delete=models.CASCADE, related_name="relatos")
-    esporte = models.CharField(max_length=20, choices=ESPORTE_CHOICES, default="kite")
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="na_agua")
-    titulo = models.CharField(max_length=90, blank=True, default="")
-    texto = models.CharField(max_length=240)
-    duracao_min = models.PositiveIntegerField(null=True, blank=True)
-    distancia_km = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
-    conquista_destaque = models.CharField(max_length=80, blank=True, default="")
-    streak_no_dia = models.PositiveIntegerField(default=1)
-    foto_url = models.URLField(blank=True, null=True)
-    pontos = models.PositiveIntegerField(default=10)
-    is_primeiro_da_agua = models.BooleanField(default=False)
-    bonus_streak = models.BooleanField(default=False)
-    criado_em = models.DateTimeField(auto_now_add=True)
+        ("sup", "SUP"),
+    )
+    CLASSIFICACAO_CHOICES = (
+        ("RUIM", "Ruim"),
+        ("REGULAR", "Regular"),
+        ("BOM", "Bom"),
+        ("EPICO", "Épico"),
+    )
+
+    previsao = models.ForeignKey(PrevisaoHoraria, on_delete=models.CASCADE, related_name="scores")
+    modalidade = models.CharField(max_length=20, choices=MODALIDADE_CHOICES)
+    score_numerico = models.PositiveSmallIntegerField(validators=[MaxValueValidator(100)])
+    classificacao = models.CharField(max_length=10, choices=CLASSIFICACAO_CHOICES)
 
     class Meta:
-        ordering = ["-criado_em"]
-
-    def __str__(self):
-        return f"{self.usuario.first_name or self.usuario.username} @ {self.pico.nome}"
+        unique_together = ("previsao", "modalidade")
 
 
-class CurtidaRelato(models.Model):
-    REACAO_CHOICES = [
-        ("shaka", "🤙 Shaka"),
-        ("fogo", "🔥 Clássico"),
-        ("forca", "👏 Força"),
-    ]
-    relato = models.ForeignKey(RelatoAoVivo, on_delete=models.CASCADE, related_name="curtidas")
-    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="curtidas_relatos")
-    tipo = models.CharField(max_length=15, choices=REACAO_CHOICES, default="shaka")
+class CheckIn(models.Model):
+    MODALIDADE_CHOICES = ScoreModalidadeHorario.MODALIDADE_CHOICES
+
+    usuario = models.ForeignKey(
+        User, on_delete=models.CASCADE, null=True, blank=True, related_name="checkins"
+    )
+    pico = models.ForeignKey(Pico, on_delete=models.CASCADE, related_name="checkins")
+    modalidade = models.CharField(max_length=20, choices=MODALIDADE_CHOICES)
+    data_hora_sessao = models.DateTimeField(default=timezone.now)
+
+    avaliacao_pico = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(0), MaxValueValidator(5)]
+    )
+    comentario = models.TextField(blank=True)
+    foto = models.ImageField(upload_to="checkins/%Y/%m/", null=True, blank=True)
+    bateu_com_previsao = models.BooleanField(default=True)
     criado_em = models.DateTimeField(auto_now_add=True)
 
+    def clean(self):
+        super().clean()
+        if self.pico.ambiente == "LAGOA" and self.modalidade in ["surf", "bodyboard"]:
+            raise ValidationError(
+                f"A modalidade {self.get_modalidade_display()} não é permitida em ambientes de Lagoa."
+            )
+
     class Meta:
-        unique_together = ("relato", "usuario")
+        ordering = ["-data_hora_sessao"]
 
 
-class ComentarioRelato(models.Model):
-    relato = models.ForeignKey(RelatoAoVivo, on_delete=models.CASCADE, related_name="comentarios")
-    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="comentarios_relatos")
-    texto = models.CharField(max_length=220)
-    is_incentivo = models.BooleanField(default=False)
+class ReacaoCheckIn(models.Model):
+    EMOJI_CHOICES = (
+        ("foguinho", "🔥"),
+        ("onda", "🌊"),
+        ("hangloose", "🤙"),
+    )
+
+    checkin = models.ForeignKey(CheckIn, on_delete=models.CASCADE, related_name="reacoes")
+    emoji = models.CharField(max_length=16, choices=EMOJI_CHOICES, default="foguinho")
+    autor_nome = models.CharField(max_length=80, default="Galera SwellON")
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["criado_em"]
 
 
-class Desafio(models.Model):
-    TIPO_CHOICES = [
-        ("individual", "Individual"),
-        ("coletivo", "Coletivo"),
-    ]
-    PERIODO_CHOICES = [
-        ("semanal", "Semanal"),
-        ("mensal", "Mensal"),
-    ]
-    METRICA_CHOICES = [
-        ("km", "Quilômetros (km)"),
-        ("sessoes", "Sessões na água"),
-        ("minutos", "Minutos ativos"), ("picos", "Picos diferentes"),
-    ]
-    titulo = models.CharField(max_length=100)
-    descricao = models.CharField(max_length=200, blank=True, default="")
-    tipo = models.CharField(max_length=20, choices=TIPO_CHOICES, default="coletivo")
-    periodo = models.CharField(max_length=20, choices=PERIODO_CHOICES, default="semanal")
-    metrica = models.CharField(max_length=20, choices=METRICA_CHOICES, default="sessoes")
-    meta_valor = models.DecimalField(max_digits=7, decimal_places=2, default=4)
-    esporte = models.CharField(max_length=20, blank=True, default="")
-    data_inicio = models.DateField()
-    data_fim = models.DateField()
+class Tarefa(models.Model):
+    CATEGORIA_CHOICES = (
+        ("FREQUENCIA", "Frequência de Sessões"),
+        ("EXPLORACAO", "Exploração de Picos"),
+        ("ENGAJAMENTO", "Engajamento Comunitário"),
+    )
+
+    titulo = models.CharField(max_length=150)
+    descricao = models.TextField()
+    pontos_recompensa = models.PositiveIntegerField(default=50)
+    categoria = models.CharField(max_length=20, choices=CATEGORIA_CHOICES, default="FREQUENCIA")
+    meta_requisito = models.PositiveIntegerField(default=1)
     ativo = models.BooleanField(default=True)
 
-    class Meta:
-        ordering = ["data_fim", "id"]
-
     def __str__(self):
-        return self.titulo
+        return f"{self.titulo} (+{self.pontos_recompensa} pts)"
 
 
-class ParticipacaoDesafio(models.Model):
-    desafio = models.ForeignKey(Desafio, on_delete=models.CASCADE, related_name="participantes")
-    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="desafios_participando")
-    progresso_atual = models.DecimalField(max_digits=7, decimal_places=2, default=0)
-    concluido = models.BooleanField(default=False)
-    atualizado_em = models.DateTimeField(auto_now=True)
+class ConclusaoTarefa(models.Model):
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name="tarefas_concluidas")
+    tarefa = models.ForeignKey(Tarefa, on_delete=models.CASCADE, related_name="conclusoes")
+    concluido_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        unique_together = ("desafio", "usuario")
+        unique_together = ("usuario", "tarefa")
 
 
-class GrupoComunidade(models.Model):
-    nome = models.CharField(max_length=90)
-    descricao = models.CharField(max_length=200, blank=True, default="")
-    esporte = models.CharField(max_length=20, blank=True, default="")
-    estado_sigla = models.CharField(max_length=2, default="CE")
+class AvisoMural(models.Model):
+    MODALIDADE_CHOICES = ScoreModalidadeHorario.MODALIDADE_CHOICES
+
+    autor = models.ForeignKey(User, on_delete=models.CASCADE, related_name="avisos_mural")
+    pico = models.ForeignKey(Pico, on_delete=models.CASCADE, related_name="avisos_mural")
+    modalidade = models.CharField(max_length=20, choices=MODALIDADE_CHOICES)
+    horario_inicio = models.DateTimeField()
+    horario_fim = models.DateTimeField()
+    recado = models.TextField(max_length=500)
+    confirmados = models.ManyToManyField(User, related_name="presencas_confirmadas", blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["nome"]
+        ordering = ["-horario_inicio"]
 
     def __str__(self):
-        return self.nome
+        return f"Bora? {self.pico.nome} | {self.get_modalidade_display()}"
 
 
-class MembroGrupo(models.Model):
-    grupo = models.ForeignKey(GrupoComunidade, on_delete=models.CASCADE, related_name="membros")
-    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="grupos_comunidade")
-    entrou_em = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        unique_together = ("grupo", "usuario")
-
-
-class ConviteTreino(models.Model):
-    organizador = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="convites_criados")
-    pico = models.ForeignKey(Pico, on_delete=models.CASCADE, related_name="convites_treino")
-    esporte = models.CharField(max_length=20, default="kite")
-    titulo = models.CharField(max_length=100)
-    data_hora_encontro = models.DateTimeField()
-    observacao = models.CharField(max_length=180, blank=True, default="")
+class ComentarioAviso(models.Model):
+    aviso = models.ForeignKey(AvisoMural, on_delete=models.CASCADE, related_name="comentarios")
+    autor = models.ForeignKey(User, on_delete=models.CASCADE, related_name="comentarios_mural")
+    texto = models.TextField(max_length=300)
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["data_hora_encontro"]
+        ordering = ["criado_em"]
 
 
-class PresencaTreino(models.Model):
-    convite = models.ForeignKey(ConviteTreino, on_delete=models.CASCADE, related_name="presencas")
-    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="presencas_treino")
+class PontuacaoEvento(models.Model):
+    TIPO_CHOICES = (
+        ("CHECKIN", "Check-in Realizado"),
+        ("FOTO", "Check-in com Foto"),
+        ("VOU_JUNTO", "Confirmação em Bora?"),
+        ("AVISO_MURAL", "Criação de Bora?"),
+        ("TAREFA", "Conclusão de Tarefa"),
+        ("REACAO", "Reação em Check-in"),
+    )
+
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name="pontos_eventos")
+    tipo_evento = models.CharField(max_length=20, choices=TIPO_CHOICES)
+    pontos = models.IntegerField()
+    modalidade = models.CharField(
+        max_length=20, choices=ScoreModalidadeHorario.MODALIDADE_CHOICES, null=True, blank=True
+    )
+    data_referencia = models.DateField(default=timezone.now, db_index=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["data_referencia", "modalidade"]),
+            models.Index(fields=["usuario", "data_referencia"]),
+        ]
+
+
+class PostagemMural(models.Model):
+    pico = models.ForeignKey(
+        Pico,
+        on_delete=models.CASCADE,
+        related_name="postagens_mural",
+    )
+    modalidade = models.CharField(
+        max_length=20,
+        choices=ScoreModalidadeHorario.MODALIDADE_CHOICES,
+        default="surf",
+    )
+    autor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="postagens_mural",
+    )
+    autor_nome = models.CharField(max_length=80)
+    horario_alvo = models.DateTimeField()
+    mensagem = models.CharField(max_length=280)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["horario_alvo", "-criado_em"]
+
+    def __str__(self) -> str:
+        return f"{self.pico.nome} ({self.get_modalidade_display()}) - {self.autor_nome}"
+
+
+class PresencaMural(models.Model):
+    postagem = models.ForeignKey(
+        PostagemMural,
+        on_delete=models.CASCADE,
+        related_name="presencas",
+    )
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="presencas_mural",
+    )
+    participante_nome = models.CharField(max_length=80)
     confirmado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        unique_together = ("convite", "usuario")
+        ordering = ["confirmado_em"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["postagem", "participante_nome"],
+                name="unique_presenca_por_nome_postagem",
+            )
+        ]
 
-
-class MensagemGrupo(models.Model):
-    grupo = models.ForeignKey(GrupoComunidade, on_delete=models.CASCADE, related_name="mensagens")
-    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="mensagens_grupo")
-    texto = models.CharField(max_length=400)
-    criado_em = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["criado_em"]
-
-    def __str__(self):
-        return f"{self.grupo.nome} - {self.usuario}: {self.texto[:30]}"
+    def __str__(self) -> str:
+        return f"{self.participante_nome} -> {self.postagem_id}"

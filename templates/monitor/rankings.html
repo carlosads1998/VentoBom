@@ -1,0 +1,410 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rankings — SwellON</title>
+<style>
+:root {
+  --bg: #07131D;
+  --card: #102337;
+  --card-alt: #0d1d2e;
+  --border: rgba(147, 176, 198, 0.14);
+  --text: #eef6fc;
+  --muted: #8fa9bf;
+  --wind: #38bdf8;
+  --ok: #14b8a6;
+  --warn: #f5b700;
+  --warn-bg: rgba(245, 183, 0, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding-bottom: 76px;
+}
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.brand-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand-tag {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.desktop-nav {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .desktop-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+  }
+
+  .desktop-nav a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  .desktop-nav a:hover {
+    color: var(--text);
+    background: rgba(147, 176, 198, 0.08);
+  }
+
+  .desktop-nav a.ativo {
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--wind);
+  }
+}
+
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+select {
+  background: var(--card-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 0.88rem;
+  font-family: inherit;
+}
+
+.pill-nota {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1px solid rgba(245, 183, 0, 0.32);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.card-titulo {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+.card-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+
+.filtros-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.ranking-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ranking-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--card-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.ranking-esq {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pos-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.88rem;
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--wind);
+  flex-shrink: 0;
+}
+
+.pos-badge.top1 {
+  background: rgba(245, 183, 0, 0.2);
+  color: var(--warn);
+}
+
+.jogador-nome {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.jogador-meta {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.jogador-pts {
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--ok);
+  white-space: nowrap;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--card-alt);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 0.78rem;
+  z-index: 20;
+}
+
+.bottom-nav a {
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.bottom-nav a.ativo {
+  color: var(--wind);
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  body {
+    padding-bottom: 24px;
+  }
+  .bottom-nav {
+    display: none;
+  }
+}
+
+.user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card-alt);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 6px 5px 12px;
+  font-size: 0.82rem;
+  color: var(--text);
+  white-space: nowrap;
+}
+.user-nome {
+  font-weight: 600;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.btn-sair {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-sair:hover {
+  background: rgba(239, 68, 68, 0.25);
+}
+
+</style>
+</head>
+<body>
+<div class="container">
+  <header method="get" id="form-topo-ranking" class="topbar">
+    <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}" class="brand-link">
+      <img src="{% static 'img/logo.jpeg' %}" alt="SwellON" class="brand-logo">
+      <div>
+        <div class="brand-name">SwellON</div>
+        <div class="brand-tag">Rankings</div>
+      </div>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Navegação principal">
+      <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Previsão</a>
+      <a href="{% url 'monitor:mural' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Mural</a>
+      <a href="{% url 'monitor:feed' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Feed</a>
+      <a href="{% url 'monitor:rankings' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}" class="ativo">Rankings</a>
+    </nav>
+
+    <div class="header-controls">
+    <form method="get" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;">
+      <select name="pico" onchange="this.form.submit()">
+        {% for p in picos %}
+          <option value="{{ p.id }}" {% if pico_selecionado and p.id == pico_selecionado.id %}selected{% endif %}>
+            {{ p.nome }} ({{ p.get_ambiente_display }})
+          </option>
+        {% endfor %}
+      </select>
+
+      {% if pacote %}
+        <select name="modalidade" onchange="this.form.submit()">
+          {% for code, label in pacote.modalidades_disponiveis %}
+            <option value="{{ code }}" {% if code == modalidade_ativa %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+
+        <span class="pill-nota">
+          ★ {{ pacote.resumo_avaliacao.media }} ({{ pacote.resumo_avaliacao.total }} check-ins)
+        </span>
+      {% endif %}
+    
+    </form>
+    {% if request.user.is_authenticated %}
+      <div class="user-pill">
+        <span class="user-nome">{{ request.user.get_full_name|default:request.user.username }}</span>
+        <form method="post" action="{% url 'account_logout' %}" style="margin:0;">
+          {% csrf_token %}
+          <button type="submit" class="btn-sair">Sair</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+  </header>
+
+  <section class="card">
+    <h1 class="card-titulo">Ranking da Galera</h1>
+    <p class="card-sub">Pontuação acumulada em check-ins (15 pts), mural (10 pts), reações (1 pt) e tarefas concluídas.</p>
+
+    <form method="get" class="filtros-linha">
+      {% if pico_selecionado %}<input type="hidden" name="pico" value="{{ pico_selecionado.id }}">{% endif %}
+      <input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">
+
+      <select name="periodo" onchange="this.form.submit()">
+        <option value="geral" {% if periodo_ativo == 'geral' %}selected{% endif %}>Todo o período</option>
+        <option value="mes" {% if periodo_ativo == 'mes' %}selected{% endif %}>Este mês</option>
+        <option value="quinzenal" {% if periodo_ativo == 'quinzenal' %}selected{% endif %}>Últimos 15 dias (Quinzenal)</option>
+      </select>
+
+      <select name="filtro_modalidade" onchange="this.form.submit()">
+        <option value="todas" {% if filtro_modalidade_ativa == 'todas' %}selected{% endif %}>Todas as modalidades</option>
+        {% for code, label in modalidades_opcoes %}
+          <option value="{{ code }}" {% if filtro_modalidade_ativa == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </section>
+
+  <section class="card">
+    {% if ranking %}
+      <div class="ranking-lista">
+        {% for item in ranking %}
+          <article class="ranking-item">
+            <div class="ranking-esq">
+              <span class="pos-badge {% if item.posicao == 1 %}top1{% endif %}">#{{ item.posicao }}</span>
+              <div>
+                <div class="jogador-nome">{{ item.nome }}</div>
+                <div class="jogador-meta">
+                  {{ item.checkins }} check-ins • {{ item.tarefas }} tarefas concluídas
+                </div>
+              </div>
+            </div>
+            <div class="jogador-pts">{{ item.pontos }} pts</div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card-sub" style="margin-bottom: 0;">
+        Ainda não há pontuação registrada para o filtro selecionado. Conclua tarefas no Feed ou faça check-ins para pontuar.
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+<nav class="bottom-nav">
+  <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Previsão</a>
+  <a href="{% url 'monitor:mural' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Mural</a>
+  <a href="{% url 'monitor:feed' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Feed</a>
+  <a href="{% url 'monitor:rankings' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}" class="ativo">Rankings</a>
+</nav>
+</body>
+</html>

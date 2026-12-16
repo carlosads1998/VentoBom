@@ -1,417 +1,2076 @@
-{% load static %}
+{% load static l10n %}
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Previsão por Estado, Cidade e Pico — SwellNow</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="min-h-screen bg-slate-950 text-white antialiased pb-24">
-  {% include "monitor/partials/header_app.html" with subtitulo="Previsão & Condições" %}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% if pacote %}{{ pacote.pico.nome }} — SwellON{% else %}SwellON{% endif %}</title>
+<style>
+:root {
+  --bg: #07131D;
+  --card: #102337;
+  --card-alt: #0d1d2e;
+  --border: rgba(147, 176, 198, 0.14);
+  --text: #eef6fc;
+  --muted: #8fa9bf;
+  --wind: #38bdf8;
+  --gust: #7dd3fc;
+  --tide: #2563eb;
+  --power: #f97316;
+  --warn: #f5b700;
+  --warn-bg: rgba(245, 183, 0, 0.12);
+}
 
-  <main class="max-w-6xl mx-auto px-3.5 py-4 space-y-3.5">
-    <form method="get" id="form-previsao" class="bg-slate-900 border border-white/10 rounded-2xl p-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-      <div>
-        <label class="block text-[10px] font-bold text-slate-400 mb-1">Estado</label>
-        <select name="estado" id="sel-estado" onchange="aoMudarEstado(this.form)" class="w-full px-2.5 py-2 rounded-xl bg-slate-800 border border-white/15 text-xs font-semibold text-white">
-          <option value="">Selecione...</option>
-          {% for est in estados %}
-            <option value="{{ est.sigla }}" {% if est.sigla == estado_selecionado %}selected{% endif %}>{{ est.sigla }} — {{ est.nome }}</option>
-          {% endfor %}
-        </select>
-      </div>
+* {
+  box-sizing: border-box;
+}
 
-      <div>
-        <label class="block text-[10px] font-bold text-slate-400 mb-1">Cidade</label>
-        <select name="cidade" id="sel-cidade" onchange="aoMudarCidade(this.form)" class="w-full px-2.5 py-2 rounded-xl bg-slate-800 border border-white/15 text-xs font-semibold text-white">
-          <option value="">Todas as cidades</option>
-          {% for cid in cidades %}
-            <option value="{{ cid.id }}" {% if cid.id == cidade_selecionada %}selected{% endif %}>{{ cid.rotulo }}</option>
-          {% endfor %}
-        </select>
-      </div>
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding-bottom: 76px;
+}
 
-      <div>
-        <label class="block text-[10px] font-bold text-slate-400 mb-1">Pico</label>
-        <select name="pico" id="sel-pico" onchange="this.form.submit()" class="w-full px-2.5 py-2 rounded-xl bg-slate-800 border border-white/15 text-xs font-semibold text-white">
-          <option value="">Selecione o pico</option>
-          {% for p in picos %}
-            <option value="{{ p.id }}" {% if p.id|stringformat:"s" == pico_selecionado|stringformat:"s" %}selected{% endif %}>{{ p.nome }}{% if p.cidade %} ({{ p.cidade }}){% endif %}</option>
-          {% endfor %}
-        </select>
-      </div>
+.container {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 16px;
+}
 
-      <div>
-        <label class="block text-[10px] font-bold text-slate-400 mb-1">Modalidade</label>
-        <select name="esporte" id="sel-esporte" onchange="this.form.submit()" class="w-full px-2.5 py-2 rounded-xl bg-slate-800 border border-white/15 text-xs font-semibold text-white">
-          {% for cod, rotulo in esportes %}
-            <option value="{{ cod }}" {% if cod == esporte_selecionado %}selected{% endif %}>{{ rotulo }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div>
-        <label class="block text-[10px] font-bold text-slate-400 mb-1">Dia</label>
-        <select name="dia" id="sel-dia" onchange="if(this.value) window.location.href=this.value" class="w-full px-2.5 py-2 rounded-xl bg-slate-800 border border-white/15 text-xs font-semibold text-white">
-          {% for d in dias_opcoes %}
-            <option value="?estado={{ estado_selecionado|urlencode }}&cidade={{ cidade_selecionada|urlencode }}&pico={{ pico_selecionado|urlencode }}&esporte={{ esporte_selecionado|urlencode }}&dia={{ d.valor|urlencode }}" {% if d.valor == dia_selecionado %}selected{% endif %}>{{ d.rotulo }}</option>
-          {% endfor %}
-        </select>
-      </div>
-    </form>
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
 
-    {% if pico_ativo %}
-      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px] font-bold">
-        <button type="button" data-secao="todas" onclick="filtrarSecao('todas')" class="sec-chip px-3 py-1.5 rounded-full bg-emerald-500 text-slate-950 shrink-0">Todas as secções</button>
-        <button type="button" data-secao="ondas" onclick="filtrarSecao('ondas')" class="sec-chip px-3 py-1.5 rounded-full bg-slate-800 text-slate-200 border border-white/10 shrink-0">🌊 Altura das ondas</button>
-        <button type="button" data-secao="vento" onclick="filtrarSecao('vento')" class="sec-chip px-3 py-1.5 rounded-full bg-slate-800 text-slate-200 border border-white/10 shrink-0">💨 Vento &amp; rajadas</button>
-        <button type="button" data-secao="energia" onclick="filtrarSecao('energia')" class="sec-chip px-3 py-1.5 rounded-full bg-slate-800 text-slate-200 border border-white/10 shrink-0">⚡ Energia &amp; período</button>
-        <button type="button" data-secao="mare" onclick="filtrarSecao('mare')" class="sec-chip px-3 py-1.5 rounded-full bg-slate-800 text-slate-200 border border-white/10 shrink-0">📈 Tabela de marés</button>
-      </div>
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+}
 
-      <div class="bg-slate-900 border border-white/10 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">{{ pico_ativo.estado_sigla }} • {{ pico_ativo.cidade }} • {{ esporte_label }}</span>
-          <h2 class="text-base font-black text-white truncate">{{ pico_ativo.nome }}</h2>
-          <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-2">{{ pico_ativo.observacao }}</p>
-        </div>
-        <div class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-right shrink-0">
-          <div class="text-base font-black text-emerald-300">{{ pico_ativo.nota }}/10</div>
-          <div class="text-[10px] font-bold uppercase text-emerald-200">{{ pico_ativo.status_texto }}</div>
-        </div>
-      </div>
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
 
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
-        <section id="card-ondas" class="bg-slate-900 border border-white/10 rounded-2xl p-3.5 flex flex-col justify-between space-y-2.5">
-          <div>
-            <div class="text-[10px] font-black uppercase tracking-wider text-slate-400">Altura das ondas</div>
-            <div id="ondas-resumo" class="text-xs font-extrabold text-white mt-1"></div>
-          </div>
-          <div id="grafico-ondas" class="w-full"></div>
-        </section>
+.brand-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
 
-        <section id="card-vento" class="bg-slate-900 border border-white/10 rounded-2xl p-3.5 flex flex-col justify-between space-y-2.5">
-          <div>
-            <div class="text-[10px] font-black uppercase tracking-wider text-slate-400">Vento &amp; rajadas</div>
-            <div id="vento-resumo" class="text-xs font-extrabold text-white mt-1"></div>
-            <div class="flex items-center gap-3 mt-1 text-[10px] text-slate-300">
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-sky-500 inline-block"></span>Vento constante</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-amber-400 inline-block"></span>Rajadas</span>
-            </div>
-          </div>
-          <div id="grafico-vento" class="w-full"></div>
-        </section>
+.brand-tag {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
 
-        <section id="card-energia" class="bg-slate-900 border border-white/10 rounded-2xl p-3.5 flex flex-col justify-between space-y-2.5">
-          <div>
-            <div class="text-[10px] font-black uppercase tracking-wider text-slate-400">Energia &amp; período</div>
-            <div id="energia-titulo" class="text-xs font-extrabold text-white mt-1"></div>
-          </div>
-          <div id="grafico-energia" class="w-full space-y-2.5"></div>
-        </section>
+.desktop-nav {
+  display: none;
+}
 
-        <section id="card-mare" class="bg-slate-900 border border-white/10 rounded-2xl p-3.5 flex flex-col justify-between space-y-2.5">
-          <div>
-            <div id="mare-cabecalho" class="text-[10px] font-black uppercase tracking-wider text-slate-400">Tabela de marés</div>
-            <div id="mare-resumo" class="text-xs font-extrabold text-white mt-1"></div>
-          </div>
-          <div id="grafico-mare" class="w-full space-y-2.5"></div>
-        </section>
-      </div>
-    {% else %}
-      <div class="p-4 rounded-2xl bg-slate-900 border border-white/10 text-xs text-slate-300">
-        Escolha um <strong>Estado</strong>, <strong>Cidade</strong> e <strong>Pico</strong> acima para carregar todos os gráficos e indicadores técnicos.
-      </div>
-    {% endif %}
-  </main>
+@media (min-width: 768px) {
+  .desktop-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+  }
 
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur border-t border-white/10 grid grid-cols-4 text-[11px] font-bold">
-    <a href="/" class="py-2.5 flex flex-col items-center justify-center text-slate-400 hover:text-white"><span>📱</span><span>Feed</span></a>
-    <a href="/previsao/" class="py-2.5 flex flex-col items-center justify-center text-emerald-400"><span>🌊</span><span>Previsão</span></a>
-    <a href="/#comunidade" class="py-2.5 flex flex-col items-center justify-center text-slate-400 hover:text-white"><span>🏄</span><span>Comunidade</span></a>
-    <a href="/ranking/" class="py-2.5 flex flex-col items-center justify-center text-slate-400 hover:text-white"><span>🏆</span><span>Ranking</span></a>
-  </nav>
+  .desktop-nav a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
 
-  <script>
-    function aoMudarEstado(form) {
-      const cid = document.getElementById("sel-cidade");
-      const pic = document.getElementById("sel-pico");
-      if (cid) cid.value = "";
-      if (pic) pic.value = "";
-      form.submit();
-    }
-    function aoMudarCidade(form) {
-      const pic = document.getElementById("sel-pico");
-      if (pic) pic.value = "";
-      form.submit();
-    }
+  .desktop-nav a:hover {
+    color: var(--text);
+    background: rgba(147, 176, 198, 0.08);
+  }
 
-    function filtrarSecao(secao) {
-      const mapa = {
-        ondas: "card-ondas",
-        vento: "card-vento",
-        energia: "card-energia",
-        mare: "card-mare",
-      };
-      document.querySelectorAll(".sec-chip").forEach(btn => {
-        const ativo = btn.dataset.secao === secao;
-        btn.className = ativo
-          ? "sec-chip px-3 py-1.5 rounded-full bg-emerald-500 text-slate-950 shrink-0"
-          : "sec-chip px-3 py-1.5 rounded-full bg-slate-800 text-slate-200 border border-white/10 shrink-0";
-      });
-      Object.entries(mapa).forEach(([chave, id]) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.style.display = (secao === "todas" || secao === chave) ? "" : "none";
-      });
-    }
+  .desktop-nav a.ativo {
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--wind);
+  }
+}
 
-    (function renderizarGraficosCompletos() {
-      const serie = {{ serie_horaria_json|safe }};
-      const esporte = "{{ esporte_selecionado|escapejs }}";
-      const ehLagoa = {{ eh_lagoa|yesno:"true,false" }};
-      if (!Array.isArray(serie) || !serie.length) return;
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
 
-      const fatia = serie.slice(0, 8);
+@media (min-width: 820px) {
+  .header-controls {
+    width: auto;
+  }
+}
 
-      // 1. ALTURA DAS ONDAS
-      const ondasResumo = document.getElementById("ondas-resumo");
-      const ondasBox = document.getElementById("grafico-ondas");
-      const maxOnda = Math.max(...fatia.map(d => Number(d.onda) || 0), 0);
-      if (ondasResumo) {
-        ondasResumo.textContent = maxOnda <= 0.05
-          ? "Água lisa • Sem ondas (Flatwater)"
-          : `Ondulação até ${maxOnda.toFixed(2)} m • ${esporte.toUpperCase()}`;
-      }
-      if (ondasBox) {
-        const w = 320, h = 150, pl = 28, pr = 10, pt = 14, pb = 22;
-        const pw = w - pl - pr, ph = h - pt - pb;
-        const escalaMax = Math.max(2.0, Math.ceil(maxOnda * 1.25 * 10) / 10);
-        const pts = fatia.map((d, i) => {
-          const val = Number(d.onda) || 0;
-          const x = pl + (fatia.length === 1 ? pw / 2 : (i / (fatia.length - 1)) * pw);
-          const y = pt + ph - (val / escalaMax) * ph;
-          return { x, y, val, hora: d.hora };
-        });
-        const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-        const ticksY = [0, 0.4, 0.8, 1.2, 1.6, 2.0].filter(v => v <= escalaMax + 0.01);
-        const gridY = ticksY.map(v => {
-          const yy = pt + ph - (v / escalaMax) * ph;
-          return `<line x1="${pl}" y1="${yy.toFixed(1)}" x2="${w - pr}" y2="${yy.toFixed(1)}" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
-                  <text x="${pl - 5}" y="${(yy + 3).toFixed(1)}" fill="#94a3b8" font-size="8.5" text-anchor="end">${v.toFixed(1).replace(".", ",")}</text>`;
-        }).join("");
-        const labelsX = pts.map(p => `<text x="${p.x.toFixed(1)}" y="${h - 5}" fill="#94a3b8" font-size="8.5" text-anchor="middle">${p.hora}</text>`).join("");
-        const dots = maxOnda > 0.05 ? pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="#34d399" />`).join("") : "";
-        const line = maxOnda > 0.05 ? `<polyline fill="none" stroke="#34d399" stroke-width="2.2" points="${poly}" />` : "";
-        ondasBox.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto">${gridY}${line}${dots}${labelsX}</svg>`;
-      }
+select,
+button.btn-toggle {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
 
-      // 2. VENTO & RAJADAS
-      const ventoResumo = document.getElementById("vento-resumo");
-      const ventoBox = document.getElementById("grafico-vento");
-      const ultimo = fatia[fatia.length - 1] || {};
-      if (ventoResumo) {
-        ventoResumo.textContent = `${Number(ultimo.vento || 0).toFixed(0)} km/h (rajadas ${Number(ultimo.rajada || 0).toFixed(0)} km/h)`;
-      }
-      if (ventoBox) {
-        const w = 320, h = 150, pl = 24, pr = 8, pt = 12, pb = 20;
-        const pw = w - pl - pr, ph = h - pt - pb;
-        const maxV = Math.max(...fatia.map(d => Math.max(Number(d.vento) || 0, Number(d.rajada) || 0)), 35);
-        const topV = Math.ceil(maxV / 5) * 5;
-        const slotW = pw / fatia.length;
-        const barW = Math.min(16, slotW * 0.56);
+select:hover,
+button.btn-toggle:hover {
+  border-color: rgba(147, 176, 198, 0.32);
+}
 
-        const barrasSvg = fatia.map((d, i) => {
-          const vBase = Number(d.vento) || 0;
-          const vRaj = Math.max(vBase, Number(d.rajada) || vBase);
-          const xCenter = pl + i * slotW + slotW / 2;
-          const xLeft = xCenter - barW / 2;
+.pill-nota {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1px solid rgba(245, 183, 0, 0.32);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
 
-          const hRaj = (vRaj / topV) * ph;
-          const hBase = (vBase / topV) * ph;
-          const yRaj = pt + ph - hRaj;
-          const yBase = pt + ph - hBase;
+.user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card-alt);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 6px 5px 12px;
+  font-size: 0.82rem;
+  color: var(--text);
+  white-space: nowrap;
+}
 
-          return `
-            <rect x="${xLeft.toFixed(1)}" y="${yRaj.toFixed(1)}" width="${barW.toFixed(1)}" height="${hRaj.toFixed(1)}" rx="2" fill="#fbbf24" />
-            <rect x="${xLeft.toFixed(1)}" y="${yBase.toFixed(1)}" width="${barW.toFixed(1)}" height="${hBase.toFixed(1)}" rx="2" fill="#0284c7" />
-            <text x="${xCenter.toFixed(1)}" y="${h - 4}" fill="#94a3b8" font-size="8.5" text-anchor="middle">${d.hora}</text>
-          `;
-        }).join("");
+.user-nome {
+  font-weight: 600;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-        const yTicks = [0, 5, 10, 15, 20, 25, 30, 35].filter(v => v <= topV).map(v => {
-          const yy = pt + ph - (v / topV) * ph;
-          return `<line x1="${pl}" y1="${yy.toFixed(1)}" x2="${w - pr}" y2="${yy.toFixed(1)}" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
-                  <text x="${pl - 4}" y="${(yy + 3).toFixed(1)}" fill="#94a3b8" font-size="8" text-anchor="end">${v}</text>`;
-        }).join("");
+.btn-sair {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
 
-        const direcoesHtml = `
-          <div class="grid grid-cols-8 gap-0.5 pt-2 border-t border-white/10 text-center text-[9px] text-slate-300">
-            ${fatia.map(d => `<div><div>↑</div><div class="font-bold">${d.dir || "NE"}</div><div class="text-slate-400">${Math.round(Number(d.vento) || 0)}</div></div>`).join("")}
-          </div>
-        `;
+.btn-sair:hover {
+  background: rgba(239, 68, 68, 0.25);
+}
 
-        ventoBox.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto">${yTicks}${barrasSvg}</svg>${direcoesHtml}`;
-      }
+.banner-ambiente {
+  background: var(--card-alt);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+}
 
-      // 3. ENERGIA & PERIODO
-      const energiaTitulo = document.getElementById("energia-titulo");
-      const energiaBox = document.getElementById("grafico-energia");
-      const maxPeriodo = Math.max(...fatia.map(d => Number(d.periodo) || 0), 0);
-      const ventoMedio = fatia.reduce((acc, d) => acc + (Number(d.vento) || 0), 0) / fatia.length;
+.banner-lagoa {
+  border-color: rgba(245, 183, 0, 0.32);
+  color: #f6d365;
+}
 
-      let pctPos = 15;
-      let badgeTxt = "Flatwater";
-      let descCaixaTitulo = "Superfície tranquila";
-      let descCaixaTexto = "Condição leve para entrada na água.";
+.cards-atuais {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
 
-      if (esporte === "kite") {
-        pctPos = Math.min(92, Math.max(12, ((ventoMedio - 8) / 22) * 100));
-        badgeTxt = ventoMedio >= 18 ? "Vento Forte" : "Vento Ativo";
-        descCaixaTitulo = `${ehLagoa ? "Lagoa • Foco em vento" : "Mar • Foco em vento"}`;
-        descCaixaTexto = `Vento médio de ${ventoMedio.toFixed(1)} km/h na janela analisada.`;
-      } else if (maxOnda <= 0.05) {
-        pctPos = 12;
-        badgeTxt = "Flatwater";
-        descCaixaTitulo = ehLagoa ? "Lagoa de água doce • Foco em vento" : "Água lisa sem swell";
-        descCaixaTexto = ehLagoa
-          ? "Água lisa na lagoa sem rebentação de swell."
-          : "Superfície plana sem ondas significativas no período.";
-      } else {
-        pctPos = Math.min(92, Math.max(18, ((maxOnda * 0.55 + maxPeriodo * 0.04) / 1.8) * 100));
-        badgeTxt = maxOnda >= 1.5 ? "Energia Alta" : "Moderada";
-        descCaixaTitulo = `Período até ${maxPeriodo}s • Swell ${maxOnda.toFixed(2)} m`;
-        descCaixaTexto = `Avalie séries e correnteza antes de cair para ${esporte.toUpperCase()}.`;
-      }
+@media (min-width: 640px) {
+  .cards-atuais {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 
-      if (energiaTitulo) {
-        energiaTitulo.textContent = maxOnda <= 0.05 && esporte !== "kite"
-          ? "Superfície plana sem ondas (Flatwater)"
-          : `${badgeTxt} • ${esporte.toUpperCase()}`;
-      }
-      if (energiaBox) {
-        energiaBox.innerHTML = `
-          <div class="text-center">
-            <span class="inline-block px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30 text-[11px] font-extrabold">${badgeTxt}</span>
-          </div>
-          <div class="relative pt-2">
-            <div class="h-2.5 w-full rounded-full" style="background: linear-gradient(90deg, #22c55e 0%, #eab308 55%, #ef4444 100%);"></div>
-            <div class="w-4 h-4 rounded-full bg-slate-900 border-2 border-white shadow absolute top-1.5 -translate-x-1/2" style="left: ${pctPos.toFixed(1)}%;"></div>
-          </div>
-          <div class="flex justify-between text-[10px] text-slate-400">
-            <span><strong class="text-slate-200 block">Fraca</strong>(fácil)</span>
-            <span class="text-center"><strong class="text-slate-200 block">Moderada</strong></span>
-            <span class="text-right"><strong class="text-slate-200 block">Pesada</strong>(cuidado)</span>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-800/80 border border-white/10 text-center space-y-0.5">
-            <div class="text-xs font-extrabold text-sky-300">${descCaixaTitulo}</div>
-            <div class="text-[11px] text-slate-300">${descCaixaTexto}</div>
-          </div>
-        `;
-      }
-
-      // 4. TABELA DE MARES / AMBIENTE DA LAGOA
-      const mareCab = document.getElementById("mare-cabecalho");
-      const mareResumo = document.getElementById("mare-resumo");
-      const mareBox = document.getElementById("grafico-mare");
-
-      if (ehLagoa) {
-        if (mareCab) mareCab.textContent = "Ambiente da lagoa";
-        if (mareResumo) mareResumo.textContent = "Água doce • Sem variação de maré oceânica";
-        if (mareBox) {
-          const w = 320, h = 130, pl = 26, pr = 10, pt = 14, pb = 24;
-          const pw = w - pl - pr, ph = h - pt - pb;
-          const pts = fatia.map((d, i) => {
-            const x = pl + (fatia.length === 1 ? pw / 2 : (i / (fatia.length - 1)) * pw);
-            const y = pt + ph;
-            return { x, y, hora: d.hora };
-          });
-          const ticks = [0, 0.5, 1.0, 1.5, 2.0, 2.5].map(v => {
-            const yy = pt + ph - (v / 2.5) * ph;
-            return `<line x1="${pl}" y1="${yy.toFixed(1)}" x2="${w - pr}" y2="${yy.toFixed(1)}" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
-                    <text x="${pl - 4}" y="${(yy + 3).toFixed(1)}" fill="#94a3b8" font-size="8" text-anchor="end">${v.toString().replace(".", ",")}</text>`;
-          }).join("");
-          const dotsX = pts.map(p => `
-            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="#f97316" />
-            <text x="${p.x.toFixed(1)}" y="${h - 5}" fill="#94a3b8" font-size="8" text-anchor="middle">0.0m</text>
-          `).join("");
-          mareBox.innerHTML = `
-            <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto">
-              ${ticks}
-              <line x1="${pl}" y1="${(pt + ph).toFixed(1)}" x2="${w - pr}" y2="${(pt + ph).toFixed(1)}" stroke="#f97316" stroke-width="2" />
-              ${dotsX}
-            </svg>
-            <div class="p-2.5 rounded-xl bg-slate-800/80 border border-white/10 text-center">
-              <div class="text-[10px] text-slate-400">Melhor hora para entrar:</div>
-              <div class="text-xs font-black text-white mt-0.5">Melhor horário: 12:00 – 14:00</div>
-            </div>
-          `;
-        }
-      } else {
-        if (mareCab) mareCab.textContent = "Tabela de marés";
-        const valsMare = fatia.map(d => Number(d.mare) || 0);
-        const minMare = Math.min(...valsMare, 0);
-        const maxMare = Math.max(...valsMare, 0.2);
-        const spanMare = Math.max(0.4, (maxMare - minMare) * 1.45);
-        const baseEscala = Math.max(0, minMare - spanMare * 0.15);
-        const topoEscala = baseEscala + spanMare;
-
-        if (mareResumo) mareResumo.textContent = `Maré de ${minMare.toFixed(2)} m a ${maxMare.toFixed(2)} m`;
-        if (mareBox) {
-          const w = 320, h = 135, pl = 30, pr = 10, pt = 18, pb = 22;
-          const pw = w - pl - pr, ph = h - pt - pb;
-          const pts = fatia.map((d, i) => {
-            const val = Number(d.mare) || 0;
-            const x = pl + (fatia.length === 1 ? pw / 2 : (i / (fatia.length - 1)) * pw);
-            const norm = Math.min(1, Math.max(0, (val - baseEscala) / (topoEscala - baseEscala)));
-            const y = pt + ph - norm * ph;
-            return { x, y, val, hora: d.hora };
-          });
-          const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-          const labelsX = pts.map(p => `<text x="${p.x.toFixed(1)}" y="${h - 5}" fill="#94a3b8" font-size="8.5" text-anchor="middle">${p.hora}</text>`).join("");
-          const dots = pts.map(p => `
-            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#38bdf8" />
-            <text x="${p.x.toFixed(1)}" y="${Math.max(10, p.y - 6).toFixed(1)}" fill="#bae6fd" font-size="7.5" text-anchor="middle">${p.val.toFixed(1)}</text>
-          `).join("");
-          mareBox.innerHTML = `
-            <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto">
-              <line x1="${pl}" y1="${(pt + ph).toFixed(1)}" x2="${w - pr}" y2="${(pt + ph).toFixed(1)}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
-              <line x1="${pl}" y1="${pt.toFixed(1)}" x2="${w - pr}" y2="${pt.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
-              <text x="${pl - 4}" y="${(pt + 4).toFixed(1)}" fill="#94a3b8" font-size="8" text-anchor="end">${topoEscala.toFixed(1)}</text>
-              <text x="${pl - 4}" y="${(pt + ph + 3).toFixed(1)}" fill="#94a3b8" font-size="8" text-anchor="end">${baseEscala.toFixed(1)}</text>
-              <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${poly}" />
-              ${dots}
-              ${labelsX}
-            </svg>
-            <div class="p-2.5 rounded-xl bg-slate-800/80 border border-white/10 text-center">
-              <div class="text-[10px] text-slate-400">Janela de referência:</div>
-              <div class="text-xs font-black text-white mt-0.5">Melhor horário: 07:00 – 10:00</div>
-            </div>
-          `;
-        }
-      }
-    })();
-  </script>
-<nav id="sn-shared-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#07131a]/95 backdrop-blur-md border-t border-white/10 px-2 py-1.5 flex items-center justify-around shadow-lg">
-      <a href="/previsao/" class="flex flex-col items-center gap-0.5 px-3 py-1 text-emerald-400 font-extrabold text-[11px] transition">
-        <span class="text-lg leading-none">≋</span>
-        <span>Previsão</span>
-      </a>
-      <a href="/" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-400 hover:text-emerald-400 font-bold text-[11px] transition">
-        <span class="text-lg leading-none">💬</span>
-        <span>Feed</span>
-      </a>
-      <a href="/ranking/" class="flex flex-col items-center gap-0.5 px-3 py-1 text-slate-400 hover:text-emerald-400 font-bold text-[11px] transition">
-        <span class="text-lg leading-none">🏆</span>
-        <span>Ranking</span>
-      </a>
-    </nav>
-
-<style id="swellnow-nav-desk-hide">
 @media (min-width: 1024px) {
-  #mob-bottom-nav { display: none !important; }
+  .cards-atuais {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.card-label {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.card-valor {
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.card-detalhe {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.timeline-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+
+.timeline-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.secao-titulo {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.periodo-legenda-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.periodo-escala {
+  display: inline-flex;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.periodo-escala span {
+  padding: 2px 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #07131D;
+}
+
+.timeline-scroll {
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.timeline-dias {
+  display: flex;
+  min-width: max-content;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.timeline-dia-grupo {
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+  padding: 4px 8px 6px;
+  border-right: 1px solid rgba(147, 176, 198, 0.14);
+}
+
+.timeline-dia-grupo:last-child {
+  border-right: none;
+}
+
+.periodo-faixa-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: max-content;
+  margin-bottom: 10px;
+}
+
+.periodo-faixa-label {
+  width: 44px;
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: right;
+  user-select: none;
+}
+
+.periodo-colunas {
+  display: flex;
+  gap: 4px;
+}
+
+.periodo-col {
+  width: 54px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.periodo-hora-topo {
+  font-size: 0.66rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.periodo-pill {
+  width: 100%;
+  height: 22px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #07131D;
+}
+
+.onda-grade-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: max-content;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.onda-escala-esq {
+  width: 44px;
+  flex-shrink: 0;
+  height: 96px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 1px 0;
+  text-align: right;
+  user-select: none;
+}
+
+.onda-colunas {
+  display: flex;
+  gap: 4px;
+}
+
+.onda-col {
+  width: 54px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.onda-pista {
+  width: 100%;
+  height: 96px;
+  background: var(--card-alt);
+  border: 1px solid rgba(147, 176, 198, 0.12);
+  border-radius: 8px;
+  display: flex;
+  align-items: flex-end;
+  padding: 2px;
+  position: relative;
+  overflow: hidden;
+}
+
+.onda-col:hover .onda-pista {
+  border-color: rgba(249, 115, 22, 0.55);
+}
+
+.onda-barra-potencia {
+  width: 100%;
+  min-height: 15px;
+  border-radius: 6px 6px 3px 3px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 2px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #07131D;
+  transition: height 0.18s ease, background 0.18s ease;
+}
+
+.onda-col-hora {
+  font-size: 0.66rem;
+  color: var(--muted);
+}
+
+.toolbar-graficos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  margin-top: 6px;
+}
+
+.dias-resumo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.dia-chip {
+  background: var(--card-alt);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.range-group {
+  display: inline-flex;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.range-btn {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.range-btn.ativo {
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--text);
+}
+
+.grid-graficos {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-bottom: 20px;
+  align-items: stretch;
+}
+
+@media (min-width: 900px) {
+  .grid-graficos {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}
+
+.grafico-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.grafico-card[data-bloco="clima"] {
+  justify-content: space-between;
+}
+
+.clima-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.clima-icone-principal {
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.grafico-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.grafico-titulo {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.grafico-unidade {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.legenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.swatch.tracejado {
+  border-top: 2px dashed var(--gust);
+  height: 0;
+}
+
+.chart-stage {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+}
+
+.chart-stage svg {
+  width: 100%;
+  height: 220px;
+  display: block;
+  overflow: visible;
+}
+
+.tooltip-box {
+  position: fixed;
+  pointer-events: none;
+  background: #081726;
+  border: 1px solid rgba(147, 176, 198, 0.28);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  z-index: 50;
+  display: none;
+  max-width: 240px;
+}
+
+.meta-faixa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.clima-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.clima-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--card-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.clima-item-esq {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.clima-item-icone {
+  font-size: 1.45rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.clima-item-info {
+  min-width: 0;
+}
+
+.clima-item-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.clima-item-sub {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.clima-item-valor {
+  font-size: 1.2rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tabela-secao {
+  margin-top: 18px;
+}
+
+.tabela-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow-x: auto;
+  margin-top: 10px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  color: var(--muted);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+.hidden {
+  display: none;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--card-alt);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 0.78rem;
+  z-index: 20;
+}
+
+.bottom-nav a,
+.bottom-nav span {
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.bottom-nav .ativo {
+  color: var(--wind);
+  font-weight: 700;
+}
+
+.prioridade-1 {
+  order: 1;
+  border-color: rgba(56, 189, 248, 0.42);
+}
+.prioridade-2 { order: 2; }
+.prioridade-3 { order: 3; }
+.prioridade-4 { order: 4; }
+.prioridade-5 { order: 5; }
+
+.badge-foco {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #07131D;
+  background: var(--wind);
+  border-radius: 999px;
+  padding: 2px 7px;
+  vertical-align: middle;
+}
+
+@media (min-width: 768px) {
+  body {
+    padding-bottom: 24px;
+  }
+  .bottom-nav {
+    display: none;
+  }
 }
 </style>
+</head>
+<body>
+<div class="container">
+  {% if pacote %}
+    <header class="topbar">
+      <a href="?" class="brand-link">
+        <img src="{% static 'img/logo.jpeg' %}" alt="SwellON" class="brand-logo">
+        <div>
+          <div class="brand-name">SwellON</div>
+          <div class="brand-tag">
+            {{ pacote.pico.nome }} • {{ pacote.pico.get_ambiente_display }}
+            {% if pacote.pico.cidade %}({{ pacote.pico.cidade.nome }}, {{ pacote.pico.cidade.estado.sigla }}){% endif %}
+          </div>
+        </div>
+      </a>
 
+      <nav class="desktop-nav" aria-label="Navegação principal">
+        <a href="?" class="ativo">Previsão</a>
+        <a href="{% url 'monitor:mural' %}?pico={{ pacote.pico.id }}&modalidade={{ pacote.modalidade_ativa }}">Mural</a>
+        <a href="{% url 'monitor:feed' %}?pico={{ pacote.pico.id }}&modalidade={{ pacote.modalidade_ativa }}">Feed</a>
+        <a href="{% url 'monitor:rankings' %}?pico={{ pacote.pico.id }}&modalidade={{ pacote.modalidade_ativa }}">Rankings</a>
+      </nav>
+
+      <div class="header-controls">
+        <form method="get" id="form-filtros" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0;">
+          <select id="filtro-estado" aria-label="Estado">
+            <option value="">Todos os estados</option>
+          </select>
+
+          <select id="filtro-cidade" aria-label="Cidade">
+            <option value="">Todas as cidades</option>
+          </select>
+
+          <select name="pico" id="filtro-pico" aria-label="Pico" onchange="this.form.submit()">
+            {% for p in picos %}
+              <option value="{{ p.id }}"
+                data-estado="{% if p.cidade and p.cidade.estado %}{{ p.cidade.estado.sigla }}{% endif %}"
+                data-cidade="{% if p.cidade %}{{ p.cidade.id }}{% endif %}"
+                data-cidade-nome="{% if p.cidade %}{{ p.cidade.nome }}{% endif %}"
+                {% if p.id == pacote.pico.id %}selected{% endif %}>
+                {{ p.nome }} ({{ p.get_ambiente_display }})
+              </option>
+            {% endfor %}
+          </select>
+
+          <select name="modalidade" aria-label="Modalidade" onchange="this.form.submit()">
+            {% for code, label in pacote.modalidades_disponiveis %}
+              <option value="{{ code }}" {% if code == modalidade_ativa %}selected{% endif %}>
+                {{ label }}
+              </option>
+            {% endfor %}
+          </select>
+
+          <span class="pill-nota">
+            ★ {{ pacote.resumo_avaliacao.media }} ({{ pacote.resumo_avaliacao.total }} check-ins)
+          </span>
+        </form>
+
+        {% if request.user.is_authenticated %}
+          <div class="user-pill">
+            <span class="user-nome">{{ request.user.get_full_name|default:request.user.username }}</span>
+            <form method="post" action="{% url 'account_logout' %}" style="margin:0;">
+              {% csrf_token %}
+              <button type="submit" class="btn-sair">Sair</button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    </header>
+
+    {% if pacote.ambiente == "LAGOA" %}
+      <div class="banner-ambiente banner-lagoa">
+        Ambiente: Lagoa — Sem maré ou onda marinha. Gráficos de onda e maré ocultos para manter fidelidade aos dados.
+      </div>
+    {% else %}
+      <div class="banner-ambiente">
+        Ambiente: Mar — Dados horários de Open-Meteo e Tábua de Marés ({{ pacote.pico.orientacao_graus }}° de orientação).
+      </div>
+    {% endif %}
+
+    {% if pacote.atual %}
+      <section class="cards-atuais" aria-label="Condições atuais">
+        <div class="card" data-bloco="vento">
+          <div class="card-label">Vento</div>
+          <div class="card-valor">{{ pacote.atual.vento_kt }} kt</div>
+          <div class="card-detalhe">
+            Rajada {{ pacote.atual.rajada_kt }} kt • {{ pacote.atual.vento_dir_graus }}° ({{ pacote.atual.vento_relativa }})
+          </div>
+        </div>
+
+        {% if pacote.ambiente == "MAR" %}
+          <div class="card" data-bloco="mare">
+            <div class="card-label">Maré</div>
+            <div class="card-valor">
+              {% if pacote.atual.mare_m is not None %}{{ pacote.atual.mare_m }} m{% else %}—{% endif %}
+            </div>
+            <div class="card-detalhe">{{ pacote.atual.mare_tendencia|default:"Sem tendência" }}</div>
+          </div>
+
+          <div class="card" data-bloco="ondulacao">
+            <div class="card-label">Onda</div>
+            <div class="card-valor">
+              {% if pacote.atual.ondulacao_principal_m is not None %}
+                {{ pacote.atual.ondulacao_principal_m }} m
+              {% else %}
+                —
+              {% endif %}
+            </div>
+            <div class="card-detalhe" id="card-onda-detalhe">
+              Período {% if pacote.atual.ondulacao_principal_s is not None %}{{ pacote.atual.ondulacao_principal_s }} s{% else %}—{% endif %}
+            </div>
+          </div>
+        {% else %}
+          <div class="card" data-bloco="clima">
+            <div class="card-label">Temperatura do Ar</div>
+            <div class="card-valor">
+              {% if pacote.atual.temp_ar is not None %}{{ pacote.atual.temp_ar }}°C{% else %}—{% endif %}
+            </div>
+            <div class="card-detalhe">Condição de lagoa</div>
+          </div>
+
+          <div class="card" data-bloco="clima">
+            <div class="card-label">Índice UV</div>
+            <div class="card-valor">
+              {% if pacote.atual.uv is not None %}{{ pacote.atual.uv }}{% else %}—{% endif %}
+            </div>
+            <div class="card-detalhe">Exposição solar atual</div>
+          </div>
+
+          <div class="card" data-bloco="clima">
+            <div class="card-label">Nebulosidade</div>
+            <div class="card-valor">
+              {% if pacote.atual.nuvens_pct is not None %}{{ pacote.atual.nuvens_pct }}%{% else %}—{% endif %}
+            </div>
+            <div class="card-detalhe">
+              Chuva {% if pacote.atual.chuva_mm is not None %}{{ pacote.atual.chuva_mm }} mm{% else %}—{% endif %}
+            </div>
+          </div>
+        {% endif %}
+      </section>
+
+      <div class="toolbar-graficos">
+        <div class="secao-titulo">Grade horária • Período acima e onda + potência da onda</div>
+        <div class="range-group" role="group" aria-label="Selecionar janela de previsão">
+          <button type="button" class="range-btn ativo" data-horas="24">24h</button>
+          <button type="button" class="range-btn" data-horas="48">48h</button>
+          <button type="button" class="range-btn" data-horas="168">7 dias</button>
+        </div>
+      </div>
+
+      <section class="timeline-box" aria-label="Grade horária de período, onda e potência">
+        <div class="timeline-topo">
+          <div class="secao-titulo">Leitura horária</div>
+          <div class="periodo-legenda-wrap">
+            <span>Período:</span>
+            <div class="periodo-escala" aria-hidden="true">
+              <span style="background:#38bdf8;">2-5s</span>
+              <span style="background:#2dd4bf;">6-8s</span>
+              <span style="background:#a3e635;">9-11s</span>
+              <span style="background:#facc15;">12-14s</span>
+              <span style="background:#fb923c;">15-17s</span>
+              <span style="background:#e879f9;">18s+</span>
+            </div>
+            {% if pacote.ambiente == "MAR" %}
+              <span>Potência da onda:</span>
+              <div class="periodo-escala" aria-hidden="true">
+                <span style="background:#0ea5e9;">Fraca</span>
+                <span style="background:#14b8a6;">Leve</span>
+                <span style="background:#facc15;">Boa</span>
+                <span style="background:#fb923c;">Forte</span>
+                <span style="background:#ef4444;color:#fff;">Pesada</span>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="timeline-scroll">
+          <div class="timeline-dias" id="timeline-dias"></div>
+
+          {% if pacote.ambiente == "MAR" %}
+            <div class="periodo-faixa-wrap" id="periodo-faixa-wrap">
+              <div class="periodo-faixa-label" aria-hidden="true">Período</div>
+              <div class="periodo-colunas" id="periodo-colunas"></div>
+            </div>
+
+            <div class="onda-grade-wrap" id="onda-grade-wrap">
+              <div class="onda-escala-esq" id="onda-escala-esq" aria-hidden="true">
+                <span>2m</span>
+                <span>1,5m</span>
+                <span>1m</span>
+                <span>0,5m</span>
+              </div>
+              <div class="onda-colunas" id="onda-potencia-colunas"></div>
+            </div>
+          {% else %}
+            <div class="periodo-faixa-wrap" id="periodo-faixa-wrap">
+              <div class="periodo-faixa-label" aria-hidden="true">Vento</div>
+              <div class="periodo-colunas" id="periodo-colunas"></div>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <div class="dias-resumo-bar hidden" id="dias-resumo-bar"></div>
+
+      <div class="secao-titulo" style="margin-bottom: 10px;">Séries horárias</div>
+
+      <section class="grid-graficos" aria-label="Gráficos de previsão">
+        {% if pacote.ambiente == "MAR" %}
+          <article class="grafico-card" data-bloco="potencia">
+            <div class="grafico-header">
+              <div class="grafico-titulo">Potência da Onda</div>
+              <div class="grafico-unidade">Unidade: kW/m</div>
+            </div>
+            <div class="legenda">
+              <span class="legenda-item"><span class="swatch" style="background: var(--power);"></span>Potência da onda (kW/m)</span>
+              <span class="legenda-item" id="potencia-pico-resumo">Pico: —</span>
+            </div>
+            <div class="chart-stage" id="chart-potencia"></div>
+            <div class="meta-faixa" id="potencia-faixa"></div>
+          </article>
+
+          <article class="grafico-card" data-bloco="mare">
+            <div class="grafico-header">
+              <div class="grafico-titulo">Maré</div>
+              <div class="grafico-unidade">Unidade: m</div>
+            </div>
+            <div class="legenda">
+              <span class="legenda-item"><span class="swatch" style="background: var(--tide);"></span>Altura da maré (m)</span>
+              <span class="legenda-item" id="mare-estado-resumo">Estado: —</span>
+            </div>
+            <div class="chart-stage" id="chart-mare"></div>
+            <div class="meta-faixa" id="mare-extremos"></div>
+          </article>
+        {% endif %}
+
+        <article class="grafico-card" data-bloco="vento">
+          <div class="grafico-header">
+            <div class="grafico-titulo">Vento</div>
+            <div class="grafico-unidade">Unidade: kt</div>
+          </div>
+          <div class="legenda">
+            <span class="legenda-item"><span class="swatch" style="background: var(--wind);"></span>Velocidade (kt)</span>
+            <span class="legenda-item"><span class="swatch tracejado"></span>Rajadas (kt)</span>
+            <span class="legenda-item" id="vento-dir-resumo">Direção: —</span>
+          </div>
+          <div class="chart-stage" id="chart-vento"></div>
+        </article>
+
+        <article class="grafico-card" data-bloco="clima">
+          <div class="grafico-header">
+            <div class="clima-header-left">
+              <span class="clima-icone-principal" aria-hidden="true">⛅</span>
+              <div>
+                <div class="grafico-titulo">Clima</div>
+                <div class="card-detalhe" id="clima-janela-info" style="margin-top: 2px;">Janela selecionada</div>
+              </div>
+            </div>
+            <div class="grafico-unidade">°C • UV • %</div>
+          </div>
+          <div class="clima-grid" id="clima-painel"></div>
+        </article>
+      </section>
+
+      <section class="tabela-secao">
+        <button type="button" class="btn-toggle" id="btn-toggle-tabela">
+          Mostrar tabela horária detalhada
+        </button>
+        <div class="tabela-wrap hidden" id="wrap-tabela">
+          <table>
+            <thead>
+              <tr>
+                <th>Horário</th>
+                <th>Vento (kt)</th>
+                <th>Rajada (kt)</th>
+                <th>Direção</th>
+                {% if pacote.ambiente == "MAR" %}
+                  <th>Maré (m)</th>
+                  <th>Onda / Potência da Onda</th>
+                {% endif %}
+                <th>Temp. / UV / Nuvens</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-horarios"></tbody>
+          </table>
+        </div>
+      </section>
+    {% else %}
+      <div class="card">Nenhuma previsão horária gravada para este pico ainda.</div>
+    {% endif %}
+  {% else %}
+    <div class="card">Nenhum pico cadastrado no banco.</div>
+  {% endif %}
+</div>
+
+<div class="tooltip-box" id="tooltip-flutuante"></div>
+
+<nav class="bottom-nav">
+  <a href="?" class="ativo">Previsão</a>
+  {% if pacote %}
+    <a href="{% url 'monitor:mural' %}?pico={{ pacote.pico.id }}&modalidade={{ pacote.modalidade_ativa }}">Mural</a>
+  {% else %}
+    <span>Mural</span>
+  {% endif %}
+  <span>Feed</span>
+  <span>Rankings</span>
+</nav>
+
+<script>
+(function() {
+  const selEstado = document.getElementById("filtro-estado");
+  const selCidade = document.getElementById("filtro-cidade");
+  const selPico = document.getElementById("filtro-pico");
+  if (!selEstado || !selCidade || !selPico) return;
+
+  const opcoesPico = Array.from(selPico.options).map(opt => ({
+    el: opt,
+    value: opt.value,
+    estado: opt.dataset.estado || "",
+    cidadeId: opt.dataset.cidade || "",
+    cidadeNome: opt.dataset.cidadeNome || ""
+  }));
+
+  // Extrai cidades e estados diretamente das opções de picos renderizadas
+  const estadosSet = new Set(opcoesPico.map(o => o.estado).filter(Boolean));
+  Array.from(estadosSet).sort().forEach(uf => {
+    const o = document.createElement("option");
+    o.value = uf;
+    o.textContent = uf;
+    selEstado.appendChild(o);
+  });
+
+  const picoAtual = opcoesPico.find(o => o.value === selPico.value) || opcoesPico[0];
+  if (picoAtual && picoAtual.estado) {
+    selEstado.value = picoAtual.estado;
+  }
+
+  function popularCidades(estadoFiltro, cidadePreferida) {
+    const cidadesMap = new Map();
+    opcoesPico.forEach(o => {
+      if (!o.cidadeId) return;
+      if (estadoFiltro && o.estado !== estadoFiltro) return;
+      if (!cidadesMap.has(o.cidadeId)) {
+        const parts = (o.el.textContent || "").split(" — ");
+        cidadesMap.set(o.cidadeId, o.cidadeNome);
+      }
+    });
+
+    selCidade.innerHTML = '<option value="">Todas as cidades</option>';
+    Array.from(cidadesMap.entries()).sort((a, b) => a[1].localeCompare(b[1])).forEach(([cid, nome]) => {
+      const o = document.createElement("option");
+      o.value = cid;
+      o.textContent = nome;
+      selCidade.appendChild(o);
+    });
+
+    // Tenta preencher nomes reais via JSON se disponível
+    if (cidadePreferida && cidadesMap.has(cidadePreferida)) {
+      selCidade.value = cidadePreferida;
+    }
+  }
+
+  function filtrarPicos(autoSubmitPico) {
+    const uf = selEstado.value;
+    const cid = selCidade.value;
+    const visiveis = opcoesPico.filter(o => {
+      if (uf && o.estado !== uf) return false;
+      if (cid && o.cidadeId !== cid) return false;
+      return true;
+    });
+
+    selPico.innerHTML = "";
+    visiveis.forEach(o => selPico.appendChild(o.el));
+
+    if (visiveis.length && autoSubmitPico) {
+      const mantemAtual = visiveis.some(o => o.value === selPico.dataset.atualId);
+      if (!mantemAtual) {
+        selPico.value = visiveis[0].value;
+        selPico.form.submit();
+      }
+    }
+  }
+
+  selPico.dataset.atualId = selPico.value;
+  popularCidades(selEstado.value, picoAtual ? picoAtual.cidadeId : "");
+  filtrarPicos(false);
+
+  selEstado.addEventListener("change", () => {
+    popularCidades(selEstado.value, "");
+    selCidade.value = "";
+    filtrarPicos(true);
+  });
+
+  selCidade.addEventListener("change", () => {
+    filtrarPicos(true);
+  });
+})();
+</script>
+
+{% if pacote and pacote.horarios %}
+{% localize off %}
+<script id="dados-horarios-json" type="application/json">
+[
+  {% for h in pacote.horarios %}
+    {
+      "hora": "{{ h.data_hora|date:'d/m H:i' }}",
+      "hora_curta": "{{ h.data_hora|date:'H:i' }}",
+      "dia_curto": "{{ h.data_hora|date:'D' }}",
+      "vento_kt": {% if h.vento_kt is not None %}{{ h.vento_kt }}{% else %}null{% endif %},
+      "rajada_kt": {% if h.rajada_kt is not None %}{{ h.rajada_kt }}{% else %}null{% endif %},
+      "vento_dir_graus": {% if h.vento_dir_graus is not None %}{{ h.vento_dir_graus }}{% else %}null{% endif %},
+      "vento_relativa": "{{ h.vento_relativa|default:''|escapejs }}",
+      "mare_m": {% if h.mare_m is not None %}{{ h.mare_m }}{% else %}null{% endif %},
+      "mare_tendencia": "{{ h.mare_tendencia|default:''|escapejs }}",
+      "swell_m": {% if h.swell_m is not None %}{{ h.swell_m }}{% else %}null{% endif %},
+      "swell_s": {% if h.swell_s is not None %}{{ h.swell_s }}{% else %}null{% endif %},
+      "onda_total_m": {% if h.onda_total_m is not None %}{{ h.onda_total_m }}{% else %}null{% endif %},
+      "onda_total_s": {% if h.onda_total_s is not None %}{{ h.onda_total_s }}{% else %}null{% endif %},
+      "temp_ar": {% if h.temp_ar is not None %}{{ h.temp_ar }}{% else %}null{% endif %},
+      "uv": {% if h.uv is not None %}{{ h.uv }}{% else %}null{% endif %},
+      "nuvens_pct": {% if h.nuvens_pct is not None %}{{ h.nuvens_pct }}{% else %}null{% endif %}
+    }{% if not forloop.last %},{% endif %}
+  {% endfor %}
+]
+</script>
+{% endlocalize %}
+<script>
+(function() {
+  const rawEl = document.getElementById("dados-horarios-json");
+  if (!rawEl) return;
+
+  const todosPontos = JSON.parse(rawEl.textContent);
+  const ambiente = "{{ pacote.ambiente|default:'MAR'|escapejs }}";
+  const modalidadeAtiva = "{{ pacote.modalidade_ativa|default:'kitesurf'|escapejs }}";
+  const focoOndaPrincipal = ambiente === "MAR" && (modalidadeAtiva === "surf" || modalidadeAtiva === "bodyboard");
+  const orientacaoGraus = Number("{{ pacote.pico.orientacao_graus|default:0 }}");
+  const tooltip = document.getElementById("tooltip-flutuante");
+
+  const botoesRange = document.querySelectorAll(".range-btn");
+  let limiteHoras = 24;
+
+  const ORDEM_MODALIDADE = {
+    kitesurf:  ["vento", "mare", "potencia", "clima"],
+    windsurf:  ["vento", "mare", "potencia", "clima"],
+    surf:      ["potencia", "mare", "vento", "clima"],
+    bodyboard: ["potencia", "mare", "vento", "clima"],
+    sup:       ["vento", "potencia", "mare", "clima"],
+    natacao:   ["vento", "potencia", "mare", "clima"],
+  };
+
+  function alturaOnda(p) {
+    if (focoOndaPrincipal) {
+      return typeof p.swell_m === "number" ? p.swell_m : p.onda_total_m;
+    }
+    return typeof p.onda_total_m === "number" ? p.onda_total_m : p.swell_m;
+  }
+
+  function periodoOnda(p) {
+    if (focoOndaPrincipal) {
+      return typeof p.swell_s === "number" ? p.swell_s : p.onda_total_s;
+    }
+    return typeof p.onda_total_s === "number" ? p.onda_total_s : p.swell_s;
+  }
+
+  function grauParaRosa(grau) {
+    if (grau === null || grau === undefined || Number.isNaN(Number(grau))) return "—";
+    const setores = ["N", "NE", "L", "SE", "S", "SO", "O", "NO"];
+    const idx = Math.round(((Number(grau) % 360) / 45)) % 8;
+    return setores[idx];
+  }
+
+  function calcularPotenciaKwM(alturaM, periodoS) {
+    if (typeof alturaM !== "number" || typeof periodoS !== "number") return null;
+    if (Number.isNaN(alturaM) || Number.isNaN(periodoS) || alturaM <= 0 || periodoS <= 0) return null;
+    return 0.49 * (alturaM * alturaM) * periodoS;
+  }
+
+  function corPorPeriodo(seg) {
+    if (typeof seg !== "number" || Number.isNaN(seg) || seg <= 0) return "#64748b";
+    if (seg < 6) return "#38bdf8";
+    if (seg < 9) return "#2dd4bf";
+    if (seg < 12) return "#a3e635";
+    if (seg < 15) return "#facc15";
+    if (seg < 18) return "#fb923c";
+    return "#e879f9";
+  }
+
+  function corPorPotencia(kwm) {
+    if (typeof kwm !== "number" || Number.isNaN(kwm) || kwm <= 0) {
+      return "#334155";
+    }
+    if (kwm < 1.5) return "#0ea5e9";
+    if (kwm < 3.0) return "#14b8a6";
+    if (kwm < 5.0) return "#facc15";
+    if (kwm < 8.0) return "#fb923c";
+    return "#ef4444";
+  }
+
+  function mostrarTooltip(evt, html) {
+    tooltip.innerHTML = html;
+    tooltip.style.display = "block";
+
+    const margin = 10;
+    const gap = 14;
+    const boxW = tooltip.offsetWidth || 220;
+    const boxH = tooltip.offsetHeight || 130;
+
+    let x = evt.clientX + gap;
+    if (x + boxW > window.innerWidth - margin || evt.clientX > window.innerWidth * 0.68) {
+      x = evt.clientX - boxW - gap;
+    }
+    x = Math.max(margin, Math.min(window.innerWidth - boxW - margin, x));
+
+    let y = evt.clientY + gap;
+    if (y + boxH > window.innerHeight - margin) {
+      y = evt.clientY - boxH - gap;
+    }
+    y = Math.max(margin, Math.min(window.innerHeight - boxH - margin, y));
+
+    tooltip.style.left = x + "px";
+    tooltip.style.top = y + "px";
+  }
+
+  function esconderTooltip() {
+    tooltip.style.display = "none";
+  }
+
+  function montarTooltipHora(p, h, t, pot) {
+    const rosa = grauParaRosa(p.vento_dir_graus);
+    const linhas = [`<strong>${p.dia_curto ? p.dia_curto + ", " : ""}${p.hora}</strong>`];
+    if (ambiente === "MAR") {
+      if (typeof h === "number") linhas.push(`Onda: <strong>${h.toFixed(2)} m</strong>`);
+      if (typeof t === "number") linhas.push(`Período: <strong>${t.toFixed(1)} s</strong>`);
+      if (typeof pot === "number") linhas.push(`Potência da onda: <strong>${pot.toFixed(1)} kW/m</strong>`);
+      if (typeof p.mare_m === "number") {
+        linhas.push(`Maré: <strong>${p.mare_m.toFixed(2)} m</strong>${p.mare_tendencia ? " • " + p.mare_tendencia : ""}`);
+      }
+    }
+    if (typeof p.vento_kt === "number") {
+      linhas.push(`Vento: <strong>${p.vento_kt.toFixed(1)} kt</strong> (${p.vento_dir_graus ?? "—"}° ${rosa})`);
+    }
+    if (p.vento_relativa) {
+      linhas.push(`Fluxo: <strong>${p.vento_relativa}</strong>`);
+    }
+    if (typeof p.temp_ar === "number") {
+      linhas.push(`Temp.: <strong>${p.temp_ar.toFixed(1)}°C</strong>`);
+    }
+    return linhas.join("<br>");
+  }
+
+  function atualizarGradeSuperiorEUnificada(pontos) {
+    const diasEl = document.getElementById("timeline-dias");
+    const periodoColsEl = document.getElementById("periodo-colunas");
+    const ondaColsEl = document.getElementById("onda-potencia-colunas");
+    const escalaEl = document.getElementById("onda-escala-esq");
+    if (!pontos.length) return;
+
+    const gruposDia = [];
+    pontos.forEach(p => {
+      const dataStr = (p.hora || "").split(" ")[0] || "—";
+      const rotulo = `${p.dia_curto ? p.dia_curto + " " : ""}${dataStr}`;
+      const ultimo = gruposDia[gruposDia.length - 1];
+      if (!ultimo || ultimo.rotulo !== rotulo) {
+        gruposDia.push({ rotulo, qtd: 1 });
+      } else {
+        ultimo.qtd += 1;
+      }
+    });
+
+    if (diasEl) {
+      diasEl.style.paddingLeft = "52px";
+      diasEl.innerHTML = gruposDia.map(g => {
+        const w = g.qtd * 58 - 4;
+        return `<div class="timeline-dia-grupo" style="width:${Math.max(54, w)}px;">${g.rotulo}</div>`;
+      }).join("");
+    }
+
+    if (periodoColsEl) {
+      periodoColsEl.innerHTML = pontos.map(p => {
+        const h = ambiente === "MAR" ? alturaOnda(p) : null;
+        const t = ambiente === "MAR" ? periodoOnda(p) : null;
+        const pot = ambiente === "MAR" ? calcularPotenciaKwM(h, t) : null;
+
+        const cor = ambiente === "MAR" ? corPorPeriodo(t) : "#38bdf8";
+        const rotulo = ambiente === "MAR"
+          ? (typeof t === "number" ? `${t.toFixed(0)}s` : "—")
+          : (typeof p.vento_kt === "number" ? `${p.vento_kt.toFixed(0)}kt` : "—");
+
+        const tipHtml = montarTooltipHora(p, h, t, pot);
+        return `
+          <div class="periodo-col" data-tip="${encodeURIComponent(tipHtml)}">
+            <div class="periodo-hora-topo">${p.hora_curta}</div>
+            <div class="periodo-pill" style="background:${cor};">${rotulo}</div>
+          </div>
+        `;
+      }).join("");
+
+      periodoColsEl.querySelectorAll(".periodo-col").forEach(col => {
+        col.addEventListener("mousemove", (evt) => {
+          mostrarTooltip(evt, decodeURIComponent(col.dataset.tip || ""));
+        });
+        col.addEventListener("mouseleave", esconderTooltip);
+      });
+    }
+
+    if (ondaColsEl && ambiente === "MAR") {
+      const alturas = pontos
+        .map(p => alturaOnda(p))
+        .filter(v => typeof v === "number" && !Number.isNaN(v) && v >= 0);
+
+      const maxEscala = Math.max(2.0, Math.ceil((alturas.length ? Math.max(...alturas) : 1.5) * 2) / 2);
+
+      if (escalaEl) {
+        const marcas = [
+          maxEscala,
+          maxEscala * 0.75,
+          maxEscala * 0.5,
+          maxEscala * 0.25,
+        ];
+        escalaEl.innerHTML = marcas.map(m => {
+          const label = Number.isInteger(m) ? `${m}m` : `${m.toFixed(1).replace(".", ",")}m`;
+          return `<span>${label}</span>`;
+        }).join("");
+      }
+
+      ondaColsEl.innerHTML = pontos.map(p => {
+        const h = alturaOnda(p);
+        const t = periodoOnda(p);
+        const pot = calcularPotenciaKwM(h, t);
+        const pctAltura = (typeof h === "number" && h > 0)
+          ? Math.max(15, Math.min(100, (h / maxEscala) * 100))
+          : 15;
+        const cor = corPorPotencia(pot);
+        const textoCor = cor === "#ef4444" ? "#ffffff" : "#07131D";
+        const rotuloAltura = typeof h === "number" ? `${h.toFixed(1).replace(".", ",")}m` : "—";
+        const tipHtml = montarTooltipHora(p, h, t, pot);
+
+        return `
+          <div class="onda-col" data-tip="${encodeURIComponent(tipHtml)}">
+            <div class="onda-pista">
+              <div class="onda-barra-potencia" style="height:${pctAltura.toFixed(0)}%; background:${cor}; color:${textoCor};">
+                ${rotuloAltura}
+              </div>
+            </div>
+            <div class="onda-col-hora">${p.hora_curta}</div>
+          </div>
+        `;
+      }).join("");
+
+      ondaColsEl.querySelectorAll(".onda-col").forEach(col => {
+        col.addEventListener("mousemove", (evt) => {
+          mostrarTooltip(evt, decodeURIComponent(col.dataset.tip || ""));
+        });
+        col.addEventListener("mouseleave", esconderTooltip);
+      });
+    }
+  }
+
+  function construirCaminhoSuave(coords) {
+    if (!coords.length) return "";
+    if (coords.length === 1) return `M ${coords[0].x} ${coords[0].y}`;
+    let d = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
+    for (let i = 0; i < coords.length - 1; i++) {
+      const p0 = coords[i === 0 ? i : i - 1];
+      const p1 = coords[i];
+      const p2 = coords[i + 1];
+      const p3 = coords[i + 2 < coords.length ? i + 2 : i + 1];
+
+      const cp1x = p1.x + (p2.x - p0.x) / 6;
+      const cp1y = p1.y + (p2.y - p0.y) / 6;
+      const cp2x = p2.x - (p3.x - p1.x) / 6;
+      const cp2y = p2.y - (p3.y - p1.y) / 6;
+      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+    }
+    return d;
+  }
+
+  function detectarMarcadoresPicoVale(coords, decimais) {
+    if (!coords.length) return [];
+    const marcadores = [];
+
+    if (limiteHoras <= 24) {
+      let ultimoX = -999;
+      for (let i = 1; i < coords.length - 1; i++) {
+        const ant = coords[i - 1].valor;
+        const atu = coords[i].valor;
+        const prox = coords[i + 1].valor;
+        const ehPico = atu > ant && atu >= prox;
+        const ehVale = atu < ant && atu <= prox;
+        if ((ehPico || ehVale) && Math.abs(coords[i].x - ultimoX) >= 58) {
+          marcadores.push({
+            coord: coords[i],
+            tipo: ehPico ? "pico" : "vale",
+            textoVal: atu.toFixed(decimais),
+            textoHora: coords[i].ponto.hora_curta
+          });
+          ultimoX = coords[i].x;
+        }
+      }
+      if (!marcadores.some(m => m.tipo === "pico")) {
+        const maxC = coords.reduce((a, b) => (b.valor > a.valor ? b : a), coords[0]);
+        marcadores.push({
+          coord: maxC,
+          tipo: "pico",
+          textoVal: maxC.valor.toFixed(decimais),
+          textoHora: maxC.ponto.hora_curta
+        });
+      }
+      return marcadores.slice(0, 5);
+    }
+
+    const porDia = new Map();
+    coords.forEach(c => {
+      const dia = (c.ponto.hora || "").split(" ")[0] || c.ponto.hora_curta;
+      const atual = porDia.get(dia);
+      if (!atual || c.valor > atual.valor) {
+        porDia.set(dia, c);
+      }
+    });
+
+    let ultimoX = -999;
+    porDia.forEach(c => {
+      if (Math.abs(c.x - ultimoX) >= 68) {
+        marcadores.push({
+          coord: c,
+          tipo: "pico",
+          textoVal: c.valor.toFixed(decimais),
+          textoHora: c.ponto.hora_curta
+        });
+        ultimoX = c.x;
+      }
+    });
+
+    return marcadores.slice(0, 4);
+  }
+
+  function formatarRotuloEixoX(ponto, multiDia) {
+    if (!multiDia) return ponto.hora_curta;
+    const partes = (ponto.hora || "").split(" ");
+    const dataStr = partes[0] || "";
+    const horaStr = (partes[1] || ponto.hora_curta || "").slice(0, 2);
+    return dataStr && horaStr ? `${dataStr} ${horaStr}h` : (ponto.hora || ponto.hora_curta);
+  }
+
+  function atualizarBarraDias(pontos) {
+    const bar = document.getElementById("dias-resumo-bar");
+    if (!bar) return;
+
+    if (limiteHoras <= 24 || !pontos.length) {
+      bar.classList.add("hidden");
+      bar.innerHTML = "";
+      return;
+    }
+
+    const porDia = new Map();
+    pontos.forEach(p => {
+      const dataStr = (p.hora || "").split(" ")[0] || "";
+      if (!dataStr) return;
+      const chave = `${p.dia_curto ? p.dia_curto + " " : ""}${dataStr}`;
+      if (!porDia.has(chave)) {
+        porDia.set(chave, { ventos: [], ondas: [], potOnda: [] });
+      }
+      const item = porDia.get(chave);
+      if (typeof p.vento_kt === "number") item.ventos.push(p.vento_kt);
+      const hRef = alturaOnda(p);
+      const tRef = periodoOnda(p);
+      if (typeof hRef === "number") item.ondas.push(hRef);
+      const po = calcularPotenciaKwM(hRef, tRef);
+      if (typeof po === "number") item.potOnda.push(po);
+    });
+
+    const chips = [];
+    porDia.forEach((stats, rotuloDia) => {
+      const maxV = stats.ventos.length ? Math.max(...stats.ventos).toFixed(1) + " kt" : null;
+      const maxO = stats.ondas.length ? Math.max(...stats.ondas).toFixed(2) + " m" : null;
+      const maxP = stats.potOnda.length ? Math.max(...stats.potOnda).toFixed(1) + " kW/m" : null;
+      const detalhes = [
+        maxV ? `vento máx ${maxV}` : null,
+        maxO ? `onda máx ${maxO}` : null,
+        maxP ? `pot. máx ${maxP}` : null
+      ].filter(Boolean).join(" • ");
+      chips.push(`<span class="dia-chip"><strong>${rotuloDia}</strong>${detalhes ? " — " + detalhes : ""}</span>`);
+    });
+
+    bar.innerHTML = chips.join("");
+    bar.classList.toggle("hidden", chips.length === 0);
+  }
+
+  function renderizarSerieSVG(containerId, pontos, seriesConfig, opcoes = {}) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const width = Math.max(300, container.clientWidth || 520);
+    const height = 220;
+    const padLeft = 42;
+    const padRight = 28;
+    const padTop = 26;
+    const padBottom = 30;
+    const plotW = Math.max(60, width - padLeft - padRight);
+    const plotH = Math.max(60, height - padTop - padBottom);
+
+    const valoresNumericos = [];
+    seriesConfig.forEach(s => {
+      pontos.forEach(p => {
+        const v = p[s.campo];
+        if (typeof v === "number" && !Number.isNaN(v)) {
+          valoresNumericos.push(v);
+        }
+      });
+    });
+
+    if (!valoresNumericos.length) {
+      container.innerHTML = '<div class="card-detalhe">Sem dados disponíveis neste período.</div>';
+      return;
+    }
+
+    let minVal = opcoes.minFixo !== undefined ? opcoes.minFixo : Math.min(...valoresNumericos);
+    let maxVal = Math.max(...valoresNumericos);
+    if (minVal === maxVal) {
+      minVal = Math.max(0, minVal - 1);
+      maxVal = maxVal + 1;
+    } else {
+      const margem = (maxVal - minVal) * 0.22;
+      if (opcoes.minFixo === undefined) {
+        minVal = Math.max(0, minVal - margem * 0.75);
+      }
+      maxVal = maxVal + margem;
+    }
+
+    const total = pontos.length;
+    const multiDia = limiteHoras > 24;
+    const xPos = (idx) => padLeft + (total === 1 ? plotW / 2 : (idx / (total - 1)) * plotW);
+    const yPos = (val) => padTop + plotH - ((val - minVal) / (maxVal - minVal)) * plotH;
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+    for (let i = 0; i <= 3; i++) {
+      const frac = i / 3;
+      const valY = maxVal - frac * (maxVal - minVal);
+      const y = padTop + frac * plotH;
+
+      const linha = document.createElementNS(svgNS, "line");
+      linha.setAttribute("x1", padLeft);
+      linha.setAttribute("x2", width - padRight);
+      linha.setAttribute("y1", y.toFixed(1));
+      linha.setAttribute("y2", y.toFixed(1));
+      linha.setAttribute("stroke", "rgba(147, 176, 198, 0.12)");
+      linha.setAttribute("stroke-width", "1");
+      svg.appendChild(linha);
+
+      const txt = document.createElementNS(svgNS, "text");
+      txt.setAttribute("x", padLeft - 6);
+      txt.setAttribute("y", (y + 3).toFixed(1));
+      txt.setAttribute("text-anchor", "end");
+      txt.setAttribute("fill", "#8fa9bf");
+      txt.setAttribute("font-size", "10");
+      txt.textContent = valY.toFixed(opcoes.decimais ?? 1);
+      svg.appendChild(txt);
+    }
+
+    if (multiDia) {
+      for (let i = 1; i < total; i++) {
+        const diaAnt = pontos[i - 1].hora.split(" ")[0];
+        const diaAtual = pontos[i].hora.split(" ")[0];
+        if (diaAnt !== diaAtual) {
+          const xDia = xPos(i);
+          const sepDia = document.createElementNS(svgNS, "line");
+          sepDia.setAttribute("x1", xDia.toFixed(1));
+          sepDia.setAttribute("x2", xDia.toFixed(1));
+          sepDia.setAttribute("y1", padTop);
+          sepDia.setAttribute("y2", padTop + plotH);
+          sepDia.setAttribute("stroke", "rgba(147, 176, 198, 0.16)");
+          sepDia.setAttribute("stroke-width", "1");
+          sepDia.setAttribute("stroke-dasharray", "2 4");
+          svg.appendChild(sepDia);
+        }
+      }
+    }
+
+    const xNow = xPos(0);
+    const linhaNow = document.createElementNS(svgNS, "line");
+    linhaNow.setAttribute("x1", xNow.toFixed(1));
+    linhaNow.setAttribute("x2", xNow.toFixed(1));
+    linhaNow.setAttribute("y1", padTop - 8);
+    linhaNow.setAttribute("y2", padTop + plotH);
+    linhaNow.setAttribute("stroke", "#f5b700");
+    linhaNow.setAttribute("stroke-width", "1.5");
+    linhaNow.setAttribute("stroke-dasharray", "3 3");
+    svg.appendChild(linhaNow);
+
+    const labelNow = document.createElementNS(svgNS, "text");
+    labelNow.setAttribute("x", (xNow + 4).toFixed(1));
+    labelNow.setAttribute("y", padTop - 10);
+    labelNow.setAttribute("fill", "#f5b700");
+    labelNow.setAttribute("font-size", "9");
+    labelNow.setAttribute("font-weight", "700");
+    labelNow.textContent = "NOW";
+    svg.appendChild(labelNow);
+
+    const passosX = multiDia ? (limiteHoras >= 168 ? 5 : 4) : Math.min(5, total);
+    for (let i = 0; i < passosX; i++) {
+      const idx = passosX === 1 ? 0 : Math.round((i / (passosX - 1)) * (total - 1));
+      const p = pontos[idx];
+      const txtX = document.createElementNS(svgNS, "text");
+      txtX.setAttribute("x", xPos(idx).toFixed(1));
+      txtX.setAttribute("y", height - 6);
+      if (i === 0) {
+        txtX.setAttribute("text-anchor", "start");
+      } else if (i === passosX - 1) {
+        txtX.setAttribute("text-anchor", "end");
+      } else {
+        txtX.setAttribute("text-anchor", "middle");
+      }
+      txtX.setAttribute("fill", "#8fa9bf");
+      txtX.setAttribute("font-size", "9.5");
+      txtX.textContent = formatarRotuloEixoX(p, multiDia);
+      svg.appendChild(txtX);
+    }
+
+    const seriePrincipal = seriesConfig[0];
+    let coordsPrincipais = [];
+
+    seriesConfig.forEach((serie, sIdx) => {
+      const coords = [];
+      pontos.forEach((p, idx) => {
+        const v = p[serie.campo];
+        if (typeof v === "number" && !Number.isNaN(v)) {
+          coords.push({ x: xPos(idx), y: yPos(v), ponto: p, valor: v });
+        }
+      });
+      if (!coords.length) return;
+      if (sIdx === 0) coordsPrincipais = coords;
+
+      const dLinha = construirCaminhoSuave(coords);
+      if (serie.preencher) {
+        const baseY = padTop + plotH;
+        const dArea = `${dLinha} L ${coords[coords.length - 1].x.toFixed(1)} ${baseY.toFixed(1)} L ${coords[0].x.toFixed(1)} ${baseY.toFixed(1)} Z`;
+        const area = document.createElementNS(svgNS, "path");
+        area.setAttribute("d", dArea);
+        area.setAttribute("fill", serie.cor);
+        area.setAttribute("fill-opacity", "0.14");
+        svg.appendChild(area);
+      }
+
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", dLinha);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", serie.cor);
+      path.setAttribute("stroke-width", serie.largura || "2.5");
+      if (serie.tracejado) {
+        path.setAttribute("stroke-dasharray", "5 4");
+      }
+      svg.appendChild(path);
+    });
+
+    if (seriePrincipal && coordsPrincipais.length) {
+      const marcadores = detectarMarcadoresPicoVale(coordsPrincipais, opcoes.decimais ?? 1);
+      marcadores.forEach(m => {
+        const cx = Number(m.coord.x.toFixed(1));
+        const cy = Number(m.coord.y.toFixed(1));
+
+        const pontoSvg = document.createElementNS(svgNS, "circle");
+        pontoSvg.setAttribute("cx", cx);
+        pontoSvg.setAttribute("cy", cy);
+        pontoSvg.setAttribute("r", "3.6");
+        pontoSvg.setAttribute("fill", "#07131D");
+        pontoSvg.setAttribute("stroke", seriePrincipal.cor);
+        pontoSvg.setAttribute("stroke-width", "2");
+        svg.appendChild(pontoSvg);
+
+        const deslocY = m.tipo === "pico" ? -12 : 16;
+        const yTexto = Math.max(padTop - 2, Math.min(padTop + plotH - 2, cy + deslocY));
+
+        const txtPico = document.createElementNS(svgNS, "text");
+        txtPico.setAttribute("x", cx);
+        txtPico.setAttribute("y", yTexto.toFixed(1));
+        txtPico.setAttribute("text-anchor", "middle");
+        txtPico.setAttribute("fill", "#eef6fc");
+        txtPico.setAttribute("font-size", "9");
+        txtPico.setAttribute("font-weight", "700");
+        txtPico.textContent = `${m.textoHora} ${m.textoVal}${seriePrincipal.unidade ? seriePrincipal.unidade : ""}`;
+        svg.appendChild(txtPico);
+      });
+    }
+
+    pontos.forEach((p, idx) => {
+      const x = xPos(idx);
+      const zona = document.createElementNS(svgNS, "rect");
+      const slotW = total > 1 ? plotW / (total - 1) : plotW;
+      zona.setAttribute("x", (x - slotW / 2).toFixed(1));
+      zona.setAttribute("y", padTop);
+      zona.setAttribute("width", Math.max(12, slotW).toFixed(1));
+      zona.setAttribute("height", plotH);
+      zona.setAttribute("fill", "transparent");
+      zona.style.cursor = "crosshair";
+
+      zona.addEventListener("mousemove", (evt) => {
+        const prefixoDia = p.dia_curto ? `${p.dia_curto} ` : "";
+        const linhas = [`<strong>${prefixoDia}${p.hora}</strong>`];
+        seriesConfig.forEach(s => {
+          const val = p[s.campo];
+          const formatado = (typeof val === "number")
+            ? `${val.toFixed(opcoes.decimais ?? 1)} ${s.unidade || ""}`.trim()
+            : "—";
+          linhas.push(`${s.rotulo}: <strong>${formatado}</strong>`);
+        });
+        if (opcoes.extraTooltip) {
+          const extra = opcoes.extraTooltip(p);
+          if (extra) linhas.push(extra);
+        }
+        mostrarTooltip(evt, linhas.join("<br>"));
+      });
+
+      zona.addEventListener("mouseleave", esconderTooltip);
+      svg.appendChild(zona);
+    });
+
+    container.innerHTML = "";
+    container.appendChild(svg);
+  }
+
+  function atualizarClima(pontos) {
+    const painel = document.getElementById("clima-painel");
+    const info = document.getElementById("clima-janela-info");
+    if (!painel || !pontos.length) return;
+
+    const temps = pontos.map(p => p.temp_ar).filter(v => typeof v === "number");
+    const uvs = pontos.map(p => p.uv).filter(v => typeof v === "number");
+    const nuvens = pontos.map(p => p.nuvens_pct).filter(v => typeof v === "number");
+
+    const ultimo = pontos[pontos.length - 1];
+    info.textContent = `Janela de ${pontos[0].hora_curta} até ${ultimo.hora} (${pontos.length}h)`;
+
+    const tempMin = temps.length ? Math.min(...temps).toFixed(1) + "°C" : "—";
+    const tempMax = temps.length ? Math.max(...temps).toFixed(1) + "°C" : "—";
+    const uvMax = uvs.length ? Math.max(...uvs).toFixed(1) : "—";
+    const nuvensMed = nuvens.length ? Math.round(nuvens.reduce((a, b) => a + b, 0) / nuvens.length) + "%" : "—";
+
+    painel.innerHTML = `
+      <div class="clima-item">
+        <div class="clima-item-esq">
+          <span class="clima-item-icone" aria-hidden="true">🌡️</span>
+          <div class="clima-item-info">
+            <div class="clima-item-label">Temperatura máxima</div>
+            <div class="clima-item-sub">Mínima: ${tempMin}</div>
+          </div>
+        </div>
+        <div class="clima-item-valor">${tempMax}</div>
+      </div>
+      <div class="clima-item">
+        <div class="clima-item-esq">
+          <span class="clima-item-icone" aria-hidden="true">☀️</span>
+          <div class="clima-item-info">
+            <div class="clima-item-label">Índice UV</div>
+            <div class="clima-item-sub">Pico no período</div>
+          </div>
+        </div>
+        <div class="clima-item-valor">${uvMax}</div>
+      </div>
+      <div class="clima-item">
+        <div class="clima-item-esq">
+          <span class="clima-item-icone" aria-hidden="true">💧</span>
+          <div class="clima-item-info">
+            <div class="clima-item-label">Nebulosidade</div>
+            <div class="clima-item-sub">Média do recorte</div>
+          </div>
+        </div>
+        <div class="clima-item-valor">${nuvensMed}</div>
+      </div>
+    `;
+  }
+
+  function atualizarMetaMarinha(pontos) {
+    if (ambiente !== "MAR") return;
+
+    const primeiro = pontos[0] || {};
+    const ventoDirEl = document.getElementById("vento-dir-resumo");
+    if (ventoDirEl) {
+      const g = primeiro.vento_dir_graus;
+      const rel = primeiro.vento_relativa ? ` • ${primeiro.vento_relativa}` : "";
+      ventoDirEl.textContent = g !== null && g !== undefined
+        ? `Direção: ${g}° (${grauParaRosa(g)} / ref ${orientacaoGraus}°)${rel}`
+        : "Direção: —";
+    }
+
+    const mareEstadoEl = document.getElementById("mare-estado-resumo");
+    if (mareEstadoEl) {
+      mareEstadoEl.textContent = primeiro.mare_tendencia
+        ? `Tendência: ${primeiro.mare_tendencia}`
+        : "Tendência: —";
+    }
+
+    const mareExtremosEl = document.getElementById("mare-extremos");
+    if (mareExtremosEl) {
+      const validas = pontos.filter(p => typeof p.mare_m === "number");
+      if (validas.length) {
+        const preamar = validas.reduce((a, b) => (b.mare_m > a.mare_m ? b : a), validas[0]);
+        const baixa = validas.reduce((a, b) => (b.mare_m < a.mare_m ? b : a), validas[0]);
+        mareExtremosEl.innerHTML = `
+          <span>Preamar no recorte: <strong>${preamar.mare_m.toFixed(2)} m</strong> (${preamar.hora})</span>
+          <span>Baixa-mar no recorte: <strong>${baixa.mare_m.toFixed(2)} m</strong> (${baixa.hora})</span>
+        `;
+      } else {
+        mareExtremosEl.textContent = "";
+      }
+    }
+
+    const hAtual = alturaOnda(primeiro);
+    const tAtual = periodoOnda(primeiro);
+    const potAtual = calcularPotenciaKwM(hAtual, tAtual);
+    const cardOndaDetalhe = document.getElementById("card-onda-detalhe");
+    if (cardOndaDetalhe && typeof potAtual === "number") {
+      cardOndaDetalhe.textContent = `Período ${typeof tAtual === "number" ? tAtual.toFixed(1) + " s" : "—"} • Potência da onda ~${potAtual.toFixed(1)} kW/m`;
+    }
+
+    const pots = pontos
+      .map(p => calcularPotenciaKwM(alturaOnda(p), periodoOnda(p)))
+      .filter(v => typeof v === "number");
+
+    const potResumoEl = document.getElementById("potencia-pico-resumo");
+    const potFaixaEl = document.getElementById("potencia-faixa");
+    if (pots.length) {
+      const minP = Math.min(...pots).toFixed(1);
+      const maxP = Math.max(...pots).toFixed(1);
+      if (potResumoEl) potResumoEl.textContent = `Pico no recorte: ${maxP} kW/m`;
+      if (potFaixaEl) {
+        potFaixaEl.innerHTML = `
+          <span>Faixa no recorte: <strong>${minP} – ${maxP} kW/m</strong></span>
+          <span>Fórmula: <strong>0,49 × onda² × período</strong></span>
+        `;
+      }
+    } else {
+      if (potResumoEl) potResumoEl.textContent = "Pico: —";
+      if (potFaixaEl) potFaixaEl.textContent = "";
+    }
+  }
+
+  function atualizarResumoVentoLagoa(pontos) {
+    if (ambiente === "MAR") return;
+    const primeiro = pontos[0] || {};
+    const ventoDirEl = document.getElementById("vento-dir-resumo");
+    if (ventoDirEl) {
+      const g = primeiro.vento_dir_graus;
+      const rel = primeiro.vento_relativa ? ` • ${primeiro.vento_relativa}` : "";
+      ventoDirEl.textContent = g !== null && g !== undefined
+        ? `Direção: ${g}° (${grauParaRosa(g)})${rel}`
+        : "Direção: —";
+    }
+  }
+
+  function atualizarTabela(pontos) {
+    const tbody = document.getElementById("tbody-horarios");
+    if (!tbody) return;
+
+    tbody.innerHTML = pontos.map(p => {
+      const hRef = alturaOnda(p);
+      const tRef = periodoOnda(p);
+      const potRef = calcularPotenciaKwM(hRef, tRef);
+
+      const colunasMar = ambiente === "MAR"
+        ? `
+          <td>${typeof p.mare_m === "number" ? p.mare_m.toFixed(2) + " m" : "—"} ${p.mare_tendencia ? "(" + p.mare_tendencia + ")" : ""}</td>
+          <td>${typeof hRef === "number" ? hRef.toFixed(2) + " m" : "—"}${typeof tRef === "number" ? " / " + tRef.toFixed(1) + " s" : ""}${typeof potRef === "number" ? " • " + potRef.toFixed(1) + " kW/m" : ""}</td>
+        `
+        : "";
+
+      return `
+        <tr>
+          <td>${p.dia_curto ? p.dia_curto + " " : ""}${p.hora}</td>
+          <td>${typeof p.vento_kt === "number" ? p.vento_kt.toFixed(1) : "—"}</td>
+          <td>${typeof p.rajada_kt === "number" ? p.rajada_kt.toFixed(1) : "—"}</td>
+          <td>${p.vento_dir_graus ?? "—"}° (${grauParaRosa(p.vento_dir_graus)}) ${p.vento_relativa ? "• " + p.vento_relativa : ""}</td>
+          ${colunasMar}
+          <td>${typeof p.temp_ar === "number" ? p.temp_ar.toFixed(1) + "°C" : "—"} • UV ${p.uv ?? "—"} • ${p.nuvens_pct ?? "—"}%</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function aplicarPrioridadeModalidade() {
+    const ordem = ORDEM_MODALIDADE[modalidadeAtiva] || ORDEM_MODALIDADE.kitesurf;
+
+    document.querySelectorAll("[data-bloco]").forEach((el) => {
+      const bloco = el.dataset.bloco;
+      const idx = ordem.indexOf(bloco);
+      el.classList.remove("prioridade-1", "prioridade-2", "prioridade-3", "prioridade-4", "prioridade-5");
+      if (idx !== -1) {
+        el.classList.add("prioridade-" + (idx + 1));
+      }
+
+      const oldBadge = el.querySelector(".badge-foco");
+      if (oldBadge) oldBadge.remove();
+
+      if (idx === 0) {
+        const titulo = el.querySelector(".grafico-titulo, .card-label");
+        if (titulo) {
+          const badge = document.createElement("span");
+          badge.className = "badge-foco";
+          badge.textContent = "Foco";
+          titulo.appendChild(badge);
+        }
+      }
+    });
+  }
+
+  function renderizarTudo() {
+    const recorte = todosPontos.slice(0, limiteHoras);
+    if (!recorte.length) return;
+
+    const pontosProcessados = recorte.map(p => {
+      const hRef = alturaOnda(p);
+      const tRef = periodoOnda(p);
+      return {
+        ...p,
+        onda_altura_ref_m: hRef,
+        potencia_onda_ref_kwm: calcularPotenciaKwM(hRef, tRef)
+      };
+    });
+
+    aplicarPrioridadeModalidade();
+    atualizarGradeSuperiorEUnificada(recorte);
+    atualizarBarraDias(recorte);
+    atualizarMetaMarinha(recorte);
+    atualizarResumoVentoLagoa(recorte);
+    atualizarClima(recorte);
+    atualizarTabela(recorte);
+
+    if (ambiente === "MAR") {
+      renderizarSerieSVG("chart-potencia", pontosProcessados, [
+        { campo: "potencia_onda_ref_kwm", rotulo: "Potência da onda", unidade: "kW/m", cor: "#f97316", largura: "2.5", preencher: true }
+      ], {
+        decimais: 1,
+        extraTooltip: (p) => {
+          const hRef = alturaOnda(p);
+          const tRef = periodoOnda(p);
+          const h = typeof hRef === "number" ? `Onda: ${hRef.toFixed(2)} m` : "";
+          const t = typeof tRef === "number" ? `Período: ${tRef.toFixed(1)} s` : "";
+          return [h, t].filter(Boolean).join(" • ");
+        }
+      });
+
+      renderizarSerieSVG("chart-mare", recorte, [
+        { campo: "mare_m", rotulo: "Altura da maré", unidade: "m", cor: "#2563eb", largura: "2.5", preencher: true }
+      ], {
+        decimais: 2,
+        extraTooltip: (p) => p.mare_tendencia ? `Tendência: ${p.mare_tendencia}` : ""
+      });
+    }
+
+    renderizarSerieSVG("chart-vento", recorte, [
+      { campo: "vento_kt", rotulo: "Velocidade", unidade: "kt", cor: "#38bdf8", largura: "2.5", preencher: true },
+      { campo: "rajada_kt", rotulo: "Rajada", unidade: "kt", cor: "#7dd3fc", largura: "2", tracejado: true, preencher: false }
+    ], {
+      decimais: 1,
+      extraTooltip: (p) => `Direção: ${p.vento_dir_graus ?? "—"}° (${grauParaRosa(p.vento_dir_graus)})`
+    });
+  }
+
+  botoesRange.forEach(btn => {
+    btn.addEventListener("click", () => {
+      botoesRange.forEach(b => b.classList.remove("ativo"));
+      btn.classList.add("ativo");
+      limiteHoras = Number(btn.dataset.horas) || 24;
+      renderizarTudo();
+    });
+  });
+
+  const btnTabela = document.getElementById("btn-toggle-tabela");
+  const wrapTabela = document.getElementById("wrap-tabela");
+  if (btnTabela && wrapTabela) {
+    btnTabela.addEventListener("click", () => {
+      const estaOculta = wrapTabela.classList.contains("hidden");
+      wrapTabela.classList.toggle("hidden", !estaOculta);
+      btnTabela.textContent = estaOculta
+        ? "Ocultar tabela horária detalhada"
+        : "Mostrar tabela horária detalhada";
+    });
+  }
+
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(renderizarTudo, 120);
+  });
+
+  renderizarTudo();
+})();
+</script>
+{% endif %}
 </body>
 </html>

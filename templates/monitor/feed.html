@@ -1,0 +1,1031 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feed &amp; Tarefas — SwellON</title>
+<style>
+:root {
+  --bg: #07131D;
+  --card: #102337;
+  --card-alt: #0d1d2e;
+  --border: rgba(147, 176, 198, 0.14);
+  --text: #eef6fc;
+  --muted: #8fa9bf;
+  --wind: #38bdf8;
+  --power: #f97316;
+  --ok: #14b8a6;
+  --warn: #f5b700;
+  --warn-bg: rgba(245, 183, 0, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding-bottom: 76px;
+}
+
+.container {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.brand-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand-tag {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.desktop-nav {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .desktop-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+  }
+
+  .desktop-nav a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  .desktop-nav a:hover {
+    color: var(--text);
+    background: rgba(147, 176, 198, 0.08);
+  }
+
+  .desktop-nav a.ativo {
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--wind);
+  }
+}
+
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+select,
+input,
+textarea {
+  background: var(--card-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 0.88rem;
+  font-family: inherit;
+}
+
+select:focus,
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.pill-nota {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1px solid rgba(245, 183, 0, 0.32);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.mensagens-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.msg-alerta {
+  background: rgba(20, 184, 166, 0.14);
+  border: 1px solid rgba(20, 184, 166, 0.38);
+  color: #99f6e4;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+}
+
+.msg-alerta.error {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+
+.feed-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 980px) {
+  .feed-grid {
+    grid-template-columns: 375px 1fr 340px;
+    align-items: start;
+  }
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.card-titulo {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+.card-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+
+.loc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.campo-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.campo-grupo label {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.checkbox-linha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.checkbox-linha input {
+  width: auto;
+  accent-color: var(--wind);
+}
+
+.insta-box {
+  background: var(--card-alt);
+  border: 1px dashed rgba(56, 189, 248, 0.35);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.btn-secundario {
+  width: 100%;
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--wind);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+.btn-primario {
+  width: 100%;
+  background: var(--wind);
+  color: #07131D;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-primario:hover {
+  filter: brightness(1.06);
+}
+
+.evento-item {
+  background: var(--card-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.evento-item:last-child {
+  margin-bottom: 0;
+}
+
+.evento-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tag-tipo {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--wind);
+}
+
+.tag-tipo.checkin {
+  background: rgba(245, 183, 0, 0.16);
+  color: var(--warn);
+}
+
+.evento-data {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.evento-titulo {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.evento-detalhe {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.evento-foto {
+  margin-top: 8px;
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  background: var(--bg);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.reacoes-barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(147, 176, 198, 0.1);
+}
+
+.btn-reacao {
+  background: rgba(147, 176, 198, 0.09);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-reacao:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.tarefa-item {
+  background: var(--card-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.tarefa-item:last-child {
+  margin-bottom: 0;
+}
+
+.tarefa-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.tarefa-nome {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.tarefa-pts {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ok);
+  white-space: nowrap;
+}
+
+.tarefa-desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.barra-progresso-bg {
+  width: 100%;
+  height: 7px;
+  background: rgba(147, 176, 198, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.barra-progresso-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--wind);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.tarefa-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.concluida-acoes {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-concluir {
+  background: rgba(20, 184, 166, 0.16);
+  color: #5eead4;
+  border: 1px solid rgba(20, 184, 166, 0.38);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-story-tarefa {
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--wind);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+}
+
+.selo-concluida {
+  color: #5eead4;
+  font-weight: 700;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--card-alt);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 0.78rem;
+  z-index: 20;
+}
+
+.bottom-nav a,
+.bottom-nav span {
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.bottom-nav .ativo {
+  color: var(--wind);
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  body {
+    padding-bottom: 24px;
+  }
+  .bottom-nav {
+    display: none;
+  }
+}
+
+.user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card-alt);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 6px 5px 12px;
+  font-size: 0.82rem;
+  color: var(--text);
+  white-space: nowrap;
+}
+.user-nome {
+  font-weight: 600;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.btn-sair {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-sair:hover {
+  background: rgba(239, 68, 68, 0.25);
+}
+
+</style>
+</head>
+<body>
+<div class="container">
+  <header method="get" id="form-filtros-feed" class="topbar">
+    <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}" class="brand-link">
+      <img src="{% static 'img/logo.jpeg' %}" id="swellon-logo-img" alt="SwellON" class="brand-logo">
+      <div>
+        <div class="brand-name">SwellON</div>
+        <div class="brand-tag">Feed &amp; Tarefas</div>
+      </div>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Navegação principal">
+      <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Previsão</a>
+      <a href="{% url 'monitor:mural' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Mural</a>
+      <a href="{% url 'monitor:feed' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}" class="ativo">Feed</a>
+      <a href="{% url 'monitor:rankings' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Rankings</a>
+    </nav>
+
+    <div class="header-controls">
+    <form method="get" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;">
+      <select name="pico" onchange="this.form.submit()">
+        {% for p in picos %}
+          <option value="{{ p.id }}" {% if pico_selecionado and p.id == pico_selecionado.id %}selected{% endif %}>
+            {{ p.nome }} ({{ p.get_ambiente_display }})
+          </option>
+        {% endfor %}
+      </select>
+
+      {% if pacote %}
+        <select name="modalidade" onchange="this.form.submit()">
+          {% for code, label in pacote.modalidades_disponiveis %}
+            <option value="{{ code }}" {% if code == modalidade_ativa %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+
+        <span class="pill-nota">
+          ★ {{ pacote.resumo_avaliacao.media }} ({{ pacote.resumo_avaliacao.total }} check-ins)
+        </span>
+      {% endif %}
+    
+    </form>
+    {% if request.user.is_authenticated %}
+      <div class="user-pill">
+        <span class="user-nome">{{ request.user.get_full_name|default:request.user.username }}</span>
+        <form method="post" action="{% url 'account_logout' %}" style="margin:0;">
+          {% csrf_token %}
+          <button type="submit" class="btn-sair">Sair</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+  </header>
+
+  {% if messages %}
+    <div class="mensagens-lista">
+      {% for msg in messages %}
+        <div class="msg-alerta {% if msg.tags == 'error' %}error{% endif %}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="feed-grid">
+    <section class="card" aria-label="Registrar check-in">
+      <h1 class="card-titulo">Check-in do Pico</h1>
+      <p class="card-sub">
+        A nota de 0 a 5 atualiza o selo do pico na Previsão.
+      </p>
+
+      <form method="post" action="{% url 'monitor:checkin' %}" enctype="multipart/form-data" id="form-checkin">
+        {% csrf_token %}
+        <input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">
+        <input type="hidden" name="next" value="feed">
+
+        <div class="loc-grid">
+          <div class="campo-grupo">
+            <label for="id_estado_checkin">Estado</label>
+            <select id="id_estado_checkin" name="estado">
+              <option value="">Todos</option>
+              {% for est in estados %}
+                <option
+                  value="{{ est.sigla }}"
+                  {% if pico_selecionado and pico_selecionado.cidade and pico_selecionado.cidade.estado.sigla == est.sigla %}selected{% endif %}
+                >
+                  {{ est.sigla }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="id_cidade_checkin">Cidade</label>
+            <select id="id_cidade_checkin" name="cidade">
+              <option value="">Todas</option>
+              {% for cid in cidades %}
+                <option
+                  value="{{ cid.id }}"
+                  data-estado="{{ cid.estado.sigla }}"
+                  {% if pico_selecionado and pico_selecionado.cidade_id == cid.id %}selected{% endif %}
+                >
+                  {{ cid.nome }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="id_pico_checkin">Pico</label>
+          <select id="id_pico_checkin" name="pico" required>
+            {% for p in picos %}
+              <option
+                value="{{ p.id }}"
+                data-estado="{% if p.cidade and p.cidade.estado %}{{ p.cidade.estado.sigla }}{% endif %}"
+                data-cidade="{% if p.cidade %}{{ p.cidade.id }}{% endif %}"
+                data-nome="{{ p.nome }}"
+                {% if pico_selecionado and p.id == pico_selecionado.id %}selected{% endif %}
+              >
+                {{ p.nome }} ({{ p.get_ambiente_display }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="id_avaliacao_pico">Nota do Pico</label>
+          <select id="id_avaliacao_pico" name="avaliacao_pico" required>
+            <option value="5">5 — Épico / Perfeito</option>
+            <option value="4">4 — Bom</option>
+            <option value="3" selected>3 — Regular</option>
+            <option value="2">2 — Fraco</option>
+            <option value="1">1 — Ruim</option>
+            <option value="0">0 — Sem condição</option>
+          </select>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="id_foto_checkin">Foto do Pico</label>
+          <input type="file" id="id_foto_checkin" name="foto" accept="image/*" capture="environment" required>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="id_comentario_checkin">Comentário</label>
+          <textarea id="id_comentario_checkin" name="comentario" rows="3" maxlength="240" placeholder="Ex.: Maré subindo, onda limpa, vento lateral..."></textarea>
+        </div>
+
+        <label class="checkbox-linha">
+          <input type="checkbox" name="bateu_com_previsao" value="1" checked>
+          Bateu com a previsão
+        </label>
+
+        <div class="insta-box">
+          <label class="checkbox-linha" style="margin-bottom: 4px;">
+            <input type="checkbox" id="id_gerar_insta">
+            Preparar foto com logo e nome SwellON para Instagram
+          </label>
+          <div class="card-sub" style="margin-bottom: 0; font-size: 0.75rem;">
+            Gera imagem 1080x1080 marcada com <strong>SwellON</strong> + logo e copia a legenda.
+          </div>
+          <button type="button" class="btn-secundario" id="btn-baixar-insta">
+            Baixar arte para Instagram
+          </button>
+        </div>
+
+        <button type="submit" class="btn-primario">Salvar Check-in</button>
+      </form>
+    </section>
+
+    <section class="card" aria-label="Feed de atividades">
+      <h2 class="card-titulo">Feed do Pico</h2>
+      <p class="card-sub">Check-ins, fotos, reações da galera e chamadas do Mural.</p>
+
+      {% if eventos_feed %}
+        {% for ev in eventos_feed %}
+          <article class="evento-item">
+            <div class="evento-topo">
+              <span class="tag-tipo {% if ev.tipo == 'Check-in' %}checkin{% endif %}">{{ ev.tipo }}</span>
+              <span class="evento-data">{{ ev.data_fmt }}</span>
+            </div>
+            <div class="evento-titulo">{{ ev.titulo }}</div>
+            <div class="evento-detalhe">{{ ev.detalhe }}</div>
+
+            {% if ev.foto_url %}
+              <img src="{{ ev.foto_url }}" alt="Foto do check-in" class="evento-foto">
+            {% endif %}
+
+            {% if ev.checkin_id %}
+              <div class="reacoes-barra">
+                <form method="post" action="{% url 'monitor:reagir_checkin' ev.checkin_id %}" style="display:inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="emoji" value="foguinho">
+                  {% if pico_selecionado %}<input type="hidden" name="pico" value="{{ pico_selecionado.id }}">{% endif %}
+                  <input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">
+                  <button type="submit" class="btn-reacao">🔥 {{ ev.reacoes.foguinho }}</button>
+                </form>
+                <form method="post" action="{% url 'monitor:reagir_checkin' ev.checkin_id %}" style="display:inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="emoji" value="onda">
+                  {% if pico_selecionado %}<input type="hidden" name="pico" value="{{ pico_selecionado.id }}">{% endif %}
+                  <input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">
+                  <button type="submit" class="btn-reacao">🌊 {{ ev.reacoes.onda }}</button>
+                </form>
+                <form method="post" action="{% url 'monitor:reagir_checkin' ev.checkin_id %}" style="display:inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="emoji" value="hangloose">
+                  {% if pico_selecionado %}<input type="hidden" name="pico" value="{{ pico_selecionado.id }}">{% endif %}
+                  <input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">
+                  <button type="submit" class="btn-reacao">🤙 {{ ev.reacoes.hangloose }}</button>
+                </form>
+              </div>
+            {% endif %}
+          </article>
+        {% endfor %}
+      {% else %}
+        <div class="card-sub" style="margin-bottom: 0;">
+          Ainda não há atividades registradas para este pico. Faça o primeiro check-in ao lado.
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="card" aria-label="Tarefas da comunidade">
+      <h2 class="card-titulo">Tarefas</h2>
+      <p class="card-sub">Complete desafios de check-in e mural para somar pontos.</p>
+
+      {% if tarefas_itens %}
+        {% for item in tarefas_itens %}
+          <article class="tarefa-item">
+            <div class="tarefa-topo">
+              <div class="tarefa-nome">{{ item.obj.titulo }}</div>
+              <div class="tarefa-pts">+{{ item.obj.pontos_recompensa }} pts</div>
+            </div>
+            <div class="tarefa-desc">{{ item.obj.descricao }}</div>
+            <div class="barra-progresso-bg">
+              <div class="barra-progresso-fill" data-pct="{{ item.pct }}"></div>
+            </div>
+            <div class="tarefa-rodape">
+              <span>{{ item.atual }} / {{ item.meta }}</span>
+              {% if item.concluida %}
+                <div class="concluida-acoes">
+                  <span class="selo-concluida">Concluída</span>
+                  <button
+                    type="button"
+                    class="btn-concluir btn-story-tarefa"
+                    data-titulo="{{ item.obj.titulo }}"
+                    data-pts="{{ item.obj.pontos_recompensa }}"
+                    data-desc="{{ item.obj.descricao }}"
+                  >
+                    Postar no Story
+                  </button>
+                </div>
+              {% else %}
+                <form method="post" action="{% url 'monitor:concluir_tarefa' item.obj.id %}">
+                  {% csrf_token %}
+                  {% if pico_selecionado %}
+                    <input type="hidden" name="pico" value="{{ pico_selecionado.id }}">
+                  {% endif %}
+                  <input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">
+                  <button type="submit" class="btn-concluir">Concluir</button>
+                </form>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <div class="card-sub" style="margin-bottom: 0;">
+          Nenhuma tarefa ativa cadastrada no momento.
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Previsão</a>
+  <a href="{% url 'monitor:mural' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Mural</a>
+  <a href="{% url 'monitor:feed' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}" class="ativo">Feed</a>
+  <span>Rankings</span>
+</nav>
+
+<script>
+document.querySelectorAll(".barra-progresso-fill[data-pct]").forEach((el) => {
+  const valor = Math.max(0, Math.min(100, Number(el.dataset.pct) || 0));
+  el.style.width = `${valor}%`;
+});
+
+(function() {
+  const estadoSel = document.getElementById("id_estado_checkin");
+  const cidadeSel = document.getElementById("id_cidade_checkin");
+  const picoSel = document.getElementById("id_pico_checkin");
+  if (!estadoSel || !cidadeSel || !picoSel) return;
+
+  const todasCidades = Array.from(cidadeSel.options).filter(o => o.value).map(o => ({
+    value: o.value,
+    text: o.textContent.trim(),
+    estado: (o.dataset.estado || "").trim(),
+  }));
+
+  const todosPicos = Array.from(picoSel.options).map(o => ({
+    value: o.value,
+    text: o.textContent.trim(),
+    estado: (o.dataset.estado || "").trim(),
+    cidade: (o.dataset.cidade || "").trim(),
+    nome: (o.dataset.nome || o.textContent).trim(),
+  }));
+
+  function sincronizarCascata(manterPico = true) {
+    const est = estadoSel.value;
+    const cidAtual = cidadeSel.value;
+    const picoAtual = picoSel.value;
+
+    const cidadesFiltradas = todasCidades.filter(c => !est || c.estado === est);
+    cidadeSel.innerHTML = '<option value="">Todas</option>';
+    cidadesFiltradas.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c.value;
+      opt.textContent = c.text;
+      opt.dataset.estado = c.estado;
+      cidadeSel.appendChild(opt);
+    });
+    if (cidadesFiltradas.some(c => c.value === cidAtual)) {
+      cidadeSel.value = cidAtual;
+    }
+
+    const cidFinal = cidadeSel.value;
+    const picosFiltrados = todosPicos.filter(p =>
+      (!est || p.estado === est) && (!cidFinal || p.cidade === cidFinal)
+    );
+
+    picoSel.innerHTML = "";
+    picosFiltrados.forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = p.value;
+      opt.textContent = p.text;
+      opt.dataset.estado = p.estado;
+      opt.dataset.cidade = p.cidade;
+      opt.dataset.nome = p.nome;
+      picoSel.appendChild(opt);
+    });
+
+    if (manterPico && picosFiltrados.some(p => p.value === picoAtual)) {
+      picoSel.value = picoAtual;
+    } else if (picosFiltrados.length > 0) {
+      picoSel.value = picosFiltrados[0].value;
+    }
+  }
+
+  estadoSel.addEventListener("change", () => sincronizarCascata(false));
+  cidadeSel.addEventListener("change", () => sincronizarCascata(false));
+  sincronizarCascata(true);
+
+  const btnInsta = document.getElementById("btn-baixar-insta");
+  const checkInsta = document.getElementById("id_gerar_insta");
+  const inputFoto = document.getElementById("id_foto_checkin");
+  const notaSel = document.getElementById("id_avaliacao_pico");
+  const comentTxt = document.getElementById("id_comentario_checkin");
+  const logoImg = document.getElementById("swellon-logo-img");
+
+  async function gerarArteInstagram() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1080;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#07131D";
+    ctx.fillRect(0, 0, 1080, 1080);
+
+    const file = inputFoto && inputFoto.files && inputFoto.files[0];
+    if (file) {
+      const urlObj = URL.createObjectURL(file);
+      const img = new Image();
+      await new Promise((resolve) => {
+        img.onload = resolve;
+        img.onerror = resolve;
+        img.src = urlObj;
+      });
+      if (img.width && img.height) {
+        const scale = Math.max(1080 / img.width, 1080 / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        ctx.drawImage(img, (1080 - w) / 2, (1080 - h) / 2, w, h);
+      }
+      URL.revokeObjectURL(urlObj);
+    }
+
+    const grad = ctx.createLinearGradient(0, 520, 0, 1080);
+    grad.addColorStop(0, "rgba(7, 19, 29, 0)");
+    grad.addColorStop(1, "rgba(7, 19, 29, 0.92)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 520, 1080, 560);
+
+    if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(56, 52, 92, 92, 20);
+      ctx.clip();
+      ctx.drawImage(logoImg, 56, 52, 92, 92);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = "#eef6fc";
+    ctx.font = "700 44px system-ui, sans-serif";
+    ctx.fillText("SwellON", 168, 112);
+
+    const picoNome = (picoSel.selectedOptions[0] && picoSel.selectedOptions[0].dataset.nome) || "Pico";
+    const notaVal = notaSel ? notaSel.value : "3";
+    const obsVal = (comentTxt && comentTxt.value.trim()) || "Check-in ao vivo no SwellON";
+
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "700 48px system-ui, sans-serif";
+    ctx.fillText(`${picoNome} • Nota ${notaVal}/5`, 56, 895);
+
+    ctx.fillStyle = "#eef6fc";
+    ctx.font = "500 32px system-ui, sans-serif";
+    ctx.fillText(obsVal.slice(0, 68), 56, 955);
+
+    const legenda = `Check-in em ${picoNome} (${notaVal}/5) — ${obsVal} #SwellON`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(legenda).catch(() => {});
+    }
+
+    const link = document.createElement("a");
+    link.download = "swellon-checkin-insta.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  if (btnInsta) {
+    btnInsta.addEventListener("click", gerarArteInstagram);
+  }
+  if (checkInsta) {
+    checkInsta.addEventListener("change", () => {
+      if (checkInsta.checked) gerarArteInstagram();
+    });
+  }
+
+  document.querySelectorAll(".btn-story-tarefa").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const titulo = btn.dataset.titulo || "Tarefa concluída";
+      const pts = btn.dataset.pts || "50";
+      const desc = btn.dataset.desc || "";
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 1920);
+      grad.addColorStop(0, "#07131D");
+      grad.addColorStop(0.55, "#102337");
+      grad.addColorStop(1, "#07131D");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(450, 260, 180, 180, 36);
+        ctx.clip();
+        ctx.drawImage(logoImg, 450, 260, 180, 180);
+        ctx.restore();
+      }
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#eef6fc";
+      ctx.font = "700 68px system-ui, sans-serif";
+      ctx.fillText("SwellON", 540, 520);
+
+      ctx.fillStyle = "#14b8a6";
+      ctx.font = "700 40px system-ui, sans-serif";
+      ctx.fillText("CONQUISTA DESBLOQUEADA", 540, 760);
+
+      ctx.fillStyle = "#eef6fc";
+      ctx.font = "700 72px system-ui, sans-serif";
+      ctx.fillText(titulo, 540, 880);
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "700 58px system-ui, sans-serif";
+      ctx.fillText(`+${pts} pontos`, 540, 990);
+
+      ctx.fillStyle = "#8fa9bf";
+      ctx.font = "500 34px system-ui, sans-serif";
+      ctx.fillText(desc.slice(0, 58), 540, 1090);
+
+      ctx.fillStyle = "#8fa9bf";
+      ctx.font = "500 30px system-ui, sans-serif";
+      ctx.fillText("Confira a previsão e os picos no SwellON", 540, 1680);
+
+      const legenda = `Concluí a tarefa "${titulo}" (+${pts} pts) no #SwellON!`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(legenda).catch(() => {});
+      }
+
+      const link = document.createElement("a");
+      link.download = `swellon-story-${titulo.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+  });
+})();
+</script>
+</body>
+</html>

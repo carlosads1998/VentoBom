@@ -1,0 +1,373 @@
+from __future__ import annotations
+
+from datetime import datetime
+from decimal import Decimal, ROUND_HALF_UP
+from statistics import median
+from typing import Any
+
+from django.utils import timezone
+import requests
+
+from monitor.models import Pico, PrevisaoHoraria, ScoreModalidadeHorario
+from monitor.services.mare import calcular_mare_para_pico
+
+WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
+MARINE_URL = "https://marine-api.open-meteo.com/v1/marine"
+
+MODALIDADES_MAR = ("surf", "bodyboard", "kitesurf", "windsurf", "natacao", "sup")
+MODALIDADES_LAGOA = ("kitesurf", "windsurf", "natacao", "sup")
+MODELOS_VENTO = ("best_match", "ecmwf_ifs025", "gfs_seamless")
+
+# Fator multiplicador opcional para calibrar altura de swell/onda em surf/bodyboard por pico
+# (ex.: {"titanzinho": 1.0} — mantenha 1.0 caso queira usar o valor bruto sem ajuste)
+FATOR_ALTURA_SURF_POR_PICO: dict[str, float] = {}
+
+
+def _dec(valor: Any, casas: str = "0.1") -> Decimal | None:
+    if valor is None:
+        return None
+    try:
+        num = float(valor)
+        if num != num:
+            return None
+        return Decimal(str(num)).quantize(Decimal(casas), rounding=ROUND_HALF_UP)
+    except Exception:
+        return None
+
+
+def _int_ou_none(valor: Any) -> int | None:
+    if valor is None:
+        return None
+    try:
+        num = float(valor)
+        if num != num:
+            return None
+        return int(round(num))
+    except Exception:
+        return None
+
+
+def _float_ou_none(valor: Any) -> float | None:
+    if valor is None:
+        return None
+    try:
+        num = float(valor)
+        return num if num == num else None
+    except Exception:
+        return None
+
+
+def _fator_surf_pico(pico: Pico) -> float:
+    chave = (pico.nome or "").strip().lower()
+    fator = FATOR_ALTURA_SURF_POR_PICO.get(chave, 1.0)
+    return fator if fator > 0 else 1.0
+
+
+def _mediana_ou_none(valores: list[Any]) -> float | None:
+    limpos: list[float] = []
+    for v in valores:
+        num = _float_ou_none(v)
+        if num is not None:
+            limpos.append(num)
+    if not limpos:
+        return None
+    return float(median(limpos))
+
+
+def _classificar_direcao_vento(vento_vem_de_graus: int, orientacao_praia_graus: int) -> str:
+    diff = abs(((vento_vem_de_graus - orientacao_praia_graus + 180) % 360) - 180)
+    if diff <= 25:
+        return "Maral"
+    if diff <= 65:
+        return "Side-Maral"
+    if diff <= 115:
+        return "Lateral (Side)"
+    if diff <= 155:
+        return "Side-Terral"
+    return "Terral"
+
+
+def _classificar_score(nota: int) -> str:
+    if nota >= 80:
+        return "EPICO"
+    if nota >= 60:
+        return "BOM"
+    if nota >= 35:
+        return "REGULAR"
+    return "RUIM"
+
+
+def _calcular_score_modalidade(
+    modalidade: str,
+    ambiente: str,
+    vento_kt: float,
+    rajada_kt: float,
+    direcao_relativa: str,
+    swell_m: float | None,
+    swell_s: float | None,
+    onda_total_m: float | None,
+    mare_m: float | None,
+    mare_tendencia: str | None,
+    fator_surf: float = 1.0,
+) -> tuple[int, str]:
+    fator_rajada = rajada_kt / max(vento_kt, 1.0)
+
+    if modalidade in ("kitesurf", "windsurf"):
+        if vento_kt < 10.0:
+            nota = max(5.0, vento_kt * 2.5)
+        elif vento_kt < 15.0:
+            nota = 35.0 + (vento_kt - 10.0) * 5.0
+        elif vento_kt <= 25.0:
+            nota = 65.0 + (vento_kt - 15.0) * 2.5
+        elif vento_kt <= 32.0:
+            nota = 90.0 - (vento_kt - 25.0) * 3.0
+        else:
+            nota = max(20.0, 69.0 - (vento_kt - 32.0) * 4.0)
+
+        if fator_rajada > 1.35:
+            nota -= min(25.0, (fator_rajada - 1.35) * 35.0)
+
+        if ambiente == "MAR":
+            if direcao_relativa == "Terral":
+                nota -= 22.0
+            elif direcao_relativa == "Side-Terral":
+                nota -= 8.0
+            elif direcao_relativa in ("Side-Maral", "Lateral (Side)"):
+                nota += 8.0
+            elif direcao_relativa == "Maral":
+                nota += 4.0
+        else:
+            nota += 6.0
+
+    elif modalidade in ("surf", "bodyboard"):
+        if ambiente != "MAR":
+            return 0, "RUIM"
+
+        base_altura = swell_m if swell_m is not None else (onda_total_m or 0.0)
+        altura = base_altura * fator_surf
+        periodo = swell_s if swell_s is not None else 6.0
+
+        if altura < 0.5:
+            nota = 15.0 + altura * 40.0
+        elif altura <= 1.8:
+            nota = 35.0 + (altura - 0.5) * 27.0
+        elif altura <= 2.8:
+            nota = 68.0 - (altura - 1.8) * 10.0
+        else:
+            nota = max(20.0, 58.0 - (altura - 2.8) * 14.0)
+
+        nota += max(-8.0, min(22.0, (periodo - 6.0) * 2.8))
+
+        if direcao_relativa == "Terral":
+            nota += 14.0 if vento_kt <= 14 else 6.0
+        elif direcao_relativa == "Side-Terral":
+            nota += 9.0 if vento_kt <= 14 else 2.0
+        elif direcao_relativa == "Lateral (Side)":
+            nota -= vento_kt * 0.35
+        else:
+            nota -= vento_kt * 0.85
+
+        if mare_tendencia == "ENCHENDO":
+            nota += 5.0
+        elif mare_tendencia == "CHEIA":
+            nota += 2.0
+        elif mare_tendencia == "SECA":
+            nota -= 4.0
+
+    else:
+        agitacao = onda_total_m if onda_total_m is not None else (vento_kt * 0.03)
+        nota = 88.0 - (vento_kt * 1.4) - (agitacao * 14.0)
+        if fator_rajada > 1.5:
+            nota -= min(15.0, (fator_rajada - 1.5) * 12.0)
+        if ambiente == "LAGOA":
+            nota += 8.0
+
+    nota_final = max(0, min(100, int(round(nota))))
+    return nota_final, _classificar_score(nota_final)
+
+
+def _buscar_json_com_retry(url: str, params: dict[str, Any], tentativas: int = 3) -> dict[str, Any]:
+    ultimo_erro: Exception | None = None
+    for _ in range(tentativas):
+        try:
+            resp = requests.get(url, params=params, timeout=15)
+            resp.raise_for_status()
+            return resp.json()
+        except Exception as exc:
+            ultimo_erro = exc
+    raise RuntimeError(f"Falha ao consultar {url}: {ultimo_erro}")
+
+
+def _extrair_serie_modelo(w_hourly: dict[str, list[Any]], campo: str, modelo: str, idx: int) -> Any:
+    chave_modelo = f"{campo}_{modelo}"
+    if chave_modelo in w_hourly and idx < len(w_hourly[chave_modelo]):
+        return w_hourly[chave_modelo][idx]
+    if campo in w_hourly and idx < len(w_hourly[campo]):
+        return w_hourly[campo][idx]
+    return None
+
+
+def atualizar_previsao_pico(pico: Pico, dias: int = 3) -> int:
+    tz = timezone.get_current_timezone()
+    tz_nome = str(tz)
+
+    weather_params = {
+        "latitude": float(pico.latitude),
+        "longitude": float(pico.longitude),
+        "hourly": [
+            "temperature_2m",
+            "precipitation",
+            "cloud_cover",
+            "uv_index",
+            "wind_speed_10m",
+            "wind_gusts_10m",
+            "wind_direction_10m",
+        ],
+        "models": list(MODELOS_VENTO),
+        "wind_speed_unit": "kn",
+        "timezone": tz_nome,
+        "forecast_days": dias,
+    }
+    weather_data = _buscar_json_com_retry(WEATHER_URL, weather_params)
+    w_hourly = weather_data.get("hourly", {})
+    tempos = w_hourly.get("time", [])
+
+    m_hourly: dict[str, list[Any]] = {}
+    if pico.ambiente == "MAR":
+        marine_params = {
+            "latitude": float(pico.latitude),
+            "longitude": float(pico.longitude),
+            "hourly": [
+                "wave_height",
+                "wave_period",
+                "swell_wave_height",
+                "swell_wave_period",
+                "swell_wave_direction",
+                "sea_surface_temperature",
+            ],
+            "timezone": tz_nome,
+            "forecast_days": dias,
+        }
+        marine_data = _buscar_json_com_retry(MARINE_URL, marine_params)
+        m_hourly = marine_data.get("hourly", {})
+
+    modalidades_ativas = MODALIDADES_MAR if pico.ambiente == "MAR" else MODALIDADES_LAGOA
+    fator_surf = _fator_surf_pico(pico)
+    total_atualizados = 0
+
+    for idx, iso_hora in enumerate(tempos):
+        dt_naive = datetime.fromisoformat(iso_hora)
+        dt_local = (
+            timezone.make_aware(dt_naive, tz)
+            if timezone.is_naive(dt_naive)
+            else dt_naive.astimezone(tz)
+        )
+
+        vento_med = _mediana_ou_none(
+            [_extrair_serie_modelo(w_hourly, "wind_speed_10m", m, idx) for m in MODELOS_VENTO]
+        )
+        rajada_med = _mediana_ou_none(
+            [_extrair_serie_modelo(w_hourly, "wind_gusts_10m", m, idx) for m in MODELOS_VENTO]
+        )
+        dir_med = _mediana_ou_none(
+            [_extrair_serie_modelo(w_hourly, "wind_direction_10m", m, idx) for m in MODELOS_VENTO]
+        )
+        temp_med = _mediana_ou_none(
+            [_extrair_serie_modelo(w_hourly, "temperature_2m", m, idx) for m in MODELOS_VENTO]
+        )
+        chuva_med = _mediana_ou_none(
+            [_extrair_serie_modelo(w_hourly, "precipitation", m, idx) for m in MODELOS_VENTO]
+        )
+        nuvens_med = _mediana_ou_none(
+            [_extrair_serie_modelo(w_hourly, "cloud_cover", m, idx) for m in MODELOS_VENTO]
+        )
+        uv_med = _mediana_ou_none(
+            [_extrair_serie_modelo(w_hourly, "uv_index", m, idx) for m in MODELOS_VENTO]
+        )
+
+        vento_dec = _dec(vento_med if vento_med is not None else 0.0, "0.1") or Decimal("0.0")
+        vento_kt = float(vento_dec)
+        rajada_dec = _dec(rajada_med if rajada_med is not None else vento_kt, "0.1") or vento_dec
+        rajada_kt = float(rajada_dec)
+        vento_dir = _int_ou_none(dir_med) or 0
+        dir_relativa = _classificar_direcao_vento(vento_dir, pico.orientacao_graus)
+
+        if pico.ambiente == "MAR":
+            mare = calcular_mare_para_pico(pico, dt_local)
+            mare_altura = mare.altura_m if mare else None
+            mare_tend = mare.tendencia if mare else None
+
+            swell_m_dec = _dec(m_hourly.get("swell_wave_height", [None] * len(tempos))[idx], "0.01")
+            swell_s_dec = _dec(m_hourly.get("swell_wave_period", [None] * len(tempos))[idx], "0.1")
+            swell_dir_val = _int_ou_none(m_hourly.get("swell_wave_direction", [None] * len(tempos))[idx])
+            onda_m_dec = _dec(m_hourly.get("wave_height", [None] * len(tempos))[idx], "0.01")
+            onda_s_dec = _dec(m_hourly.get("wave_period", [None] * len(tempos))[idx], "0.1")
+            temp_agua_dec = _dec(m_hourly.get("sea_surface_temperature", [None] * len(tempos))[idx], "0.1")
+        else:
+            mare_altura = None
+            mare_tend = None
+            swell_m_dec = None
+            swell_s_dec = None
+            swell_dir_val = None
+            onda_m_dec = None
+            onda_s_dec = None
+            temp_agua_dec = None
+
+        previsao, _ = PrevisaoHoraria.objects.update_or_create(
+            pico=pico,
+            data_hora=dt_local,
+            defaults={
+                "temperatura_ar": _dec(temp_med, "0.1"),
+                "vento_velocidade_knots": vento_dec,
+                "vento_rajada_knots": rajada_dec,
+                "vento_direcao_graus": vento_dir,
+                "direcao_vento_relativa": dir_relativa,
+                "precipitacao_mm": _dec(chuva_med if chuva_med is not None else 0.0, "0.01") or Decimal("0.00"),
+                "cobertura_nuvens_pct": _int_ou_none(nuvens_med) or 0,
+                "indice_uv": _dec(uv_med if uv_med is not None else 0.0, "0.1") or Decimal("0.0"),
+                "swell_altura_m": swell_m_dec,
+                "swell_periodo_s": swell_s_dec,
+                "swell_direcao_graus": swell_dir_val,
+                "onda_total_altura_m": onda_m_dec,
+                "onda_total_periodo_s": onda_s_dec,
+                "temperatura_agua": temp_agua_dec,
+                "mare_altura_m": mare_altura,
+                "mare_tendencia": mare_tend,
+            },
+        )
+
+        ScoreModalidadeHorario.objects.filter(previsao=previsao).exclude(
+            modalidade__in=modalidades_ativas
+        ).delete()
+
+        swell_float = float(swell_m_dec) if swell_m_dec is not None else None
+        swell_s_float = float(swell_s_dec) if swell_s_dec is not None else None
+        onda_float = float(onda_m_dec) if onda_m_dec is not None else None
+        mare_float = float(mare_altura) if mare_altura is not None else None
+
+        for mod in modalidades_ativas:
+            score_num, classe = _calcular_score_modalidade(
+                modalidade=mod,
+                ambiente=pico.ambiente,
+                vento_kt=vento_kt,
+                rajada_kt=rajada_kt,
+                direcao_relativa=dir_relativa,
+                swell_m=swell_float,
+                swell_s=swell_s_float,
+                onda_total_m=onda_float,
+                mare_m=mare_float,
+                mare_tendencia=mare_tend,
+                fator_surf=fator_surf,
+            )
+            ScoreModalidadeHorario.objects.update_or_create(
+                previsao=previsao,
+                modalidade=mod,
+                defaults={
+                    "score_numerico": score_num,
+                    "classificacao": classe,
+                },
+            )
+
+        total_atualizados += 1
+
+    return total_atualizados
