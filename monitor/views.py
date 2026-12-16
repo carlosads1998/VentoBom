@@ -307,7 +307,6 @@ def confirmar_bora(request, post_id: int):
     return redirect(f"{reverse('monitor:mural')}?{query}")
 
 
-@login_required
 def feed_tarefas(request):
     picos, pico_selecionado, modalidade_ativa = _resolver_pico_e_modalidade(request)
     pacote = obter_pacote_previsao(pico_selecionado, modalidade_ativa) if pico_selecionado else None
@@ -315,7 +314,7 @@ def feed_tarefas(request):
     estados = list(Estado.objects.order_by("sigla"))
     cidades = list(Cidade.objects.select_related("estado").order_by("nome"))
 
-    usuario_ref = request.user
+    usuario_ref = _usuario_padrao_ou_atual(request)
     _avaliar_e_concluir_tarefas(usuario_ref)
 
     checkins_qs = CheckIn.objects.select_related(
@@ -372,13 +371,21 @@ def feed_tarefas(request):
 
     concluidas_ids = set(
         ConclusaoTarefa.objects.filter(usuario=usuario_ref).values_list("tarefa_id", flat=True)
-    )
+    ) if usuario_ref else set()
 
-    total_checkins_user = CheckIn.objects.filter(usuario=usuario_ref).count()
-    picos_user = CheckIn.objects.filter(usuario=usuario_ref).values("pico_id").distinct().count()
+    total_checkins_user = CheckIn.objects.filter(usuario=usuario_ref).count() if usuario_ref else 0
+    picos_user = (
+        CheckIn.objects.filter(usuario=usuario_ref).values("pico_id").distinct().count()
+        if usuario_ref
+        else 0
+    )
     mural_user = (
-        PostagemMural.objects.filter(autor=usuario_ref).count()
-        + PresencaMural.objects.filter(usuario=usuario_ref).count()
+        (
+            PostagemMural.objects.filter(autor=usuario_ref).count()
+            + PresencaMural.objects.filter(usuario=usuario_ref).count()
+        )
+        if usuario_ref
+        else 0
     )
 
     tarefas_itens = []
@@ -443,7 +450,6 @@ def concluir_tarefa(request, tarefa_id: int):
     return redirect(f"{destino}?{urlencode(query)}" if query else destino)
 
 
-@login_required
 def rankings_view(request):
     picos, pico_selecionado, modalidade_ativa = _resolver_pico_e_modalidade(request)
     pacote = obter_pacote_previsao(pico_selecionado, modalidade_ativa) if pico_selecionado else None
