@@ -47,7 +47,11 @@ def _liberar_lock_cron() -> None:
         logger.exception("Erro ao liberar chave de lock do cron no cache")
 
 
-def _executar_atualizacao_em_background(dias: int = 3, ambiente: str | None = None):
+def _executar_atualizacao_em_background(
+    dias: int = 3,
+    ambiente: str | None = None,
+    pico_id: int | None = None,
+):
     saida = io.StringIO()
     erros = io.StringIO()
     inicio = time.monotonic()
@@ -55,10 +59,13 @@ def _executar_atualizacao_em_background(dias: int = 3, ambiente: str | None = No
         kwargs = {"dias": dias, "stdout": saida, "stderr": erros}
         if ambiente:
             kwargs["ambiente"] = ambiente
+        if pico_id is not None:
+            kwargs["pico_id"] = pico_id
         logger.warning(
-            "Iniciando atualizar_previsoes em background: dias=%s ambiente=%s",
+            "Iniciando atualizar_previsoes em background: dias=%s ambiente=%s pico_id=%s",
             dias,
             ambiente,
+            pico_id,
         )
         call_command("atualizar_previsoes", **kwargs)
         texto_out = saida.getvalue().strip()
@@ -69,16 +76,18 @@ def _executar_atualizacao_em_background(dias: int = 3, ambiente: str | None = No
             logger.warning("Avisos/erros atualizar_previsoes: %s", texto_err)
         duracao = time.monotonic() - inicio
         logger.warning(
-            "Finalizado atualizar_previsoes em background em %.1fs: dias=%s ambiente=%s",
+            "Finalizado atualizar_previsoes em background em %.1fs: dias=%s ambiente=%s pico_id=%s",
             duracao,
             dias,
             ambiente,
+            pico_id,
         )
     except Exception:
         logger.exception(
-            "Erro fatal ao executar atualizar_previsoes em background: dias=%s ambiente=%s",
+            "Erro fatal ao executar atualizar_previsoes em background: dias=%s ambiente=%s pico_id=%s",
             dias,
             ambiente,
+            pico_id,
         )
     finally:
         saida.close()
@@ -614,6 +623,14 @@ def cron_atualizar_previsoes(request):
     if ambiente not in ("MAR", "LAGOA"):
         ambiente = None
 
+    pico_id_raw = (request.GET.get("pico_id") or "").strip()
+    pico_id = None
+    if pico_id_raw:
+        try:
+            pico_id = int(pico_id_raw)
+        except ValueError:
+            pico_id = None
+
     with _CRON_LOCK:
         try:
             em_andamento = bool(cache.get(_CRON_CACHE_KEY))
@@ -637,16 +654,16 @@ def cron_atualizar_previsoes(request):
 
     thread = threading.Thread(
         target=_executar_atualizacao_em_background,
-        args=(dias, ambiente),
+        args=(dias, ambiente, pico_id),
         daemon=True,
     )
     thread.start()
 
+    detalhe = f" (pico_id={pico_id})" if pico_id is not None else (f" ({ambiente})" if ambiente else "")
     return JsonResponse(
         {
             "status": "ok",
-            "mensagem": f"Atualização iniciada em segundo plano para {dias} dia(s)"
-            + (f" ({ambiente})." if ambiente else "."),
+            "mensagem": f"Atualização iniciada em segundo plano para {dias} dia(s){detalhe}.",
         },
         status=200,
     )
