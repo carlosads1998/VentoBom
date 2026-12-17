@@ -1,4 +1,5 @@
 import os
+import threading
 from datetime import datetime, timedelta
 from urllib.parse import urlencode
 
@@ -27,6 +28,18 @@ from monitor.models import (
     Tarefa,
 )
 from monitor.services.consulta import modalidades_disponiveis_para_pico, obter_pacote_previsao
+
+_CRON_LOCK = threading.Lock()
+_CRON_EM_EXECUCAO = False
+
+
+def _executar_atualizacao_em_background(dias: int = 3):
+    global _CRON_EM_EXECUCAO
+    try:
+        call_command("atualizar_previsoes", dias=dias)
+    finally:
+        with _CRON_LOCK:
+            _CRON_EM_EXECUCAO = False
 
 
 def _resolver_pico_e_modalidade(request):
@@ -540,6 +553,8 @@ def rankings_view(request):
 
 @require_GET
 def cron_atualizar_previsoes(request):
+    global _CRON_EM_EXECUCAO
+
     token_esperado = os.getenv("CRON_TOKEN", "vento2026").strip()
     token_recebido = (request.GET.get("token") or "").strip()
 
@@ -547,12 +562,33 @@ def cron_atualizar_previsoes(request):
         return HttpResponseForbidden("Token inválido.")
 
     try:
-        call_command("atualizar_previsoes", dias=3)
-        return JsonResponse(
-            {
-                "status": "ok",
-                "mensagem": "Previsões horárias atualizadas com sucesso.",
-            }
-        )
-    except Exception as exc:
-        return JsonResponse({"status": "erro", "detalhe": str(exc)}, status=500)
+        dias = int(request.GET.get("dias") or 3)
+    except ValueError:
+        dias = 3
+    dias = max(1, min(dias, 7))
+
+    with _CRON_LOCK:
+        if _CRON_EM_EXECUCAO:
+            return JsonResponse(
+                {
+                    "status": "em_andamento",
+                    "mensagem": "Atualização de previsões já está em execução em segundo plano.",
+                },
+                status=200,
+            )
+        _CRON_EM_EXECUCAO = True
+
+    thread = threading.Thread(
+        target=_executar_atualizacao_em_background,
+        args=(dias,),
+        daemon=True,
+    )
+    thread.start()
+
+    return JsonResponse(
+        {
+            "status": "ok",
+            "mensagem": f"Atualização iniciada em segundo plano para {dias} dia(s).",
+        },
+        status=200,
+    )
