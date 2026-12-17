@@ -2,7 +2,7 @@
 set -o errexit
 
 pip install -r requirements.txt
-ls -la static static/img || true
+ls -la monitor/static/img || true
 python manage.py collectstatic --noinput --clear -v 2
 ls -la staticfiles staticfiles/img || true
 python manage.py migrate --noinput
