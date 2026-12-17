@@ -2,6 +2,8 @@
 set -o errexit
 
 pip install -r requirements.txt
-python manage.py collectstatic --noinput --clear
+ls -la static static/img || true
+python manage.py collectstatic --noinput --clear -v 2
+ls -la staticfiles staticfiles/img || true
 python manage.py migrate --noinput
 python manage.py popular_picos
