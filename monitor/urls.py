@@ -14,4 +14,5 @@ urlpatterns = [
     path("tarefas/<int:tarefa_id>/concluir/", views.concluir_tarefa, name="concluir_tarefa"),
     path("rankings/", views.rankings_view, name="rankings"),
     path("cron/atualizar/", views.cron_atualizar_previsoes, name="cron_atualizar"),
+    path("sair/", views.logout_view, name="logout"),
 ]

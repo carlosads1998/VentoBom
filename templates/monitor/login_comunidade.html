@@ -1,0 +1,334 @@
+{% load static socialaccount %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comunidade — SwellON</title>
+<style>
+:root {
+  --bg: #04101a;
+  --bg-grad: radial-gradient(circle at 50% 15%, #0c314e 0%, #071929 46%, #030c14 100%);
+  --card: rgba(8, 26, 42, 0.78);
+  --border: rgba(56, 189, 248, 0.24);
+  --border-strong: rgba(56, 189, 248, 0.5);
+  --glow: 0 0 28px rgba(14, 165, 233, 0.16);
+  --text: #f0f9ff;
+  --muted: #8cb3cf;
+  --wind: #38bdf8;
+  --gold: #facc15;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg-grad);
+  background-attachment: fixed;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px 96px;
+}
+
+.wrapper {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.logo-wrap {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.75), rgba(250, 204, 21, 0.65));
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.32);
+  margin-bottom: 14px;
+}
+
+.logo-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: #04101a;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.brand-title span {
+  color: var(--wind);
+}
+
+.brand-sub {
+  margin: 4px 0 24px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--wind);
+  letter-spacing: 0.02em;
+}
+
+.card-login {
+  width: 100%;
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 28px 22px;
+  box-shadow: var(--glow);
+}
+
+.icone-destaque {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  color: var(--wind);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icone-destaque svg {
+  width: 30px;
+  height: 30px;
+}
+
+.card-titulo {
+  margin: 0 0 8px;
+  font-size: 1.38rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.card-texto {
+  margin: 0 0 22px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.btn-google {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #ffffff;
+  color: #0f172a;
+  text-decoration: none;
+  border: none;
+  border-radius: 999px;
+  padding: 13px 18px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.btn-google:hover {
+  filter: brightness(0.96);
+  transform: translateY(-1px);
+}
+
+.btn-google svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.btn-previsao {
+  width: 100%;
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(14, 165, 233, 0.08);
+  color: var(--wind);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 18px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-previsao:hover {
+  background: rgba(14, 165, 233, 0.16);
+  border-color: var(--border-strong);
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(6, 20, 33, 0.96);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 8px 4px 10px;
+  text-align: center;
+  font-size: 0.76rem;
+  z-index: 20;
+}
+
+.bottom-nav a {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-decoration: none;
+  color: var(--muted);
+  padding: 2px 0;
+}
+
+.bottom-nav a.ativo {
+  color: var(--wind);
+  font-weight: 700;
+}
+
+.nav-ico-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.nav-ico-wrap svg {
+  width: 20px;
+  height: 20px;
+}
+
+.mini-cadeado {
+  position: absolute;
+  right: -5px;
+  bottom: -2px;
+  width: 10px;
+  height: 10px;
+  color: var(--muted);
+}
+
+@media (min-width: 768px) {
+  body {
+    padding-bottom: 24px;
+  }
+  .bottom-nav {
+    display: none;
+  }
+}
+</style>
+</head>
+<body>
+<main class="wrapper">
+  <div class="logo-wrap">
+    <img src="{% static 'img/logo.jpeg' %}" alt="SwellON" class="logo-img">
+  </div>
+
+  <h1 class="brand-title">Swell<span>ON</span></h1>
+  <div class="brand-sub">Comunidade</div>
+
+  <section class="card-login" aria-label="Acesso restrito à comunidade">
+    <div class="icone-destaque" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 14c3.5-4 7.5-4 11 0 2.5 2.8 5.5 2.8 9 0"/>
+        <path d="M4 18c4-2.5 8-2.5 12 0 2 1.2 4 1.2 6 0"/>
+        <rect x="8" y="6" width="8" height="6" rx="1.5"/>
+        <path d="M10 6V4.5a2 2 0 1 1 4 0V6"/>
+      </svg>
+    </div>
+
+    <h2 class="card-titulo">Faça parte da galera</h2>
+    <p class="card-texto">
+      Faça login para acessar o <strong>Feed</strong>, combinar sessões no <strong>Mural</strong> e participar dos <strong>Rankings</strong>.
+    </p>
+
+    <a href="{% provider_login_url 'google' process='login' next=next_url %}" class="btn-google">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+        <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+      </svg>
+      <span>Entrar com Google</span>
+    </a>
+
+    <a href="{% url 'monitor:previsao' %}{% if pico_id %}?pico={{ pico_id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% endif %}" class="btn-previsao">
+      Explorar Previsão
+    </a>
+  </section>
+</main>
+
+<nav class="bottom-nav" aria-label="Navegação mobile">
+  <a href="{% url 'monitor:previsao' %}{% if pico_id %}?pico={{ pico_id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% endif %}">
+    <span class="nav-ico-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="4" y="12" width="3.5" height="8" rx="1"/>
+        <rect x="10.25" y="5" width="3.5" height="15" rx="1"/>
+        <rect x="16.5" y="9" width="3.5" height="11" rx="1"/>
+      </svg>
+    </span>
+    <span>Previsão</span>
+  </a>
+  <a href="{% url 'monitor:mural' %}" class="{% if area_ativa == 'mural' %}ativo{% endif %}">
+    <span class="nav-ico-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M3 18l5-7 4 4 4-6 5 9H3z"/>
+      </svg>
+      <svg class="mini-cadeado" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-3a2 2 0 0 1 4 0v3h-4V7z"/>
+      </svg>
+    </span>
+    <span>Mural</span>
+  </a>
+  <a href="{% url 'monitor:feed' %}" class="{% if area_ativa == 'feed' %}ativo{% endif %}">
+    <span class="nav-ico-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M6 4h12v4a6 6 0 0 1-12 0V4z"/>
+        <path d="M6 6H3v2a3 3 0 0 0 3 2"/>
+        <path d="M18 6h3v2a3 3 0 0 1-3 2"/>
+        <line x1="12" y1="14" x2="12" y2="19"/>
+        <line x1="8" y1="19" x2="16" y2="19"/>
+      </svg>
+      <svg class="mini-cadeado" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-3a2 2 0 0 1 4 0v3h-4V7z"/>
+      </svg>
+    </span>
+    <span>Feed</span>
+  </a>
+  <a href="{% url 'monitor:rankings' %}" class="{% if area_ativa == 'rankings' %}ativo{% endif %}">
+    <span class="nav-ico-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="8" r="5"/>
+        <path d="M8.5 12.5L7 21l5-2.5L17 21l-1.5-8.5"/>
+      </svg>
+      <svg class="mini-cadeado" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-3a2 2 0 0 1 4 0v3h-4V7z"/>
+      </svg>
+    </span>
+    <span>Rankings</span>
+  </a>
+</nav>
+</body>
+</html>

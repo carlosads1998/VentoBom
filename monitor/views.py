@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from urllib.parse import urlencode
 
 from django.contrib import messages
+from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.cache import cache
@@ -17,6 +18,7 @@ from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from monitor.models import (
@@ -117,10 +119,19 @@ def _resolver_pico_e_modalidade(request):
     return picos, pico_selecionado, modalidade_ativa
 
 
-def _usuario_padrao_ou_atual(request):
-    if request.user.is_authenticated:
-        return request.user
-    return User.objects.order_by("id").first()
+def _render_bloqueio_comunidade(request, area_ativa: str):
+    return render(
+        request,
+        "monitor/login_comunidade.html",
+        {
+            "area_ativa": area_ativa,
+            "next_url": request.get_full_path(),
+            "pico_id": (request.GET.get("pico") or request.POST.get("pico") or "").strip(),
+            "modalidade_ativa": (
+                request.GET.get("modalidade") or request.POST.get("modalidade") or ""
+            ).strip(),
+        },
+    )
 
 
 def _avaliar_e_concluir_tarefas(usuario):
@@ -160,6 +171,23 @@ def _avaliar_e_concluir_tarefas(usuario):
             )
 
 
+@never_cache
+def logout_view(request):
+    if request.method == "POST":
+        logout(request)
+        request.session.flush()
+    pico_id = (request.POST.get("pico") or request.GET.get("pico") or "").strip()
+    modalidade = (request.POST.get("modalidade") or request.GET.get("modalidade") or "").strip()
+    query = {}
+    if pico_id:
+        query["pico"] = pico_id
+    if modalidade:
+        query["modalidade"] = modalidade
+    destino = reverse("monitor:previsao")
+    return redirect(f"{destino}?{urlencode(query)}" if query else destino)
+
+
+@never_cache
 def previsao_view(request):
     picos, pico_selecionado, modalidade_ativa = _resolver_pico_e_modalidade(request)
     pacote = obter_pacote_previsao(pico_selecionado, modalidade_ativa) if pico_selecionado else None
@@ -267,8 +295,11 @@ def reagir_checkin(request, checkin_id: int):
     return redirect(f"{reverse('monitor:feed')}?{query}")
 
 
-@login_required
+@never_cache
 def mural_bora(request):
+    if not request.user.is_authenticated:
+        return _render_bloqueio_comunidade(request, "mural")
+
     picos, pico_selecionado, modalidade_ativa = _resolver_pico_e_modalidade(request)
     erro = None
 
@@ -374,14 +405,18 @@ def confirmar_bora(request, post_id: int):
     return redirect(f"{reverse('monitor:mural')}?{query}")
 
 
+@never_cache
 def feed_tarefas(request):
+    if not request.user.is_authenticated:
+        return _render_bloqueio_comunidade(request, "feed")
+
     picos, pico_selecionado, modalidade_ativa = _resolver_pico_e_modalidade(request)
     pacote = obter_pacote_previsao(pico_selecionado, modalidade_ativa) if pico_selecionado else None
 
     estados = list(Estado.objects.order_by("sigla"))
     cidades = list(Cidade.objects.select_related("estado").order_by("nome"))
 
-    usuario_ref = _usuario_padrao_ou_atual(request)
+    usuario_ref = request.user
     _avaliar_e_concluir_tarefas(usuario_ref)
 
     checkins_qs = CheckIn.objects.select_related(
@@ -438,21 +473,13 @@ def feed_tarefas(request):
 
     concluidas_ids = set(
         ConclusaoTarefa.objects.filter(usuario=usuario_ref).values_list("tarefa_id", flat=True)
-    ) if usuario_ref else set()
-
-    total_checkins_user = CheckIn.objects.filter(usuario=usuario_ref).count() if usuario_ref else 0
-    picos_user = (
-        CheckIn.objects.filter(usuario=usuario_ref).values("pico_id").distinct().count()
-        if usuario_ref
-        else 0
     )
+
+    total_checkins_user = CheckIn.objects.filter(usuario=usuario_ref).count()
+    picos_user = CheckIn.objects.filter(usuario=usuario_ref).values("pico_id").distinct().count()
     mural_user = (
-        (
-            PostagemMural.objects.filter(autor=usuario_ref).count()
-            + PresencaMural.objects.filter(usuario=usuario_ref).count()
-        )
-        if usuario_ref
-        else 0
+        PostagemMural.objects.filter(autor=usuario_ref).count()
+        + PresencaMural.objects.filter(usuario=usuario_ref).count()
     )
 
     tarefas_itens = []
@@ -517,7 +544,11 @@ def concluir_tarefa(request, tarefa_id: int):
     return redirect(f"{destino}?{urlencode(query)}" if query else destino)
 
 
+@never_cache
 def rankings_view(request):
+    if not request.user.is_authenticated:
+        return _render_bloqueio_comunidade(request, "rankings")
+
     picos, pico_selecionado, modalidade_ativa = _resolver_pico_e_modalidade(request)
     pacote = obter_pacote_previsao(pico_selecionado, modalidade_ativa) if pico_selecionado else None
 

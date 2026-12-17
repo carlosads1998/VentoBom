@@ -8,6 +8,7 @@ from typing import Any
 
 from django.utils import timezone
 import requests
+from requests.adapters import HTTPAdapter
 
 from monitor.models import Pico, PrevisaoHoraria, ScoreModalidadeHorario
 from monitor.services.mare import calcular_mare_para_pico
@@ -38,16 +39,31 @@ HOURLY_MARINE_VARS = ",".join([
     "sea_surface_temperature",
 ])
 
-# Pausa entre consultas para respeitar o rate limit da API pública do Open-Meteo
-INTERVALO_ENTRE_REQUISICOES_S = 8.0
+# Intervalo base entre requisicoes para reduzir chances de 429 sem estourar o tempo total
+INTERVALO_ENTRE_REQUISICOES_S = 2.0
+
+# Timeout (conexao, leitura) em segundos para o Open-Meteo
+REQUEST_TIMEOUT: tuple[float, float] = (10.0, 35.0)
 
 # Fator multiplicador opcional para calibrar altura de swell/onda em surf/bodyboard por pico
-# (ex.: {"titanzinho": 1.0} — mantenha 1.0 caso queira usar o valor bruto sem ajuste)
 FATOR_ALTURA_SURF_POR_PICO: dict[str, float] = {}
+
+_SESSION: requests.Session | None = None
 
 
 class OpenMeteoRateLimitError(RuntimeError):
     """Indica bloqueio temporário (429) no endpoint do Open-Meteo."""
+
+
+def _obter_sessao() -> requests.Session:
+    global _SESSION
+    if _SESSION is None:
+        sessao = requests.Session()
+        adapter = HTTPAdapter(pool_connections=4, pool_maxsize=4)
+        sessao.mount("https://", adapter)
+        sessao.mount("http://", adapter)
+        _SESSION = sessao
+    return _SESSION
 
 
 def _dec(valor: Any, casas: str = "0.1") -> Decimal | None:
@@ -213,13 +229,16 @@ def _calcular_score_modalidade(
     return nota_final, _classificar_score(nota_final)
 
 
-def _buscar_json_com_retry(url: str, params: dict[str, Any], tentativas: int = 1) -> dict[str, Any]:
+def _buscar_json_com_retry(url: str, params: dict[str, Any], tentativas: int = 2) -> dict[str, Any]:
     ultimo_erro: Exception | None = None
-    for tentativa in range(max(1, tentativas)):
+    sessao = _obter_sessao()
+    max_tentativas = max(1, tentativas)
+
+    for tentativa in range(1, max_tentativas + 1):
         try:
             if INTERVALO_ENTRE_REQUISICOES_S > 0:
                 time.sleep(INTERVALO_ENTRE_REQUISICOES_S)
-            resp = requests.get(url, params=params, timeout=20)
+            resp = sessao.get(url, params=params, timeout=REQUEST_TIMEOUT)
             if resp.status_code == 429:
                 raise OpenMeteoRateLimitError(
                     f"429 Client Error: Too Many Requests for url: {resp.url}"
@@ -230,8 +249,9 @@ def _buscar_json_com_retry(url: str, params: dict[str, Any], tentativas: int = 1
             raise
         except Exception as exc:
             ultimo_erro = exc
-            if tentativa < tentativas - 1 and INTERVALO_ENTRE_REQUISICOES_S > 0:
-                time.sleep(INTERVALO_ENTRE_REQUISICOES_S)
+            if tentativa < max_tentativas:
+                time.sleep(min(2.0 * tentativa, 5.0))
+
     raise RuntimeError(f"Falha ao consultar {url}: {ultimo_erro}")
 
 

@@ -7,17 +7,21 @@
 <title>Feed &amp; Tarefas — SwellON</title>
 <style>
 :root {
-  --bg: #07131D;
-  --card: #102337;
-  --card-alt: #0d1d2e;
-  --border: rgba(147, 176, 198, 0.14);
-  --text: #eef6fc;
-  --muted: #8fa9bf;
+  --bg: #04101a;
+  --bg-grad: radial-gradient(circle at 50% 0%, #0b2942 0%, #061522 48%, #030c14 100%);
+  --card: rgba(8, 26, 42, 0.88);
+  --card-alt: rgba(6, 20, 33, 0.94);
+  --border: rgba(56, 189, 248, 0.22);
+  --border-strong: rgba(56, 189, 248, 0.48);
+  --glow: 0 0 18px rgba(14, 165, 233, 0.14);
+  --text: #f0f9ff;
+  --muted: #8cb3cf;
   --wind: #38bdf8;
   --power: #f97316;
-  --ok: #14b8a6;
-  --warn: #f5b700;
-  --warn-bg: rgba(245, 183, 0, 0.12);
+  --ok: #22c55e;
+  --teal: #14b8a6;
+  --warn: #facc15;
+  --warn-bg: rgba(250, 204, 21, 0.12);
 }
 
 * {
@@ -27,53 +31,126 @@
 body {
   margin: 0;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: var(--bg);
+  background: var(--bg-grad);
+  background-attachment: fixed;
   color: var(--text);
-  padding-bottom: 76px;
+  min-height: 100vh;
+  padding-bottom: 86px;
 }
 
 .container {
   max-width: 1220px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 14px 16px 20px;
 }
 
 .topbar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 12px;
   padding-bottom: 14px;
-  margin-bottom: 18px;
-  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(147, 176, 198, 0.14);
+}
+
+.topbar-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .brand-link {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   text-decoration: none;
   color: var(--text);
 }
 
 .brand-logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
   object-fit: cover;
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  border: 2px solid rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.28);
+  flex-shrink: 0;
 }
 
 .brand-name {
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: 1.5rem;
+  font-weight: 800;
   letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
 .brand-tag {
-  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
   color: var(--muted);
+  margin-top: 4px;
+}
+
+.brand-tag svg {
+  width: 14px;
+  height: 14px;
+  color: var(--wind);
+  flex-shrink: 0;
+}
+
+.status-acoes {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.pill-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(10, 31, 49, 0.9);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #dcfce7;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ponto-verde {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 8px var(--ok);
+}
+
+.btn-refresh {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(10, 31, 49, 0.9);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.btn-refresh:hover {
+  border-color: var(--border-strong);
+  color: var(--wind);
+}
+
+.btn-refresh svg {
+  width: 15px;
+  height: 15px;
 }
 
 .desktop-nav {
@@ -81,6 +158,17 @@ body {
 }
 
 @media (min-width: 768px) {
+  .topbar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .topbar-main {
+    align-items: center;
+  }
+
   .desktop-nav {
     display: inline-flex;
     align-items: center;
@@ -114,41 +202,88 @@ body {
 
 .header-controls {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 8px;
+  width: 100%;
+}
+
+.filtros-linha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.meta-linha {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media (min-width: 820px) {
+  .header-controls {
+    width: auto;
+  }
+  .filtros-linha {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+.select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+}
+
+.select-icone {
+  position: absolute;
+  left: 11px;
+  width: 15px;
+  height: 15px;
+  color: var(--wind);
+  pointer-events: none;
+  display: inline-flex;
 }
 
 select,
 input,
 textarea {
-  background: var(--card-alt);
+  width: 100%;
+  background: rgba(8, 27, 44, 0.92);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 9px 12px;
   font-size: 0.88rem;
   font-family: inherit;
+  box-shadow: var(--glow);
+}
+
+.select-wrap select {
+  padding-left: 32px;
 }
 
 select:focus,
 input:focus,
 textarea:focus {
   outline: none;
-  border-color: rgba(56, 189, 248, 0.55);
+  border-color: var(--border-strong);
 }
 
 .pill-nota {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: var(--warn-bg);
+  background: rgba(10, 29, 46, 0.9);
   color: var(--warn);
-  border: 1px solid rgba(245, 183, 0, 0.32);
+  border: 1px solid rgba(250, 204, 21, 0.35);
   border-radius: 999px;
   padding: 6px 12px;
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   white-space: nowrap;
 }
 
@@ -163,7 +298,7 @@ textarea:focus {
   background: rgba(20, 184, 166, 0.14);
   border: 1px solid rgba(20, 184, 166, 0.38);
   color: #99f6e4;
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 10px 14px;
   font-size: 0.85rem;
 }
@@ -177,27 +312,29 @@ textarea:focus {
 .feed-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
+  gap: 14px;
 }
 
 @media (min-width: 980px) {
   .feed-grid {
     grid-template-columns: 375px 1fr 340px;
     align-items: start;
+    gap: 16px;
   }
 }
 
 .card {
-  background: var(--card);
+  background: linear-gradient(120deg, rgba(8, 27, 45, 0.92) 0%, rgba(11, 41, 66, 0.78) 100%);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 16px;
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: var(--glow);
 }
 
 .card-titulo {
   font-size: 1rem;
   font-weight: 700;
-  margin: 0 0 6px;
+  margin: 0 0 4px;
 }
 
 .card-sub {
@@ -222,8 +359,9 @@ textarea:focus {
 .campo-grupo label {
   font-size: 0.74rem;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--muted);
+  font-weight: 700;
 }
 
 .checkbox-linha {
@@ -238,13 +376,14 @@ textarea:focus {
 .checkbox-linha input {
   width: auto;
   accent-color: var(--wind);
+  box-shadow: none;
 }
 
 .insta-box {
-  background: var(--card-alt);
-  border: 1px dashed rgba(56, 189, 248, 0.35);
-  border-radius: 12px;
-  padding: 10px 12px;
+  background: rgba(6, 20, 33, 0.88);
+  border: 1px dashed rgba(56, 189, 248, 0.38);
+  border-radius: 14px;
+  padding: 12px;
   margin-bottom: 14px;
 }
 
@@ -252,35 +391,41 @@ textarea:focus {
   width: 100%;
   background: rgba(56, 189, 248, 0.14);
   color: var(--wind);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  border: 1px solid rgba(56, 189, 248, 0.38);
   border-radius: 10px;
   padding: 8px 12px;
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
-  margin-top: 6px;
+  margin-top: 8px;
+}
+
+.btn-secundario:hover {
+  background: rgba(56, 189, 248, 0.24);
 }
 
 .btn-primario {
   width: 100%;
-  background: var(--wind);
-  color: #07131D;
-  border: none;
-  border-radius: 10px;
-  padding: 10px 14px;
-  font-size: 0.9rem;
+  background: rgba(14, 165, 233, 0.24);
+  color: var(--text);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 0.92rem;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+  transition: all 0.18s ease;
 }
 
 .btn-primario:hover {
-  filter: brightness(1.06);
+  background: rgba(14, 165, 233, 0.36);
 }
 
 .evento-item {
-  background: var(--card-alt);
+  background: rgba(6, 20, 33, 0.86);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 12px 14px;
   margin-bottom: 10px;
 }
@@ -302,15 +447,17 @@ textarea:focus {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
-  background: rgba(56, 189, 248, 0.14);
+  background: rgba(56, 189, 248, 0.16);
   color: var(--wind);
+  border: 1px solid rgba(56, 189, 248, 0.3);
 }
 
 .tag-tipo.checkin {
-  background: rgba(245, 183, 0, 0.16);
+  background: rgba(250, 204, 21, 0.14);
   color: var(--warn);
+  border-color: rgba(250, 204, 21, 0.32);
 }
 
 .evento-data {
@@ -335,8 +482,8 @@ textarea:focus {
   width: 100%;
   max-height: 300px;
   object-fit: contain;
-  background: var(--bg);
-  border-radius: 10px;
+  background: rgba(4, 15, 26, 0.9);
+  border-radius: 12px;
   border: 1px solid var(--border);
 }
 
@@ -346,7 +493,7 @@ textarea:focus {
   gap: 6px;
   margin-top: 10px;
   padding-top: 8px;
-  border-top: 1px solid rgba(147, 176, 198, 0.1);
+  border-top: 1px solid rgba(147, 176, 198, 0.12);
 }
 
 .btn-reacao {
@@ -361,13 +508,13 @@ textarea:focus {
 }
 
 .btn-reacao:hover {
-  border-color: rgba(56, 189, 248, 0.45);
+  border-color: var(--border-strong);
 }
 
 .tarefa-item {
-  background: var(--card-alt);
+  background: rgba(6, 20, 33, 0.86);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 12px 14px;
   margin-bottom: 10px;
 }
@@ -392,7 +539,7 @@ textarea:focus {
 .tarefa-pts {
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--ok);
+  color: #5eead4;
   white-space: nowrap;
 }
 
@@ -436,11 +583,11 @@ textarea:focus {
 }
 
 .btn-concluir {
-  background: rgba(20, 184, 166, 0.16);
+  background: rgba(20, 184, 166, 0.18);
   color: #5eead4;
-  border: 1px solid rgba(20, 184, 166, 0.38);
-  border-radius: 8px;
-  padding: 5px 10px;
+  border: 1px solid rgba(20, 184, 166, 0.42);
+  border-radius: 9px;
+  padding: 5px 11px;
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
@@ -462,20 +609,32 @@ textarea:focus {
   bottom: 0;
   left: 0;
   right: 0;
-  background: var(--card-alt);
+  background: rgba(6, 20, 33, 0.96);
+  backdrop-filter: blur(10px);
   border-top: 1px solid var(--border);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  padding: 8px 4px;
+  padding: 8px 4px 10px;
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   z-index: 20;
 }
 
 .bottom-nav a,
 .bottom-nav span {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
   text-decoration: none;
   color: var(--muted);
+  padding: 2px 0;
+}
+
+.bottom-nav svg {
+  width: 20px;
+  height: 20px;
 }
 
 .bottom-nav .ativo {
@@ -496,24 +655,30 @@ textarea:focus {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--card-alt);
+  background: rgba(10, 29, 46, 0.9);
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 5px 6px 5px 12px;
+  padding: 4px 6px 4px 10px;
   font-size: 0.82rem;
   color: var(--text);
   white-space: nowrap;
 }
+.user-icone {
+  width: 14px;
+  height: 14px;
+  color: var(--wind);
+  display: inline-flex;
+}
 .user-nome {
   font-weight: 600;
-  max-width: 140px;
+  max-width: 130px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .btn-sair {
-  background: rgba(239, 68, 68, 0.14);
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: rgba(244, 63, 94, 0.16);
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.42);
   border-radius: 999px;
   padding: 4px 10px;
   font-size: 0.76rem;
@@ -521,20 +686,41 @@ textarea:focus {
   cursor: pointer;
 }
 .btn-sair:hover {
-  background: rgba(239, 68, 68, 0.25);
+  background: rgba(244, 63, 94, 0.28);
 }
 </style>
 </head>
 <body>
 <div class="container">
   <header class="topbar">
-    <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}" class="brand-link">
-      <img src="{% static 'img/logo.jpeg' %}" id="swellon-logo-img" alt="SwellON" class="brand-logo">
-      <div>
-        <div class="brand-name">SwellON</div>
-        <div class="brand-tag">Feed &amp; Tarefas</div>
+    <div class="topbar-main">
+      <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}" class="brand-link">
+        <img src="{% static 'img/logo.jpeg' %}" id="swellon-logo-img" alt="SwellON" class="brand-logo">
+        <div>
+          <div class="brand-name">SwellON</div>
+          <div class="brand-tag">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/>
+              <circle cx="12" cy="9.5" r="2.5"/>
+            </svg>
+            <span>Feed &amp; Tarefas{% if pico_selecionado %} • {{ pico_selecionado.nome }}{% endif %}</span>
+          </div>
+        </div>
+      </a>
+
+      <div class="status-acoes">
+        <span class="pill-status">
+          <span class="ponto-verde" aria-hidden="true"></span>
+          Ativo
+        </span>
+        <button type="button" class="btn-refresh" id="btn-atualizar-pagina" title="Atualizar" aria-label="Atualizar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+        </button>
       </div>
-    </a>
+    </div>
 
     <nav class="desktop-nav" aria-label="Navegação principal">
       <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Previsão</a>
@@ -544,36 +730,73 @@ textarea:focus {
     </nav>
 
     <div class="header-controls">
-      <form method="get" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;">
-        <select name="pico" onchange="this.form.submit()">
-          {% for p in picos %}
-            <option value="{{ p.id }}" {% if pico_selecionado and p.id == pico_selecionado.id %}selected{% endif %}>
-              {{ p.nome }} ({{ p.get_ambiente_display }})
-            </option>
-          {% endfor %}
-        </select>
+      <form method="get" style="display:flex;flex-direction:column;gap:8px;width:100%;margin:0;">
+        <div class="filtros-linha">
+          <div class="select-wrap">
+            <span class="select-icone" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+            </span>
+            <select name="pico" onchange="this.form.submit()">
+              {% for p in picos %}
+                <option value="{{ p.id }}" {% if pico_selecionado and p.id == pico_selecionado.id %}selected{% endif %}>
+                  {{ p.nome }} ({{ p.get_ambiente_display }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          {% if pacote %}
+            <div class="select-wrap">
+              <span class="select-icone" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M2 15c3.5-3 7.5-3 11 0s7.5 3 9 1"/>
+                  <path d="M4 19c4-2 8-2 12 0"/>
+                </svg>
+              </span>
+              <select name="modalidade" onchange="this.form.submit()">
+                {% for code, label in pacote.modalidades_disponiveis %}
+                  <option value="{{ code }}" {% if code == modalidade_ativa %}selected{% endif %}>
+                    {{ label }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+          {% endif %}
+        </div>
 
         {% if pacote %}
-          <select name="modalidade" onchange="this.form.submit()">
-            {% for code, label in pacote.modalidades_disponiveis %}
-              <option value="{{ code }}" {% if code == modalidade_ativa %}selected{% endif %}>
-                {{ label }}
-              </option>
-            {% endfor %}
-          </select>
-
-          <span class="pill-nota">
-            ★ {{ pacote.resumo_avaliacao.media }} ({{ pacote.resumo_avaliacao.total }} check-ins)
-          </span>
+          <div class="meta-linha">
+            <span class="pill-nota">
+              ★ {{ pacote.resumo_avaliacao.media }} ({{ pacote.resumo_avaliacao.total }} check-ins)
+            </span>
+          </div>
         {% endif %}
       </form>
+
       {% if request.user.is_authenticated %}
-        <div class="user-pill">
-          <span class="user-nome">{{ request.user.get_full_name|default:request.user.username }}</span>
-          <form method="post" action="{% url 'account_logout' %}" style="margin:0;">
-            {% csrf_token %}
-            <button type="submit" class="btn-sair">Sair</button>
-          </form>
+        <div class="meta-linha">
+          <div class="user-pill">
+            <span class="user-icone" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21a8 8 0 0 0-16 0"/>
+                <circle cx="12" cy="8" r="4"/>
+              </svg>
+            </span>
+            <span class="user-nome">{{ request.user.get_full_name|default:request.user.username }}</span>
+            <form method="post" action="{% url 'monitor:logout' %}" style="margin:0;">
+              {% csrf_token %}
+              {% if pico_selecionado %}
+                <input type="hidden" name="pico" value="{{ pico_selecionado.id }}">
+                <input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">
+              {% endif %}
+              <button type="submit" class="btn-sair">Sair</button>
+            </form>
+          </div>
         </div>
       {% endif %}
     </div>
@@ -797,14 +1020,46 @@ textarea:focus {
   </div>
 </div>
 
-<nav class="bottom-nav">
-  <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Previsão</a>
-  <a href="{% url 'monitor:mural' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Mural</a>
-  <a href="{% url 'monitor:feed' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}" class="ativo">Feed</a>
-  <a href="{% url 'monitor:rankings' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Rankings</a>
+<nav class="bottom-nav" aria-label="Navegação mobile">
+  <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <rect x="4" y="12" width="3.5" height="8" rx="1"/>
+      <rect x="10.25" y="5" width="3.5" height="15" rx="1"/>
+      <rect x="16.5" y="9" width="3.5" height="11" rx="1"/>
+    </svg>
+    <span>Previsão</span>
+  </a>
+  <a href="{% url 'monitor:mural' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M3 18l5-7 4 4 4-6 5 9H3z"/>
+    </svg>
+    <span>Mural</span>
+  </a>
+  <a href="{% url 'monitor:feed' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}" class="ativo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M6 4h12v4a6 6 0 0 1-12 0V4z"/>
+      <path d="M6 6H3v2a3 3 0 0 0 3 2"/>
+      <path d="M18 6h3v2a3 3 0 0 1-3 2"/>
+      <line x1="12" y1="14" x2="12" y2="19"/>
+      <line x1="8" y1="19" x2="16" y2="19"/>
+    </svg>
+    <span>Feed</span>
+  </a>
+  <a href="{% url 'monitor:rankings' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="12" cy="8" r="5"/>
+      <path d="M8.5 12.5L7 21l5-2.5L17 21l-1.5-8.5"/>
+    </svg>
+    <span>Rankings</span>
+  </a>
 </nav>
 
 <script>
+const btnRefresh = document.getElementById("btn-atualizar-pagina");
+if (btnRefresh) {
+  btnRefresh.addEventListener("click", () => window.location.reload());
+}
+
 document.querySelectorAll(".barra-progresso-fill[data-pct]").forEach((el) => {
   const valor = Math.max(0, Math.min(100, Number(el.dataset.pct) || 0));
   el.style.width = `${valor}%`;
