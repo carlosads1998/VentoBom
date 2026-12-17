@@ -1,0 +1,58 @@
+name: Atualizar Previsoes SwellON
+
+on:
+  schedule:
+    # A cada 3 horas (em UTC)
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      dias:
+        description: "Quantidade de dias de previsao"
+        required: false
+        default: "3"
+      ambiente:
+        description: "Filtrar por ambiente (MAR, LAGOA ou vazio para todos)"
+        required: false
+        default: ""
+      pico_id:
+        description: "ID de um pico especifico (opcional)"
+        required: false
+        default: ""
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout do codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Rodar atualizar_previsoes no banco de producao
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          DIAS="${{ github.event.inputs.dias || '3' }}"
+          AMBIENTE="${{ github.event.inputs.ambiente || '' }}"
+          PICO_ID="${{ github.event.inputs.pico_id || '' }}"
+
+          CMD="python manage.py atualizar_previsoes --dias $DIAS --pausa 8.0"
+
+          if [ -n "$PICO_ID" ]; then
+            CMD="$CMD --pico-id $PICO_ID"
+          elif [ -n "$AMBIENTE" ]; then
+            CMD="$CMD --ambiente $AMBIENTE"
+          fi
+
+          echo "Executando: $CMD"
+          $CMD
