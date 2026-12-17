@@ -50,3 +50,5 @@ urllib3==2.8.0
 uvicorn==0.56.0
 
 whitenoise
+dj-database-url
+psycopg[binary]

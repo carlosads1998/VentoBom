@@ -41,7 +41,10 @@ jobs:
       - name: Rodar atualizar_previsoes no banco de producao
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DEBUG: "False"
         run: |
+          python manage.py migrate --noinput
+
           DIAS="${{ github.event.inputs.dias || '3' }}"
           AMBIENTE="${{ github.event.inputs.ambiente || '' }}"
           PICO_ID="${{ github.event.inputs.pico_id || '' }}"
