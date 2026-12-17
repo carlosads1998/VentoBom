@@ -19,12 +19,35 @@ MODALIDADES_MAR = ("surf", "bodyboard", "kitesurf", "windsurf", "natacao", "sup"
 MODALIDADES_LAGOA = ("kitesurf", "windsurf", "natacao", "sup")
 MODELOS_VENTO = ("best_match",)
 
+HOURLY_WEATHER_VARS = ",".join([
+    "temperature_2m",
+    "precipitation",
+    "cloud_cover",
+    "uv_index",
+    "wind_speed_10m",
+    "wind_gusts_10m",
+    "wind_direction_10m",
+])
+
+HOURLY_MARINE_VARS = ",".join([
+    "wave_height",
+    "wave_period",
+    "swell_wave_height",
+    "swell_wave_period",
+    "swell_wave_direction",
+    "sea_surface_temperature",
+])
+
 # Pausa entre consultas para respeitar o rate limit da API pública do Open-Meteo
 INTERVALO_ENTRE_REQUISICOES_S = 2.0
 
 # Fator multiplicador opcional para calibrar altura de swell/onda em surf/bodyboard por pico
 # (ex.: {"titanzinho": 1.0} — mantenha 1.0 caso queira usar o valor bruto sem ajuste)
 FATOR_ALTURA_SURF_POR_PICO: dict[str, float] = {}
+
+
+class OpenMeteoRateLimitError(RuntimeError):
+    """Indica bloqueio temporário (429) no endpoint do Open-Meteo."""
 
 
 def _dec(valor: Any, casas: str = "0.1") -> Decimal | None:
@@ -190,7 +213,7 @@ def _calcular_score_modalidade(
     return nota_final, _classificar_score(nota_final)
 
 
-def _buscar_json_com_retry(url: str, params: dict[str, Any], tentativas: int = 5) -> dict[str, Any]:
+def _buscar_json_com_retry(url: str, params: dict[str, Any], tentativas: int = 2) -> dict[str, Any]:
     ultimo_erro: Exception | None = None
     for tentativa in range(tentativas):
         try:
@@ -203,18 +226,22 @@ def _buscar_json_com_retry(url: str, params: dict[str, Any], tentativas: int = 5
                     espera = max(5.0, float(retry_after)) if retry_after else (5.0 * (2 ** tentativa))
                 except ValueError:
                     espera = 5.0 * (2 ** tentativa)
-                time.sleep(min(espera, 60.0))
-                ultimo_erro = requests.HTTPError(
-                    f"429 Client Error: Too Many Requests for url: {resp.url}",
-                    response=resp,
+
+                if tentativa < tentativas - 1:
+                    time.sleep(min(espera, 15.0))
+                    continue
+
+                raise OpenMeteoRateLimitError(
+                    f"429 Client Error: Too Many Requests for url: {resp.url}"
                 )
-                continue
             resp.raise_for_status()
             return resp.json()
+        except OpenMeteoRateLimitError:
+            raise
         except Exception as exc:
             ultimo_erro = exc
             if tentativa < tentativas - 1:
-                time.sleep(min(3.0 * (2 ** tentativa), 30.0))
+                time.sleep(min(3.0 * (2 ** tentativa), 15.0))
     raise RuntimeError(f"Falha ao consultar {url}: {ultimo_erro}")
 
 
@@ -234,16 +261,8 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3) -> int:
     weather_params = {
         "latitude": float(pico.latitude),
         "longitude": float(pico.longitude),
-        "hourly": [
-            "temperature_2m",
-            "precipitation",
-            "cloud_cover",
-            "uv_index",
-            "wind_speed_10m",
-            "wind_gusts_10m",
-            "wind_direction_10m",
-        ],
-        "models": list(MODELOS_VENTO),
+        "hourly": HOURLY_WEATHER_VARS,
+        "models": ",".join(MODELOS_VENTO),
         "wind_speed_unit": "kn",
         "timezone": tz_nome,
         "forecast_days": dias,
@@ -257,14 +276,7 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3) -> int:
         marine_params = {
             "latitude": float(pico.latitude),
             "longitude": float(pico.longitude),
-            "hourly": [
-                "wave_height",
-                "wave_period",
-                "swell_wave_height",
-                "swell_wave_period",
-                "swell_wave_direction",
-                "sea_surface_temperature",
-            ],
+            "hourly": HOURLY_MARINE_VARS,
             "timezone": tz_nome,
             "forecast_days": dias,
         }
