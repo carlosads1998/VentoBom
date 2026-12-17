@@ -34,8 +34,8 @@ class Command(BaseCommand):
         parser.add_argument(
             "--pausa",
             type=float,
-            default=4.0,
-            help="Pausa base em segundos entre cada pico atualizado (padrao: 4.0).",
+            default=2.0,
+            help="Pausa base em segundos entre cada pico atualizado (padrao: 2.0).",
         )
         parser.add_argument(
             "--fator-erro",
@@ -46,14 +46,14 @@ class Command(BaseCommand):
         parser.add_argument(
             "--max-falhas-seguidas",
             type=int,
-            default=5,
-            help="Cancela o restante da rodada apos N falhas consecutivas (padrao: 5).",
+            default=0,
+            help="Cancela apos N falhas consecutivas; 0 nao cancela a rodada (padrao: 0).",
         )
         parser.add_argument(
             "--tentativas",
             type=int,
             default=2,
-            help="Numero maximo de tentativas por pico antes de marcar falha (padrao: 2).",
+            help="Numero maximo de tentativas por pico antes de pular para o proximo (padrao: 2).",
         )
         parser.add_argument(
             "--offset",
@@ -85,8 +85,8 @@ class Command(BaseCommand):
             raise CommandError("O parametro --pausa deve ser maior ou igual a 0.")
         if fator_erro < 1:
             raise CommandError("O parametro --fator-erro deve ser maior ou igual a 1.0.")
-        if max_falhas_seguidas < 1:
-            raise CommandError("O parametro --max-falhas-seguidas deve ser maior ou igual a 1.")
+        if max_falhas_seguidas < 0:
+            raise CommandError("O parametro --max-falhas-seguidas deve ser maior ou igual a 0.")
         if tentativas < 1:
             raise CommandError("O parametro --tentativas deve ser maior ou igual a 1.")
         if offset < 0:
@@ -137,41 +137,40 @@ class Command(BaseCommand):
                 except OpenMeteoRateLimitError as exc:
                     erro_final = exc
                     eh_rate_limit = True
-                    break  # Nao insiste imediatamente em 429
+                    break  # Nao insiste imediatamente em 429; pula para o proximo pico
                 except Exception as exc:
                     erro_final = exc
                     if tentativa < tentativas:
                         self.stderr.write(
                             self.style.WARNING(
                                 f"Tentativa {tentativa}/{tentativas} falhou em {pico.nome} (ID {pico.pk}): {exc}. "
-                                "Aguardando 3.0s para tentar novamente..."
+                                "Aguardando 1.5s para tentar novamente..."
                             )
                         )
-                        time.sleep(3.0)
+                        time.sleep(1.5)
 
             if not sucesso:
                 falhas += 1
                 falhas_seguidas += 1
                 if eh_rate_limit:
-                    pausa_atual = max(pausa_atual * fator_erro, pausa + 10.0)
+                    pausa_atual = min(max(pausa_atual * fator_erro, pausa + 5.0), 15.0)
                     self.stderr.write(
                         self.style.WARNING(
                             f"Rate limit (429) em {pico.nome} (ID {pico.pk}): {erro_final}. "
-                            f"Proxima pausa aumentada para {pausa_atual:.1f}s "
-                            f"(falhas seguidas: {falhas_seguidas}/{max_falhas_seguidas})."
+                            f"Pulando para o proximo pico (proxima pausa: {pausa_atual:.1f}s)."
                         )
                     )
                 else:
-                    # Timeout/erro de rede nao dobra a pausa global
+                    # Timeout/erro de rede nao dobra a pausa global e avanca para o proximo pico
                     pausa_atual = pausa
                     self.stderr.write(
                         self.style.ERROR(
-                            f"Erro ao atualizar {pico.nome} (ID {pico.pk}): {erro_final}. "
-                            f"(falhas seguidas: {falhas_seguidas}/{max_falhas_seguidas})."
+                            f"Falha apos {tentativas} tentativa(s) em {pico.nome} (ID {pico.pk}): {erro_final}. "
+                            "Pulando para o proximo pico."
                         )
                     )
 
-            if falhas_seguidas >= max_falhas_seguidas:
+            if max_falhas_seguidas > 0 and falhas_seguidas >= max_falhas_seguidas:
                 restantes = len(picos) - (idx + 1)
                 cancelado = True
                 self.stderr.write(

@@ -1082,11 +1082,13 @@ tr:last-child td {
   <a href="?" class="ativo">Previsão</a>
   {% if pacote %}
     <a href="{% url 'monitor:mural' %}?pico={{ pacote.pico.id }}&modalidade={{ pacote.modalidade_ativa }}">Mural</a>
+    <a href="{% url 'monitor:feed' %}?pico={{ pacote.pico.id }}&modalidade={{ pacote.modalidade_ativa }}">Feed</a>
+    <a href="{% url 'monitor:rankings' %}?pico={{ pacote.pico.id }}&modalidade={{ pacote.modalidade_ativa }}">Rankings</a>
   {% else %}
     <span>Mural</span>
+    <span>Feed</span>
+    <span>Rankings</span>
   {% endif %}
-  <span>Feed</span>
-  <span>Rankings</span>
 </nav>
 
 <script>
@@ -1104,7 +1106,6 @@ tr:last-child td {
     cidadeNome: opt.dataset.cidadeNome || ""
   }));
 
-  // Extrai cidades e estados diretamente das opções de picos renderizadas
   const estadosSet = new Set(opcoesPico.map(o => o.estado).filter(Boolean));
   Array.from(estadosSet).sort().forEach(uf => {
     const o = document.createElement("option");
@@ -1124,7 +1125,6 @@ tr:last-child td {
       if (!o.cidadeId) return;
       if (estadoFiltro && o.estado !== estadoFiltro) return;
       if (!cidadesMap.has(o.cidadeId)) {
-        const parts = (o.el.textContent || "").split(" — ");
         cidadesMap.set(o.cidadeId, o.cidadeNome);
       }
     });
@@ -1137,7 +1137,6 @@ tr:last-child td {
       selCidade.appendChild(o);
     });
 
-    // Tenta preencher nomes reais via JSON se disponível
     if (cidadePreferida && cidadesMap.has(cidadePreferida)) {
       selCidade.value = cidadePreferida;
     }

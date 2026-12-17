@@ -523,12 +523,11 @@ textarea:focus {
 .btn-sair:hover {
   background: rgba(239, 68, 68, 0.25);
 }
-
 </style>
 </head>
 <body>
 <div class="container">
-  <header method="get" id="form-filtros-feed" class="topbar">
+  <header class="topbar">
     <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}" class="brand-link">
       <img src="{% static 'img/logo.jpeg' %}" id="swellon-logo-img" alt="SwellON" class="brand-logo">
       <div>
@@ -545,40 +544,39 @@ textarea:focus {
     </nav>
 
     <div class="header-controls">
-    <form method="get" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;">
-      <select name="pico" onchange="this.form.submit()">
-        {% for p in picos %}
-          <option value="{{ p.id }}" {% if pico_selecionado and p.id == pico_selecionado.id %}selected{% endif %}>
-            {{ p.nome }} ({{ p.get_ambiente_display }})
-          </option>
-        {% endfor %}
-      </select>
-
-      {% if pacote %}
-        <select name="modalidade" onchange="this.form.submit()">
-          {% for code, label in pacote.modalidades_disponiveis %}
-            <option value="{{ code }}" {% if code == modalidade_ativa %}selected{% endif %}>
-              {{ label }}
+      <form method="get" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;">
+        <select name="pico" onchange="this.form.submit()">
+          {% for p in picos %}
+            <option value="{{ p.id }}" {% if pico_selecionado and p.id == pico_selecionado.id %}selected{% endif %}>
+              {{ p.nome }} ({{ p.get_ambiente_display }})
             </option>
           {% endfor %}
         </select>
 
-        <span class="pill-nota">
-          ★ {{ pacote.resumo_avaliacao.media }} ({{ pacote.resumo_avaliacao.total }} check-ins)
-        </span>
+        {% if pacote %}
+          <select name="modalidade" onchange="this.form.submit()">
+            {% for code, label in pacote.modalidades_disponiveis %}
+              <option value="{{ code }}" {% if code == modalidade_ativa %}selected{% endif %}>
+                {{ label }}
+              </option>
+            {% endfor %}
+          </select>
+
+          <span class="pill-nota">
+            ★ {{ pacote.resumo_avaliacao.media }} ({{ pacote.resumo_avaliacao.total }} check-ins)
+          </span>
+        {% endif %}
+      </form>
+      {% if request.user.is_authenticated %}
+        <div class="user-pill">
+          <span class="user-nome">{{ request.user.get_full_name|default:request.user.username }}</span>
+          <form method="post" action="{% url 'account_logout' %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="btn-sair">Sair</button>
+          </form>
+        </div>
       {% endif %}
-    
-    </form>
-    {% if request.user.is_authenticated %}
-      <div class="user-pill">
-        <span class="user-nome">{{ request.user.get_full_name|default:request.user.username }}</span>
-        <form method="post" action="{% url 'account_logout' %}" style="margin:0;">
-          {% csrf_token %}
-          <button type="submit" class="btn-sair">Sair</button>
-        </form>
-      </div>
-    {% endif %}
-  </div>
+    </div>
   </header>
 
   {% if messages %}
@@ -803,7 +801,7 @@ textarea:focus {
   <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Previsão</a>
   <a href="{% url 'monitor:mural' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Mural</a>
   <a href="{% url 'monitor:feed' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}" class="ativo">Feed</a>
-  <span>Rankings</span>
+  <a href="{% url 'monitor:rankings' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% endif %}">Rankings</a>
 </nav>
 
 <script>

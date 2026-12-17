@@ -2,8 +2,8 @@ name: Atualizar Previsoes SwellON
 
 on:
   schedule:
-    # A cada 3 horas (em UTC)
-    - cron: "0 */3 * * *"
+    # 03:00 e 12:00 no horario de Fortaleza/Brasilia (UTC-3)
+    - cron: "0 6,15 * * *"
   workflow_dispatch:
     inputs:
       dias:
@@ -50,7 +50,7 @@ jobs:
           AMBIENTE="${{ github.event.inputs.ambiente || '' }}"
           PICO_ID="${{ github.event.inputs.pico_id || '' }}"
 
-          CMD="python manage.py atualizar_previsoes --dias $DIAS --pausa 4.0 --tentativas 2 --max-falhas-seguidas 5"
+          CMD="python manage.py atualizar_previsoes --dias $DIAS --pausa 2.0 --tentativas 2 --max-falhas-seguidas 0"
 
           if [ -n "$PICO_ID" ]; then
             CMD="$CMD --pico-id $PICO_ID"
