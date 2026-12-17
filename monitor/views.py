@@ -413,6 +413,10 @@ def feed_tarefas(request):
     picos, pico_selecionado, modalidade_ativa = _resolver_pico_e_modalidade(request)
     pacote = obter_pacote_previsao(pico_selecionado, modalidade_ativa) if pico_selecionado else None
 
+    ordem_feed = (request.GET.get("ordem") or "recentes").strip().lower()
+    if ordem_feed not in ("recentes", "antigos"):
+        ordem_feed = "recentes"
+
     estados = list(Estado.objects.order_by("sigla"))
     cidades = list(Cidade.objects.select_related("estado").order_by("nome"))
 
@@ -469,7 +473,10 @@ def feed_tarefas(request):
             "data_fmt": timezone.localtime(p.criado_em).strftime("%d/%m %H:%M"),
         })
 
-    eventos_feed.sort(key=lambda item: item["data_ordem"], reverse=True)
+    eventos_feed.sort(
+        key=lambda item: item["data_ordem"],
+        reverse=(ordem_feed != "antigos"),
+    )
 
     concluidas_ids = set(
         ConclusaoTarefa.objects.filter(usuario=usuario_ref).values_list("tarefa_id", flat=True)
@@ -508,6 +515,7 @@ def feed_tarefas(request):
         "pacote": pacote,
         "pico_selecionado": pico_selecionado,
         "modalidade_ativa": modalidade_ativa,
+        "ordem_feed": ordem_feed,
         "eventos_feed": eventos_feed[:25],
         "tarefas_itens": tarefas_itens,
     }

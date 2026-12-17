@@ -6,6 +6,7 @@ from statistics import median
 import time
 from typing import Any
 
+from django.core.cache import cache
 from django.utils import timezone
 import requests
 from requests.adapters import HTTPAdapter
@@ -39,11 +40,14 @@ HOURLY_MARINE_VARS = ",".join([
     "sea_surface_temperature",
 ])
 
-# Intervalo base entre requisicoes para reduzir chances de 429 sem estourar o tempo total
+# Intervalo base entre requisicoes reais ao Open-Meteo
 INTERVALO_ENTRE_REQUISICOES_S = 2.0
 
-# Timeout (conexao, leitura) em segundos para o Open-Meteo
+# Timeout (conexao, leitura) em segundos
 REQUEST_TIMEOUT: tuple[float, float] = (10.0, 35.0)
+
+# Cache de respostas em memoria/cache do Django para evitar chamadas repetidas na mesma janela
+CACHE_TTL_SEGUNDOS = 1800  # 30 minutos
 
 # Fator multiplicador opcional para calibrar altura de swell/onda em surf/bodyboard por pico
 FATOR_ALTURA_SURF_POR_PICO: dict[str, float] = {}
@@ -229,7 +233,30 @@ def _calcular_score_modalidade(
     return nota_final, _classificar_score(nota_final)
 
 
-def _buscar_json_com_retry(url: str, params: dict[str, Any], tentativas: int = 2) -> dict[str, Any]:
+def _montar_chave_cache(url: str, params: dict[str, Any]) -> str:
+    lat = round(float(params.get("latitude", 0.0)), 2)
+    lon = round(float(params.get("longitude", 0.0)), 2)
+    dias = params.get("forecast_days", 3)
+    janela = timezone.localtime(timezone.now()).strftime("%Y%m%d%H")
+    tipo = "marine" if "marine" in url else "weather"
+    return f"openmeteo:{tipo}:{lat}:{lon}:d{dias}:{janela}"
+
+
+def _buscar_json_com_retry(
+    url: str,
+    params: dict[str, Any],
+    tentativas: int = 2,
+    usar_cache: bool = True,
+) -> dict[str, Any]:
+    chave_cache = _montar_chave_cache(url, params) if usar_cache else ""
+    if chave_cache:
+        try:
+            cached = cache.get(chave_cache)
+            if isinstance(cached, dict) and cached.get("hourly"):
+                return cached
+        except Exception:
+            pass
+
     ultimo_erro: Exception | None = None
     sessao = _obter_sessao()
     max_tentativas = max(1, tentativas)
@@ -244,13 +271,19 @@ def _buscar_json_com_retry(url: str, params: dict[str, Any], tentativas: int = 2
                     f"429 Client Error: Too Many Requests for url: {resp.url}"
                 )
             resp.raise_for_status()
-            return resp.json()
+            payload = resp.json()
+            if chave_cache and isinstance(payload, dict) and payload.get("hourly"):
+                try:
+                    cache.set(chave_cache, payload, timeout=CACHE_TTL_SEGUNDOS)
+                except Exception:
+                    pass
+            return payload
         except OpenMeteoRateLimitError:
             raise
         except Exception as exc:
             ultimo_erro = exc
             if tentativa < max_tentativas:
-                time.sleep(min(2.0 * tentativa, 5.0))
+                time.sleep(min(2.0 * tentativa, 6.0))
 
     raise RuntimeError(f"Falha ao consultar {url}: {ultimo_erro}")
 

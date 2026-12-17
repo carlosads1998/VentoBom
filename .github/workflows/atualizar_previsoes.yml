@@ -22,7 +22,7 @@ on:
 jobs:
   atualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
 
     steps:
       - name: Checkout do codigo
@@ -50,13 +50,17 @@ jobs:
           AMBIENTE="${{ github.event.inputs.ambiente || '' }}"
           PICO_ID="${{ github.event.inputs.pico_id || '' }}"
 
-          CMD="python manage.py atualizar_previsoes --dias $DIAS --pausa 2.0 --tentativas 2 --max-falhas-seguidas 0"
+          BASE_CMD="python manage.py atualizar_previsoes --dias $DIAS --pausa 2.0 --tentativas 2 --max-falhas-seguidas 0"
 
           if [ -n "$PICO_ID" ]; then
-            CMD="$CMD --pico-id $PICO_ID"
+            echo "Executando: $BASE_CMD --pico-id $PICO_ID"
+            $BASE_CMD --pico-id "$PICO_ID"
           elif [ -n "$AMBIENTE" ]; then
-            CMD="$CMD --ambiente $AMBIENTE"
+            echo "Executando: $BASE_CMD --ambiente $AMBIENTE"
+            $BASE_CMD --ambiente "$AMBIENTE"
+          else
+            for OFFSET in 0 10 20 30; do
+              echo "Executando lote: $BASE_CMD --offset $OFFSET --limite 10"
+              $BASE_CMD --offset "$OFFSET" --limite 10
+            done
           fi
-
-          echo "Executando: $CMD"
-          $CMD
