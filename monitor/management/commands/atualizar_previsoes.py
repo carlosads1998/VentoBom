@@ -5,7 +5,7 @@ import time
 from django.core.management.base import BaseCommand, CommandError
 
 from monitor.models import Pico
-from monitor.services.previsao import atualizar_previsao_pico
+from monitor.services.previsao import OpenMeteoRateLimitError, atualizar_previsao_pico
 
 
 class Command(BaseCommand):
@@ -62,6 +62,7 @@ class Command(BaseCommand):
 
         total_geral = 0
         falhas = 0
+        interrompido_por_429 = False
 
         for idx, pico in enumerate(picos):
             if idx > 0 and pausa > 0:
@@ -74,6 +75,16 @@ class Command(BaseCommand):
                         f"[{pico.ambiente}] {pico.nome} (ID {pico.pk}): {qtd} horas atualizadas."
                     )
                 )
+            except OpenMeteoRateLimitError as exc:
+                falhas += 1
+                interrompido_por_429 = True
+                self.stderr.write(
+                    self.style.ERROR(
+                        f"Rate limit (429) ao atualizar {pico.nome} (ID {pico.pk}): {exc}. "
+                        "Interrompendo o restante da rodada para evitar agravar o bloqueio."
+                    )
+                )
+                break
             except Exception as exc:
                 falhas += 1
                 self.stderr.write(
@@ -87,5 +98,5 @@ class Command(BaseCommand):
             f"{total_geral} registros horarios processados, {falhas} falha(s)."
         )
 
-        if falhas and falhas == len(picos):
+        if falhas and falhas == len(picos) and not interrompido_por_429:
             raise CommandError("Falha ao atualizar todos os picos selecionados.")
