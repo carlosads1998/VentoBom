@@ -39,7 +39,7 @@ HOURLY_MARINE_VARS = ",".join([
 ])
 
 # Pausa entre consultas para respeitar o rate limit da API pública do Open-Meteo
-INTERVALO_ENTRE_REQUISICOES_S = 2.0
+INTERVALO_ENTRE_REQUISICOES_S = 8.0
 
 # Fator multiplicador opcional para calibrar altura de swell/onda em surf/bodyboard por pico
 # (ex.: {"titanzinho": 1.0} — mantenha 1.0 caso queira usar o valor bruto sem ajuste)
@@ -213,24 +213,14 @@ def _calcular_score_modalidade(
     return nota_final, _classificar_score(nota_final)
 
 
-def _buscar_json_com_retry(url: str, params: dict[str, Any], tentativas: int = 2) -> dict[str, Any]:
+def _buscar_json_com_retry(url: str, params: dict[str, Any], tentativas: int = 1) -> dict[str, Any]:
     ultimo_erro: Exception | None = None
-    for tentativa in range(tentativas):
+    for tentativa in range(max(1, tentativas)):
         try:
             if INTERVALO_ENTRE_REQUISICOES_S > 0:
                 time.sleep(INTERVALO_ENTRE_REQUISICOES_S)
             resp = requests.get(url, params=params, timeout=20)
             if resp.status_code == 429:
-                retry_after = resp.headers.get("Retry-After")
-                try:
-                    espera = max(5.0, float(retry_after)) if retry_after else (5.0 * (2 ** tentativa))
-                except ValueError:
-                    espera = 5.0 * (2 ** tentativa)
-
-                if tentativa < tentativas - 1:
-                    time.sleep(min(espera, 15.0))
-                    continue
-
                 raise OpenMeteoRateLimitError(
                     f"429 Client Error: Too Many Requests for url: {resp.url}"
                 )
@@ -240,8 +230,8 @@ def _buscar_json_com_retry(url: str, params: dict[str, Any], tentativas: int = 2
             raise
         except Exception as exc:
             ultimo_erro = exc
-            if tentativa < tentativas - 1:
-                time.sleep(min(3.0 * (2 ** tentativa), 15.0))
+            if tentativa < tentativas - 1 and INTERVALO_ENTRE_REQUISICOES_S > 0:
+                time.sleep(INTERVALO_ENTRE_REQUISICOES_S)
     raise RuntimeError(f"Falha ao consultar {url}: {ultimo_erro}")
 
 

@@ -2,12 +2,14 @@ import io
 import logging
 import os
 import threading
+import time
 from datetime import datetime, timedelta
 from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.db.models import Count, Sum
@@ -34,31 +36,55 @@ from monitor.services.consulta import modalidades_disponiveis_para_pico, obter_p
 logger = logging.getLogger(__name__)
 
 _CRON_LOCK = threading.Lock()
-_CRON_EM_EXECUCAO = False
+_CRON_CACHE_KEY = "swellon_cron_atualizar_previsoes_ativo"
+_CRON_CACHE_TTL_S = 1800  # 30 minutos de segurança caso um worker reinicie
+
+
+def _liberar_lock_cron() -> None:
+    try:
+        cache.delete(_CRON_CACHE_KEY)
+    except Exception:
+        logger.exception("Erro ao liberar chave de lock do cron no cache")
 
 
 def _executar_atualizacao_em_background(dias: int = 3, ambiente: str | None = None):
-    global _CRON_EM_EXECUCAO
     saida = io.StringIO()
     erros = io.StringIO()
+    inicio = time.monotonic()
     try:
         kwargs = {"dias": dias, "stdout": saida, "stderr": erros}
         if ambiente:
             kwargs["ambiente"] = ambiente
-        logger.warning("Iniciando atualizar_previsoes em background: dias=%s ambiente=%s", dias, ambiente)
+        logger.warning(
+            "Iniciando atualizar_previsoes em background: dias=%s ambiente=%s",
+            dias,
+            ambiente,
+        )
         call_command("atualizar_previsoes", **kwargs)
         texto_out = saida.getvalue().strip()
         texto_err = erros.getvalue().strip()
         if texto_out:
-            logger.info("Saida atualizar_previsoes: %s", texto_out)
+            logger.warning("Saida atualizar_previsoes: %s", texto_out)
         if texto_err:
             logger.warning("Avisos/erros atualizar_previsoes: %s", texto_err)
-        logger.warning("Finalizado atualizar_previsoes em background: dias=%s ambiente=%s", dias, ambiente)
+        duracao = time.monotonic() - inicio
+        logger.warning(
+            "Finalizado atualizar_previsoes em background em %.1fs: dias=%s ambiente=%s",
+            duracao,
+            dias,
+            ambiente,
+        )
     except Exception:
-        logger.exception("Erro fatal ao executar atualizar_previsoes em background")
+        logger.exception(
+            "Erro fatal ao executar atualizar_previsoes em background: dias=%s ambiente=%s",
+            dias,
+            ambiente,
+        )
     finally:
+        saida.close()
+        erros.close()
         with _CRON_LOCK:
-            _CRON_EM_EXECUCAO = False
+            _liberar_lock_cron()
 
 
 def _resolver_pico_e_modalidade(request):
@@ -572,8 +598,6 @@ def rankings_view(request):
 
 @require_GET
 def cron_atualizar_previsoes(request):
-    global _CRON_EM_EXECUCAO
-
     token_esperado = os.getenv("CRON_TOKEN", "vento2026").strip()
     token_recebido = (request.GET.get("token") or "").strip()
 
@@ -591,7 +615,13 @@ def cron_atualizar_previsoes(request):
         ambiente = None
 
     with _CRON_LOCK:
-        if _CRON_EM_EXECUCAO:
+        try:
+            em_andamento = bool(cache.get(_CRON_CACHE_KEY))
+        except Exception:
+            logger.exception("Erro ao ler chave de lock do cron no cache")
+            em_andamento = False
+
+        if em_andamento:
             return JsonResponse(
                 {
                     "status": "em_andamento",
@@ -599,7 +629,11 @@ def cron_atualizar_previsoes(request):
                 },
                 status=200,
             )
-        _CRON_EM_EXECUCAO = True
+
+        try:
+            cache.set(_CRON_CACHE_KEY, True, timeout=_CRON_CACHE_TTL_S)
+        except Exception:
+            logger.exception("Erro ao gravar chave de lock do cron no cache")
 
     thread = threading.Thread(
         target=_executar_atualizacao_em_background,
