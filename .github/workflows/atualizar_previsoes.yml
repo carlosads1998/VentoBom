@@ -22,7 +22,7 @@ on:
 jobs:
   atualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     steps:
       - name: Checkout do codigo
@@ -42,6 +42,7 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           DEBUG: "False"
+          PYTHONUNBUFFERED: "1"
         run: |
           python manage.py migrate --noinput
 
