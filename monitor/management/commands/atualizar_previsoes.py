@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import time
+
 from django.core.management.base import BaseCommand, CommandError
 
 from monitor.models import Pico
@@ -13,7 +15,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--dias",
             type=int,
-            default=7,
+            default=3,
             help="Quantidade de dias de previsao a buscar (padrao: 3).",
         )
         parser.add_argument(
@@ -29,14 +31,23 @@ class Command(BaseCommand):
             default=None,
             help="Filtra os picos por ambiente (MAR ou LAGOA).",
         )
+        parser.add_argument(
+            "--pausa",
+            type=float,
+            default=1.5,
+            help="Pausa em segundos entre cada pico atualizado (padrao: 1.5).",
+        )
 
     def handle(self, *args, **options) -> None:
         dias: int = options["dias"]
         pico_id: int | None = options["pico_id"]
         ambiente: str | None = options["ambiente"]
+        pausa: float = options["pausa"]
 
         if dias < 1:
             raise CommandError("O parametro --dias deve ser maior ou igual a 1.")
+        if pausa < 0:
+            raise CommandError("O parametro --pausa deve ser maior ou igual a 0.")
 
         qs = Pico.objects.all().order_by("id")
         if pico_id is not None:
@@ -52,7 +63,9 @@ class Command(BaseCommand):
         total_geral = 0
         falhas = 0
 
-        for pico in picos:
+        for idx, pico in enumerate(picos):
+            if idx > 0 and pausa > 0:
+                time.sleep(pausa)
             try:
                 qtd = atualizar_previsao_pico(pico, dias=dias)
                 total_geral += qtd

@@ -33,10 +33,13 @@ _CRON_LOCK = threading.Lock()
 _CRON_EM_EXECUCAO = False
 
 
-def _executar_atualizacao_em_background(dias: int = 3):
+def _executar_atualizacao_em_background(dias: int = 3, ambiente: str | None = None):
     global _CRON_EM_EXECUCAO
     try:
-        call_command("atualizar_previsoes", dias=dias)
+        kwargs = {"dias": dias}
+        if ambiente:
+            kwargs["ambiente"] = ambiente
+        call_command("atualizar_previsoes", **kwargs)
     finally:
         with _CRON_LOCK:
             _CRON_EM_EXECUCAO = False
@@ -567,6 +570,10 @@ def cron_atualizar_previsoes(request):
         dias = 3
     dias = max(1, min(dias, 7))
 
+    ambiente = (request.GET.get("ambiente") or "").strip().upper()
+    if ambiente not in ("MAR", "LAGOA"):
+        ambiente = None
+
     with _CRON_LOCK:
         if _CRON_EM_EXECUCAO:
             return JsonResponse(
@@ -580,7 +587,7 @@ def cron_atualizar_previsoes(request):
 
     thread = threading.Thread(
         target=_executar_atualizacao_em_background,
-        args=(dias,),
+        args=(dias, ambiente),
         daemon=True,
     )
     thread.start()
@@ -588,7 +595,8 @@ def cron_atualizar_previsoes(request):
     return JsonResponse(
         {
             "status": "ok",
-            "mensagem": f"Atualização iniciada em segundo plano para {dias} dia(s).",
+            "mensagem": f"Atualização iniciada em segundo plano para {dias} dia(s)"
+            + (f" ({ambiente})." if ambiente else "."),
         },
         status=200,
     )
