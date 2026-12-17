@@ -34,20 +34,38 @@ class Command(BaseCommand):
         parser.add_argument(
             "--pausa",
             type=float,
-            default=8.0,
-            help="Pausa base em segundos entre cada pico atualizado (padrao: 8.0).",
+            default=4.0,
+            help="Pausa base em segundos entre cada pico atualizado (padrao: 4.0).",
         )
         parser.add_argument(
             "--fator-erro",
             type=float,
             default=2.0,
-            help="Multiplicador de pausa apos falha antes de tentar o proximo pico (padrao: 2.0).",
+            help="Multiplicador de pausa apos rate limit (429) (padrao: 2.0).",
         )
         parser.add_argument(
             "--max-falhas-seguidas",
             type=int,
+            default=5,
+            help="Cancela o restante da rodada apos N falhas consecutivas (padrao: 5).",
+        )
+        parser.add_argument(
+            "--tentativas",
+            type=int,
             default=2,
-            help="Cancela o restante da rodada apos N falhas consecutivas (padrao: 2).",
+            help="Numero maximo de tentativas por pico antes de marcar falha (padrao: 2).",
+        )
+        parser.add_argument(
+            "--offset",
+            type=int,
+            default=0,
+            help="Pula os N primeiros picos da consulta (padrao: 0).",
+        )
+        parser.add_argument(
+            "--limite",
+            type=int,
+            default=None,
+            help="Limita a quantidade de picos processados na rodada.",
         )
 
     def handle(self, *args, **options) -> None:
@@ -57,6 +75,9 @@ class Command(BaseCommand):
         pausa: float = options["pausa"]
         fator_erro: float = options["fator_erro"]
         max_falhas_seguidas: int = options["max_falhas_seguidas"]
+        tentativas: int = options["tentativas"]
+        offset: int = options["offset"]
+        limite: int | None = options["limite"]
 
         if dias < 1:
             raise CommandError("O parametro --dias deve ser maior ou igual a 1.")
@@ -66,6 +87,12 @@ class Command(BaseCommand):
             raise CommandError("O parametro --fator-erro deve ser maior ou igual a 1.0.")
         if max_falhas_seguidas < 1:
             raise CommandError("O parametro --max-falhas-seguidas deve ser maior ou igual a 1.")
+        if tentativas < 1:
+            raise CommandError("O parametro --tentativas deve ser maior ou igual a 1.")
+        if offset < 0:
+            raise CommandError("O parametro --offset deve ser maior ou igual a 0.")
+        if limite is not None and limite < 1:
+            raise CommandError("O parametro --limite deve ser maior ou igual a 1.")
 
         qs = Pico.objects.all().order_by("id")
         if pico_id is not None:
@@ -73,7 +100,7 @@ class Command(BaseCommand):
         if ambiente is not None:
             qs = qs.filter(ambiente=ambiente)
 
-        picos = list(qs)
+        picos = list(qs[offset : offset + limite] if limite is not None else qs[offset:])
         if not picos:
             self.stdout.write(self.style.WARNING("Nenhum pico encontrado para atualizar."))
             return
@@ -90,38 +117,59 @@ class Command(BaseCommand):
             if idx > 0 and pausa_atual > 0:
                 time.sleep(pausa_atual)
 
-            try:
-                qtd = atualizar_previsao_pico(pico, dias=dias)
-                total_geral += qtd
-                falhas_seguidas = 0
-                pausa_atual = pausa
-                self.stdout.write(
-                    self.style.SUCCESS(
-                        f"[{pico.ambiente}] {pico.nome} (ID {pico.pk}): {qtd} horas atualizadas."
+            sucesso = False
+            erro_final: Exception | None = None
+            eh_rate_limit = False
+
+            for tentativa in range(1, tentativas + 1):
+                try:
+                    qtd = atualizar_previsao_pico(pico, dias=dias)
+                    total_geral += qtd
+                    falhas_seguidas = 0
+                    pausa_atual = pausa
+                    sucesso = True
+                    self.stdout.write(
+                        self.style.SUCCESS(
+                            f"[{pico.ambiente}] {pico.nome} (ID {pico.pk}): {qtd} horas atualizadas."
+                        )
                     )
-                )
-            except OpenMeteoRateLimitError as exc:
+                    break
+                except OpenMeteoRateLimitError as exc:
+                    erro_final = exc
+                    eh_rate_limit = True
+                    break  # Nao insiste imediatamente em 429
+                except Exception as exc:
+                    erro_final = exc
+                    if tentativa < tentativas:
+                        self.stderr.write(
+                            self.style.WARNING(
+                                f"Tentativa {tentativa}/{tentativas} falhou em {pico.nome} (ID {pico.pk}): {exc}. "
+                                "Aguardando 3.0s para tentar novamente..."
+                            )
+                        )
+                        time.sleep(3.0)
+
+            if not sucesso:
                 falhas += 1
                 falhas_seguidas += 1
-                pausa_atual = max(pausa_atual * fator_erro, pausa + 10.0)
-                self.stderr.write(
-                    self.style.WARNING(
-                        f"Rate limit (429) em {pico.nome} (ID {pico.pk}): {exc}. "
-                        f"Proxima pausa aumentada para {pausa_atual:.1f}s "
-                        f"(falhas seguidas: {falhas_seguidas}/{max_falhas_seguidas})."
+                if eh_rate_limit:
+                    pausa_atual = max(pausa_atual * fator_erro, pausa + 10.0)
+                    self.stderr.write(
+                        self.style.WARNING(
+                            f"Rate limit (429) em {pico.nome} (ID {pico.pk}): {erro_final}. "
+                            f"Proxima pausa aumentada para {pausa_atual:.1f}s "
+                            f"(falhas seguidas: {falhas_seguidas}/{max_falhas_seguidas})."
+                        )
                     )
-                )
-            except Exception as exc:
-                falhas += 1
-                falhas_seguidas += 1
-                pausa_atual = max(pausa_atual * fator_erro, pausa + 10.0)
-                self.stderr.write(
-                    self.style.ERROR(
-                        f"Erro ao atualizar {pico.nome} (ID {pico.pk}): {exc}. "
-                        f"Proxima pausa aumentada para {pausa_atual:.1f}s "
-                        f"(falhas seguidas: {falhas_seguidas}/{max_falhas_seguidas})."
+                else:
+                    # Timeout/erro de rede nao dobra a pausa global
+                    pausa_atual = pausa
+                    self.stderr.write(
+                        self.style.ERROR(
+                            f"Erro ao atualizar {pico.nome} (ID {pico.pk}): {erro_final}. "
+                            f"(falhas seguidas: {falhas_seguidas}/{max_falhas_seguidas})."
+                        )
                     )
-                )
 
             if falhas_seguidas >= max_falhas_seguidas:
                 restantes = len(picos) - (idx + 1)

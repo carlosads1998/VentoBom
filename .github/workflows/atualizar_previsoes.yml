@@ -50,7 +50,7 @@ jobs:
           AMBIENTE="${{ github.event.inputs.ambiente || '' }}"
           PICO_ID="${{ github.event.inputs.pico_id || '' }}"
 
-          CMD="python manage.py atualizar_previsoes --dias $DIAS --pausa 8.0"
+          CMD="python manage.py atualizar_previsoes --dias $DIAS --pausa 4.0 --tentativas 2 --max-falhas-seguidas 5"
 
           if [ -n "$PICO_ID" ]; then
             CMD="$CMD --pico-id $PICO_ID"
