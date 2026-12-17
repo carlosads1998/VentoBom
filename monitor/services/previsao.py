@@ -17,10 +17,10 @@ MARINE_URL = "https://marine-api.open-meteo.com/v1/marine"
 
 MODALIDADES_MAR = ("surf", "bodyboard", "kitesurf", "windsurf", "natacao", "sup")
 MODALIDADES_LAGOA = ("kitesurf", "windsurf", "natacao", "sup")
-MODELOS_VENTO = ("best_match", "ecmwf_ifs025", "gfs_seamless")
+MODELOS_VENTO = ("best_match",)
 
-# Pausa curta entre consultas para respeitar rate limit da API pública
-INTERVALO_ENTRE_REQUISICOES_S = 0.6
+# Pausa entre consultas para respeitar o rate limit da API pública do Open-Meteo
+INTERVALO_ENTRE_REQUISICOES_S = 2.0
 
 # Fator multiplicador opcional para calibrar altura de swell/onda em surf/bodyboard por pico
 # (ex.: {"titanzinho": 1.0} — mantenha 1.0 caso queira usar o valor bruto sem ajuste)
@@ -200,18 +200,21 @@ def _buscar_json_com_retry(url: str, params: dict[str, Any], tentativas: int = 5
             if resp.status_code == 429:
                 retry_after = resp.headers.get("Retry-After")
                 try:
-                    espera = max(2.0, float(retry_after)) if retry_after else (2.0 * (2 ** tentativa))
+                    espera = max(5.0, float(retry_after)) if retry_after else (5.0 * (2 ** tentativa))
                 except ValueError:
-                    espera = 2.0 * (2 ** tentativa)
-                time.sleep(min(espera, 30.0))
-                ultimo_erro = requests.HTTPError(f"429 Client Error: Too Many Requests for url: {resp.url}", response=resp)
+                    espera = 5.0 * (2 ** tentativa)
+                time.sleep(min(espera, 60.0))
+                ultimo_erro = requests.HTTPError(
+                    f"429 Client Error: Too Many Requests for url: {resp.url}",
+                    response=resp,
+                )
                 continue
             resp.raise_for_status()
             return resp.json()
         except Exception as exc:
             ultimo_erro = exc
             if tentativa < tentativas - 1:
-                time.sleep(min(1.5 * (2 ** tentativa), 15.0))
+                time.sleep(min(3.0 * (2 ** tentativa), 30.0))
     raise RuntimeError(f"Falha ao consultar {url}: {ultimo_erro}")
 
 
