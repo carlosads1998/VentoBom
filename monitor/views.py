@@ -1,4 +1,6 @@
+import logging
 import os
+import sys
 import threading
 from datetime import datetime, timedelta
 from urllib.parse import urlencode
@@ -29,6 +31,8 @@ from monitor.models import (
 )
 from monitor.services.consulta import modalidades_disponiveis_para_pico, obter_pacote_previsao
 
+logger = logging.getLogger(__name__)
+
 _CRON_LOCK = threading.Lock()
 _CRON_EM_EXECUCAO = False
 
@@ -36,10 +40,14 @@ _CRON_EM_EXECUCAO = False
 def _executar_atualizacao_em_background(dias: int = 3, ambiente: str | None = None):
     global _CRON_EM_EXECUCAO
     try:
-        kwargs = {"dias": dias}
+        kwargs = {"dias": dias, "stdout": sys.stdout, "stderr": sys.stderr}
         if ambiente:
             kwargs["ambiente"] = ambiente
+        logger.warning("Iniciando atualizar_previsoes em background: dias=%s ambiente=%s", dias, ambiente)
         call_command("atualizar_previsoes", **kwargs)
+        logger.warning("Finalizado atualizar_previsoes em background: dias=%s ambiente=%s", dias, ambiente)
+    except Exception:
+        logger.exception("Erro fatal ao executar atualizar_previsoes em background")
     finally:
         with _CRON_LOCK:
             _CRON_EM_EXECUCAO = False
