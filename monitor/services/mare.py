@@ -15,7 +15,7 @@ TendenciaMare = Literal["ENCHENDO", "CHEIA", "VAZANDO", "SECA"]
 # Período médio do constituinte lunar semidiurno principal M2 em horas (~12h25min)
 PERIODO_M2_HORAS = 12.4206
 # Janela ao redor do horário exato de um extremo para classificar como CHEIA ou SECA
-TOLERANCIA_EXTREMO_MINUTOS = 25
+TOLERANCIA_EXTREMO_MINUTOS = 12
 
 
 @dataclass(frozen=True)
@@ -26,7 +26,15 @@ class LeituraMare:
 
 
 def _arredondar_2(valor: float | Decimal) -> Decimal:
-    return Decimal(str(valor)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    if isinstance(valor, Decimal):
+        return valor.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return Decimal(f"{valor:.6f}").quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def _garantir_aware(dt: datetime, tz) -> datetime:
+    if timezone.is_naive(dt):
+        return timezone.make_aware(dt, tz)
+    return dt.astimezone(tz)
 
 
 def _classificar_tendencia(
@@ -49,18 +57,18 @@ def _classificar_tendencia(
 
 def _interpolar_cossenoidal(
     dt_alvo: datetime,
-    ext_anterior: ExtremoMare,
-    ext_proximo: ExtremoMare,
+    t0: datetime,
+    h0: float,
+    t1: datetime,
+    h1: float,
 ) -> LeituraMare:
-    t0 = ext_anterior.data_hora
-    t1 = ext_proximo.data_hora
-    h0 = float(ext_anterior.altura_metros)
-    h1 = float(ext_proximo.altura_metros)
-
     duracao_total = (t1 - t0).total_seconds()
     if duracao_total <= 0:
         altura = _arredondar_2(h0)
         return LeituraMare(altura_m=altura, tendencia="CHEIA", fonte="CHM_COSSENO")
+
+    if math.isclose(h0, h1, abs_tol=1e-6):
+        return LeituraMare(altura_m=_arredondar_2(h0), tendencia="CHEIA", fonte="CHM_COSSENO")
 
     fracao = max(0.0, min(1.0, (dt_alvo - t0).total_seconds() / duracao_total))
     # Curva cossenoidal suave entre o extremo anterior (fracao=0 -> h0) e próximo (fracao=1 -> h1)
@@ -77,9 +85,10 @@ def _interpolar_cossenoidal(
 
 def _calcular_fallback_harmonico(pico: Pico, dt_alvo: datetime) -> LeituraMare:
     """Fallback harmônico semidiurno M2 calibrado para referência de maré."""
-    amplitude_pico = max(0.3, float(pico.amplitude_media_fallback or Decimal("1.50")))
+    amplitude_pico = max(0.3, float(pico.amplitude_media_fallback or Decimal("2.40")))
     semi_amplitude = amplitude_pico / 2.0
-    nivel_base = 0.65
+    # Base ajustada para portos com variação ampla (ex.: Fortaleza)
+    nivel_base = 0.25 if amplitude_pico >= 2.0 else 0.65
 
     # Referência astronômica estável em UTC para fase contínua
     epoca_ref = datetime(2026, 1, 1, 0, 0, tzinfo=dt_timezone.utc)
@@ -90,17 +99,18 @@ def _calcular_fallback_harmonico(pico: Pico, dt_alvo: datetime) -> LeituraMare:
     ciclo_lunar_rad = 2.0 * math.pi * (horas_desde_epoca / (29.53059 * 24.0))
     modulacao = 1.0 + 0.20 * math.cos(ciclo_lunar_rad)
 
+    amplitude_modulada = semi_amplitude * modulacao
     fase_m2 = 2.0 * math.pi * (horas_desde_epoca / PERIODO_M2_HORAS)
     fator_onda = 0.5 * (1.0 + math.cos(fase_m2))
-    altura_atual = nivel_base + (semi_amplitude * modulacao) * fator_onda
+    altura_atual = nivel_base + amplitude_modulada * fator_onda
 
     dt_mais_15m = dt_utc + timedelta(minutes=15)
     horas_fut = (dt_mais_15m - epoca_ref).total_seconds() / 3600.0
     fase_m2_fut = 2.0 * math.pi * (horas_fut / PERIODO_M2_HORAS)
     fator_onda_fut = 0.5 * (1.0 + math.cos(fase_m2_fut))
-    altura_fut = nivel_base + (semi_amplitude * modulacao) * fator_onda_fut
+    altura_fut = nivel_base + amplitude_modulada * fator_onda_fut
 
-    nivel_referencia = nivel_base + (semi_amplitude * 0.5)
+    nivel_referencia = nivel_base + (amplitude_modulada * 0.5)
     delta_15m = altura_fut - altura_atual
     if abs(delta_15m) < 0.015:
         tendencia: TendenciaMare = "CHEIA" if altura_atual >= nivel_referencia else "SECA"
@@ -110,7 +120,7 @@ def _calcular_fallback_harmonico(pico: Pico, dt_alvo: datetime) -> LeituraMare:
         tendencia = "VAZANDO"
 
     return LeituraMare(
-        altura_m=_arredondar_2(max(0.0, altura_atual)),
+        altura_m=_arredondar_2(altura_atual),
         tendencia=tendencia,
         fonte="HARMONICO_M2",
     )
@@ -125,51 +135,42 @@ def calcular_mare_para_pico(pico: Pico, data_hora: datetime) -> LeituraMare | No
         return None
 
     tz = timezone.get_current_timezone()
-    dt_local = (
-        timezone.make_aware(data_hora, tz)
-        if timezone.is_naive(data_hora)
-        else data_hora.astimezone(tz)
-    )
+    dt_local = _garantir_aware(data_hora, tz)
 
     if pico.porto_referencia_id:
         deslocamento = timedelta(minutes=pico.defasagem_minutos or 0)
-        # Compensamos a defasagem do pico para consultar os extremos do porto de referência
+        # Compensamos a defasagem do pico e ampliamos a margem para não cortar extremos nas bordas
         dt_porto = dt_local - deslocamento
-        janela_inicio = dt_porto - timedelta(hours=18)
-        janela_fim = dt_porto + timedelta(hours=18)
+        margem = timedelta(hours=18) + abs(deslocamento)
+        janela_inicio = dt_porto - margem
+        janela_fim = dt_porto + margem
 
-        extremos = list(
-            ExtremoMare.objects.filter(
-                porto_id=pico.porto_referencia_id,
-                data_hora__gte=janela_inicio,
-                data_hora__lte=janela_fim,
-            ).order_by("data_hora")
-        )
+        extremos_raw = ExtremoMare.objects.filter(
+            porto_id=pico.porto_referencia_id,
+            data_hora__gte=janela_inicio,
+            data_hora__lte=janela_fim,
+        ).order_by("data_hora")
+
+        # Deduplica por timestamp deslocado e garante ordenação cronológica
+        extremos_por_instante: dict[datetime, float] = {}
+        for ext in extremos_raw:
+            ext_local = _garantir_aware(ext.data_hora, tz) + deslocamento
+            extremos_por_instante[ext_local] = float(ext.altura_metros)
+
+        extremos_ordenados = sorted(extremos_por_instante.items(), key=lambda item: item[0])
 
         ext_anterior = None
         ext_proximo = None
-
-        for ext in extremos:
-            ext_local = ext.data_hora.astimezone(tz) + deslocamento
+        for ext_local, altura in extremos_ordenados:
             if ext_local <= dt_local:
-                ext_anterior = ext
-            elif ext_local > dt_local and ext_proximo is None:
-                ext_proximo = ext
+                ext_anterior = (ext_local, altura)
+            elif ext_local > dt_local:
+                ext_proximo = (ext_local, altura)
                 break
 
         if ext_anterior and ext_proximo:
-            anterior_ajustado = ExtremoMare(
-                porto=ext_anterior.porto,
-                data_hora=ext_anterior.data_hora.astimezone(tz) + deslocamento,
-                altura_metros=ext_anterior.altura_metros,
-                tipo=ext_anterior.tipo,
-            )
-            proximo_ajustado = ExtremoMare(
-                porto=ext_proximo.porto,
-                data_hora=ext_proximo.data_hora.astimezone(tz) + deslocamento,
-                altura_metros=ext_proximo.altura_metros,
-                tipo=ext_proximo.tipo,
-            )
-            return _interpolar_cossenoidal(dt_local, anterior_ajustado, proximo_ajustado)
+            t0, h0 = ext_anterior
+            t1, h1 = ext_proximo
+            return _interpolar_cossenoidal(dt_local, t0, h0, t1, h1)
 
     return _calcular_fallback_harmonico(pico, dt_local)
