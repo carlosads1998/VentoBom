@@ -3,7 +3,7 @@ import logging
 import os
 import threading
 import time
-from datetime import datetime, timedelta
+from datetime import timedelta
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -41,6 +41,10 @@ _CRON_LOCK = threading.Lock()
 _CRON_CACHE_KEY = "swellon_cron_atualizar_previsoes_ativo"
 _CRON_CACHE_TTL_S = 1800  # 30 minutos de segurança caso um worker reinicie
 
+JANELAS_VALIDAS = ("24h", "48h", "7d")
+JANELA_PADRAO = "24h"
+DIAS_ATUALIZACAO_PADRAO = 5
+
 
 def _liberar_lock_cron() -> None:
     try:
@@ -49,8 +53,26 @@ def _liberar_lock_cron() -> None:
         logger.exception("Erro ao liberar chave de lock do cron no cache")
 
 
+def _resolver_janela(request) -> str:
+    janela_raw = (request.GET.get("janela") or request.POST.get("janela") or "").strip().lower()
+    if janela_raw in JANELAS_VALIDAS:
+        return janela_raw
+    return JANELA_PADRAO
+
+
+def _montar_query_navegacao(pico_id=None, modalidade: str = "", janela: str = "") -> str:
+    params = {}
+    if pico_id:
+        params["pico"] = pico_id
+    if modalidade:
+        params["modalidade"] = modalidade
+    if janela in JANELAS_VALIDAS:
+        params["janela"] = janela
+    return urlencode(params)
+
+
 def _executar_atualizacao_em_background(
-    dias: int = 3,
+    dias: int = DIAS_ATUALIZACAO_PADRAO,
     ambiente: str | None = None,
     pico_id: int | None = None,
 ):
@@ -100,20 +122,17 @@ def _executar_atualizacao_em_background(
 
 def _resolver_pico_e_modalidade(request):
     picos = list(Pico.objects.select_related("cidade", "cidade__estado").order_by("nome"))
-    pico_id_raw = request.GET.get("pico") or request.POST.get("pico")
+    pico_id_raw = (request.GET.get("pico") or request.POST.get("pico") or "").strip()
 
     pico_selecionado = None
     if pico_id_raw:
-        try:
-            pico_selecionado = next((p for p in picos if str(p.id) == str(pico_id_raw)), None)
-        except ValueError:
-            pico_selecionado = None
+        pico_selecionado = next((p for p in picos if str(p.id) == pico_id_raw), None)
 
     if pico_selecionado is None and picos:
         pico_selecionado = next((p for p in picos if "titanzinho" in p.nome.lower()), picos[0])
 
     disponiveis = modalidades_disponiveis_para_pico(pico_selecionado) if pico_selecionado else ["surf"]
-    modalidade_raw = request.GET.get("modalidade") or request.POST.get("modalidade")
+    modalidade_raw = (request.GET.get("modalidade") or request.POST.get("modalidade") or "").strip()
     modalidade_ativa = modalidade_raw if modalidade_raw in disponiveis else disponiveis[0]
 
     return picos, pico_selecionado, modalidade_ativa
@@ -130,6 +149,7 @@ def _render_bloqueio_comunidade(request, area_ativa: str):
             "modalidade_ativa": (
                 request.GET.get("modalidade") or request.POST.get("modalidade") or ""
             ).strip(),
+            "janela_ativa": _resolver_janela(request),
         },
     )
 
@@ -178,22 +198,40 @@ def logout_view(request):
         request.session.flush()
     pico_id = (request.POST.get("pico") or request.GET.get("pico") or "").strip()
     modalidade = (request.POST.get("modalidade") or request.GET.get("modalidade") or "").strip()
-    query = {}
-    if pico_id:
-        query["pico"] = pico_id
-    if modalidade:
-        query["modalidade"] = modalidade
+    janela = _resolver_janela(request)
+    query = _montar_query_navegacao(pico_id=pico_id, modalidade=modalidade, janela=janela)
     destino = reverse("monitor:previsao")
-    return redirect(f"{destino}?{urlencode(query)}" if query else destino)
+    return redirect(f"{destino}?{query}" if query else destino)
 
 
 @never_cache
 def previsao_view(request):
     picos, pico_selecionado, modalidade_ativa = _resolver_pico_e_modalidade(request)
+    janela_ativa = _resolver_janela(request)
     pacote = obter_pacote_previsao(pico_selecionado, modalidade_ativa) if pico_selecionado else None
+
+    checkins_recentes = (
+        list(
+            CheckIn.objects.filter(pico=pico_selecionado)
+            .select_related("usuario")
+            .order_by("-criado_em")[:4]
+        )
+        if pico_selecionado
+        else []
+    )
+
     contexto = {
         "picos": picos,
         "pacote": pacote,
+        "pico_selecionado": pico_selecionado,
+        "modalidade_ativa": modalidade_ativa,
+        "janela_ativa": janela_ativa,
+        "checkins_recentes": checkins_recentes,
+        "query_nav": _montar_query_navegacao(
+            pico_id=pico_selecionado.id if pico_selecionado else None,
+            modalidade=modalidade_ativa,
+            janela=janela_ativa,
+        ),
     }
     return render(request, "monitor/previsao.html", contexto)
 
@@ -204,6 +242,7 @@ def registrar_checkin(request):
         return redirect("monitor:previsao")
 
     _, pico_selecionado, modalidade_ativa = _resolver_pico_e_modalidade(request)
+    janela_ativa = _resolver_janela(request)
     if not pico_selecionado:
         return redirect("monitor:previsao")
 
@@ -252,7 +291,11 @@ def registrar_checkin(request):
             messages.error(request, msg)
 
     origem = (request.POST.get("next") or "").strip()
-    query = urlencode({"pico": pico_selecionado.id, "modalidade": modalidade_ativa})
+    query = _montar_query_navegacao(
+        pico_id=pico_selecionado.id,
+        modalidade=modalidade_ativa,
+        janela=janela_ativa,
+    )
     if origem == "mural":
         return redirect(f"{reverse('monitor:mural')}?{query}")
     if origem == "feed":
@@ -291,7 +334,8 @@ def reagir_checkin(request, checkin_id: int):
 
     pico_id = request.POST.get("pico") or checkin.pico_id
     modalidade = request.POST.get("modalidade") or "surf"
-    query = urlencode({"pico": pico_id, "modalidade": modalidade})
+    janela = _resolver_janela(request)
+    query = _montar_query_navegacao(pico_id=pico_id, modalidade=modalidade, janela=janela)
     return redirect(f"{reverse('monitor:feed')}?{query}")
 
 
@@ -301,6 +345,7 @@ def mural_bora(request):
         return _render_bloqueio_comunidade(request, "mural")
 
     picos, pico_selecionado, modalidade_ativa = _resolver_pico_e_modalidade(request)
+    janela_ativa = _resolver_janela(request)
     erro = None
 
     if request.method == "POST" and pico_selecionado:
@@ -308,7 +353,7 @@ def mural_bora(request):
         if not autor_nome:
             autor_nome = request.user.get_full_name() or request.user.username
 
-        modalidade_post = request.POST.get("modalidade") or modalidade_ativa
+        modalidade_post = (request.POST.get("modalidade") or modalidade_ativa).strip()
         if modalidade_post not in modalidades_disponiveis_para_pico(pico_selecionado):
             modalidade_post = modalidade_ativa
 
@@ -319,7 +364,7 @@ def mural_bora(request):
         horario_alvo = None
         if horario_raw:
             try:
-                dt_naive = datetime.fromisoformat(horario_raw)
+                dt_naive = timezone.datetime.fromisoformat(horario_raw)
                 horario_alvo = (
                     timezone.make_aware(dt_naive, tz)
                     if timezone.is_naive(dt_naive)
@@ -351,13 +396,19 @@ def mural_bora(request):
                 modalidade=modalidade_post,
                 data_referencia=timezone.localdate(),
             )
-            query = urlencode({"pico": pico_selecionado.id, "modalidade": modalidade_post})
+            query = _montar_query_navegacao(
+                pico_id=pico_selecionado.id,
+                modalidade=modalidade_post,
+                janela=janela_ativa,
+            )
             return redirect(f"{reverse('monitor:mural')}?{query}")
 
     pacote = obter_pacote_previsao(pico_selecionado, modalidade_ativa) if pico_selecionado else None
 
-    postagens_qs = PostagemMural.objects.select_related("pico").prefetch_related("presencas").annotate(
-        total_bora=Count("presencas")
+    postagens_qs = (
+        PostagemMural.objects.select_related("pico")
+        .prefetch_related("presencas")
+        .annotate(total_bora=Count("presencas"))
     )
     if pico_selecionado:
         postagens_qs = postagens_qs.filter(pico=pico_selecionado)
@@ -374,6 +425,7 @@ def mural_bora(request):
         "pacote": pacote,
         "pico_selecionado": pico_selecionado,
         "modalidade_ativa": modalidade_ativa,
+        "janela_ativa": janela_ativa,
         "filtro_todas_modalidades": filtro_todas_modalidades,
         "postagens": list(postagens_qs[:30]),
         "horario_padrao_input": horario_padrao_input,
@@ -401,7 +453,8 @@ def confirmar_bora(request, post_id: int):
 
     pico_id = request.POST.get("pico") or postagem.pico_id
     modalidade = request.POST.get("modalidade") or postagem.modalidade
-    query = urlencode({"pico": pico_id, "modalidade": modalidade})
+    janela = _resolver_janela(request)
+    query = _montar_query_navegacao(pico_id=pico_id, modalidade=modalidade, janela=janela)
     return redirect(f"{reverse('monitor:mural')}?{query}")
 
 
@@ -411,6 +464,7 @@ def feed_tarefas(request):
         return _render_bloqueio_comunidade(request, "feed")
 
     picos, pico_selecionado, modalidade_ativa = _resolver_pico_e_modalidade(request)
+    janela_ativa = _resolver_janela(request)
     pacote = obter_pacote_previsao(pico_selecionado, modalidade_ativa) if pico_selecionado else None
 
     ordem_feed = (request.GET.get("ordem") or "recentes").strip().lower()
@@ -438,10 +492,11 @@ def feed_tarefas(request):
     for c in checkins_qs[:15]:
         autor_label = c.usuario.username if c.usuario else "Comunidade"
         resumo_txt = c.comentario.strip() or f"Registrou nota {c.avaliacao_pico}/5 em {c.pico.nome}."
+        reacoes_lista = list(c.reacoes.all())
         contagem_reacoes = {
-            "foguinho": sum(1 for r in c.reacoes.all() if r.emoji == "foguinho"),
-            "onda": sum(1 for r in c.reacoes.all() if r.emoji == "onda"),
-            "hangloose": sum(1 for r in c.reacoes.all() if r.emoji == "hangloose"),
+            "foguinho": sum(1 for r in reacoes_lista if r.emoji == "foguinho"),
+            "onda": sum(1 for r in reacoes_lista if r.emoji == "onda"),
+            "hangloose": sum(1 for r in reacoes_lista if r.emoji == "hangloose"),
         }
         cidade_uf = ""
         if c.pico.cidade:
@@ -515,6 +570,7 @@ def feed_tarefas(request):
         "pacote": pacote,
         "pico_selecionado": pico_selecionado,
         "modalidade_ativa": modalidade_ativa,
+        "janela_ativa": janela_ativa,
         "ordem_feed": ordem_feed,
         "eventos_feed": eventos_feed[:25],
         "tarefas_itens": tarefas_itens,
@@ -528,6 +584,7 @@ def concluir_tarefa(request, tarefa_id: int):
         return redirect("monitor:feed")
 
     _, pico_selecionado, modalidade_ativa = _resolver_pico_e_modalidade(request)
+    janela_ativa = _resolver_janela(request)
     tarefa = get_object_or_404(Tarefa, pk=tarefa_id, ativo=True)
     usuario = request.user
 
@@ -543,13 +600,13 @@ def concluir_tarefa(request, tarefa_id: int):
     else:
         messages.info(request, f"A tarefa '{tarefa.titulo}' já estava concluída.")
 
-    query = {}
-    if pico_selecionado:
-        query["pico"] = pico_selecionado.id
-    if modalidade_ativa:
-        query["modalidade"] = modalidade_ativa
+    query = _montar_query_navegacao(
+        pico_id=pico_selecionado.id if pico_selecionado else None,
+        modalidade=modalidade_ativa,
+        janela=janela_ativa,
+    )
     destino = reverse("monitor:feed")
-    return redirect(f"{destino}?{urlencode(query)}" if query else destino)
+    return redirect(f"{destino}?{query}" if query else destino)
 
 
 @never_cache
@@ -558,6 +615,7 @@ def rankings_view(request):
         return _render_bloqueio_comunidade(request, "rankings")
 
     picos, pico_selecionado, modalidade_ativa = _resolver_pico_e_modalidade(request)
+    janela_ativa = _resolver_janela(request)
     pacote = obter_pacote_previsao(pico_selecionado, modalidade_ativa) if pico_selecionado else None
 
     periodo = (request.GET.get("periodo") or "geral").strip().lower()
@@ -636,6 +694,7 @@ def rankings_view(request):
         "pacote": pacote,
         "pico_selecionado": pico_selecionado,
         "modalidade_ativa": modalidade_ativa,
+        "janela_ativa": janela_ativa,
         "ranking": ranking_lista,
         "periodo_ativo": periodo,
         "filtro_modalidade_ativa": filtro_modalidade,
@@ -653,9 +712,9 @@ def cron_atualizar_previsoes(request):
         return HttpResponseForbidden("Token inválido.")
 
     try:
-        dias = int(request.GET.get("dias") or 3)
+        dias = int(request.GET.get("dias") or DIAS_ATUALIZACAO_PADRAO)
     except ValueError:
-        dias = 3
+        dias = DIAS_ATUALIZACAO_PADRAO
     dias = max(1, min(dias, 7))
 
     ambiente = (request.GET.get("ambiente") or "").strip().upper()

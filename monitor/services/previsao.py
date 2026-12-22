@@ -36,6 +36,7 @@ HOURLY_MARINE_VARS = ",".join([
     "wave_period",
     "swell_wave_height",
     "swell_wave_period",
+    "swell_wave_peak_period",
     "swell_wave_direction",
     "sea_surface_temperature",
 ])
@@ -102,6 +103,13 @@ def _float_ou_none(valor: Any) -> float | None:
         return num if num == num else None
     except Exception:
         return None
+
+
+def _valor_em_idx(serie: dict[str, list[Any]], campo: str, idx: int) -> Any:
+    valores = serie.get(campo)
+    if not isinstance(valores, list) or idx >= len(valores):
+        return None
+    return valores[idx]
 
 
 def _fator_surf_pico(pico: Pico) -> float:
@@ -237,9 +245,11 @@ def _montar_chave_cache(url: str, params: dict[str, Any]) -> str:
     lat = round(float(params.get("latitude", 0.0)), 2)
     lon = round(float(params.get("longitude", 0.0)), 2)
     dias = params.get("forecast_days", 3)
+    modelos = str(params.get("models", "default")).replace(",", "-")
+    unidade = str(params.get("wind_speed_unit", "default"))
     janela = timezone.localtime(timezone.now()).strftime("%Y%m%d%H")
     tipo = "marine" if "marine" in url else "weather"
-    return f"openmeteo:{tipo}:{lat}:{lon}:d{dias}:{janela}"
+    return f"openmeteo:{tipo}:{lat}:{lon}:d{dias}:m{modelos}:u{unidade}:{janela}"
 
 
 def _buscar_json_com_retry(
@@ -372,12 +382,15 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3) -> int:
             mare_altura = mare.altura_m if mare else None
             mare_tend = mare.tendencia if mare else None
 
-            swell_m_dec = _dec(m_hourly.get("swell_wave_height", [None] * len(tempos))[idx], "0.01")
-            swell_s_dec = _dec(m_hourly.get("swell_wave_period", [None] * len(tempos))[idx], "0.1")
-            swell_dir_val = _int_ou_none(m_hourly.get("swell_wave_direction", [None] * len(tempos))[idx])
-            onda_m_dec = _dec(m_hourly.get("wave_height", [None] * len(tempos))[idx], "0.01")
-            onda_s_dec = _dec(m_hourly.get("wave_period", [None] * len(tempos))[idx], "0.1")
-            temp_agua_dec = _dec(m_hourly.get("sea_surface_temperature", [None] * len(tempos))[idx], "0.1")
+            swell_m_dec = _dec(_valor_em_idx(m_hourly, "swell_wave_height", idx), "0.01")
+            swell_periodo_raw = _valor_em_idx(m_hourly, "swell_wave_peak_period", idx)
+            if swell_periodo_raw is None:
+                swell_periodo_raw = _valor_em_idx(m_hourly, "swell_wave_period", idx)
+            swell_s_dec = _dec(swell_periodo_raw, "0.1")
+            swell_dir_val = _int_ou_none(_valor_em_idx(m_hourly, "swell_wave_direction", idx))
+            onda_m_dec = _dec(_valor_em_idx(m_hourly, "wave_height", idx), "0.01")
+            onda_s_dec = _dec(_valor_em_idx(m_hourly, "wave_period", idx), "0.1")
+            temp_agua_dec = _dec(_valor_em_idx(m_hourly, "sea_surface_temperature", idx), "0.1")
         else:
             mare_altura = None
             mare_tend = None

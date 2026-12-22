@@ -35,6 +35,9 @@ class PortoReferencia(models.Model):
     latitude = models.DecimalField(max_digits=9, decimal_places=6)
     longitude = models.DecimalField(max_digits=9, decimal_places=6)
 
+    class Meta:
+        ordering = ["nome"]
+
     def __str__(self):
         return f"{self.nome} ({self.codigo_chm})"
 
@@ -44,7 +47,9 @@ class ExtremoMare(models.Model):
         ("PREAMAR", "Preamar"),
         ("BAIXAMAR", "Baixa-mar"),
     )
-    porto = models.ForeignKey(PortoReferencia, on_delete=models.CASCADE, related_name="extremos_mare")
+    porto = models.ForeignKey(
+        PortoReferencia, on_delete=models.CASCADE, related_name="extremos_mare"
+    )
     data_hora = models.DateTimeField(db_index=True)
     altura_metros = models.DecimalField(max_digits=4, decimal_places=2)
     tipo = models.CharField(max_length=10, choices=TIPO_CHOICES)
@@ -52,6 +57,9 @@ class ExtremoMare(models.Model):
     class Meta:
         ordering = ["data_hora"]
         unique_together = ("porto", "data_hora")
+        indexes = [
+            models.Index(fields=["porto", "data_hora"]),
+        ]
 
     def __str__(self):
         return f"{self.porto.nome} | {self.tipo}: {self.altura_metros}m ({self.data_hora})"
@@ -78,10 +86,19 @@ class Pico(models.Model):
     tipo_fundo = models.CharField(max_length=10, choices=FUNDO_CHOICES, default="AREIA")
 
     porto_referencia = models.ForeignKey(
-        PortoReferencia, on_delete=models.SET_NULL, null=True, blank=True, related_name="picos"
+        PortoReferencia,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="picos",
     )
     defasagem_minutos = models.IntegerField(default=0)
-    amplitude_media_fallback = models.DecimalField(max_digits=4, decimal_places=2, default=2.00)
+    amplitude_media_fallback = models.DecimalField(
+        max_digits=4, decimal_places=2, default=2.00
+    )
+
+    class Meta:
+        ordering = ["nome"]
 
     def resumo_avaliacao(self):
         agregado = self.checkins.aggregate(
@@ -133,6 +150,12 @@ class PrevisaoHoraria(models.Model):
     class Meta:
         ordering = ["data_hora"]
         unique_together = ("pico", "data_hora")
+        indexes = [
+            models.Index(fields=["pico", "data_hora"]),
+        ]
+
+    def __str__(self):
+        return f"{self.pico.nome} @ {self.data_hora}"
 
 
 class ScoreModalidadeHorario(models.Model):
@@ -159,6 +182,9 @@ class ScoreModalidadeHorario(models.Model):
     class Meta:
         unique_together = ("previsao", "modalidade")
 
+    def __str__(self):
+        return f"{self.previsao_id} | {self.modalidade}: {self.score_numerico} ({self.classificacao})"
+
 
 class CheckIn(models.Model):
     MODALIDADE_CHOICES = ScoreModalidadeHorario.MODALIDADE_CHOICES
@@ -180,13 +206,16 @@ class CheckIn(models.Model):
 
     def clean(self):
         super().clean()
-        if self.pico.ambiente == "LAGOA" and self.modalidade in ["surf", "bodyboard"]:
+        if self.pico_id and self.pico.ambiente == "LAGOA" and self.modalidade in ["surf", "bodyboard"]:
             raise ValidationError(
                 f"A modalidade {self.get_modalidade_display()} não é permitida em ambientes de Lagoa."
             )
 
     class Meta:
         ordering = ["-data_hora_sessao"]
+
+    def __str__(self):
+        return f"CheckIn #{self.pk} - {self.pico.nome} ({self.avaliacao_pico}/5)"
 
 
 class ReacaoCheckIn(models.Model):
@@ -218,6 +247,9 @@ class Tarefa(models.Model):
     categoria = models.CharField(max_length=20, choices=CATEGORIA_CHOICES, default="FREQUENCIA")
     meta_requisito = models.PositiveIntegerField(default=1)
     ativo = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["id"]
 
     def __str__(self):
         return f"{self.titulo} (+{self.pontos_recompensa} pts)"
@@ -275,7 +307,10 @@ class PontuacaoEvento(models.Model):
     tipo_evento = models.CharField(max_length=20, choices=TIPO_CHOICES)
     pontos = models.IntegerField()
     modalidade = models.CharField(
-        max_length=20, choices=ScoreModalidadeHorario.MODALIDADE_CHOICES, null=True, blank=True
+        max_length=20,
+        choices=ScoreModalidadeHorario.MODALIDADE_CHOICES,
+        null=True,
+        blank=True,
     )
     data_referencia = models.DateField(default=timezone.now, db_index=True)
     criado_em = models.DateTimeField(auto_now_add=True)
