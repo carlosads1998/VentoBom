@@ -16,6 +16,8 @@ TendenciaMare = Literal["ENCHENDO", "CHEIA", "VAZANDO", "SECA"]
 PERIODO_M2_HORAS = 12.4206
 # Janela ao redor do horário exato de um extremo para classificar como CHEIA ou SECA
 TOLERANCIA_EXTREMO_MINUTOS = 12
+# Fator multiplicador opcional de amplitude por nome de pico (ex.: {"cumbuco": 1.0})
+FATOR_AMPLITUDE_MARE_POR_PICO: dict[str, float] = {}
 
 
 @dataclass(frozen=True)
@@ -37,12 +39,19 @@ def _garantir_aware(dt: datetime, tz) -> datetime:
     return dt.astimezone(tz)
 
 
+def _fator_amplitude_pico(pico: Pico) -> float:
+    chave = (pico.nome or "").strip().lower()
+    fator = FATOR_AMPLITUDE_MARE_POR_PICO.get(chave, 1.0)
+    return fator if fator > 0 else 1.0
+
+
 def _classificar_tendencia(
     dt_alvo: datetime,
     dt_anterior: datetime,
     altura_anterior: float,
     dt_proximo: datetime,
     altura_proximo: float,
+    nivel_medio_referencia: float | None = None,
 ) -> TendenciaMare:
     dist_anterior_min = abs((dt_alvo - dt_anterior).total_seconds()) / 60.0
     dist_proximo_min = abs((dt_proximo - dt_alvo).total_seconds()) / 60.0
@@ -51,6 +60,11 @@ def _classificar_tendencia(
         return "CHEIA" if altura_anterior >= altura_proximo else "SECA"
     if dist_proximo_min <= TOLERANCIA_EXTREMO_MINUTOS:
         return "CHEIA" if altura_proximo >= altura_anterior else "SECA"
+
+    if math.isclose(altura_anterior, altura_proximo, abs_tol=1e-6):
+        if nivel_medio_referencia is not None:
+            return "CHEIA" if altura_anterior >= nivel_medio_referencia else "SECA"
+        return "CHEIA"
 
     return "ENCHENDO" if altura_proximo > altura_anterior else "VAZANDO"
 
@@ -61,21 +75,24 @@ def _interpolar_cossenoidal(
     h0: float,
     t1: datetime,
     h1: float,
+    fator_amplitude: float = 1.0,
 ) -> LeituraMare:
+    h0_cal = h0 * fator_amplitude
+    h1_cal = h1 * fator_amplitude
     duracao_total = (t1 - t0).total_seconds()
     if duracao_total <= 0:
-        altura = _arredondar_2(h0)
-        return LeituraMare(altura_m=altura, tendencia="CHEIA", fonte="CHM_COSSENO")
+        return LeituraMare(altura_m=_arredondar_2(h0_cal), tendencia="CHEIA", fonte="CHM_COSSENO")
 
-    if math.isclose(h0, h1, abs_tol=1e-6):
-        return LeituraMare(altura_m=_arredondar_2(h0), tendencia="CHEIA", fonte="CHM_COSSENO")
+    if math.isclose(h0_cal, h1_cal, abs_tol=1e-6):
+        return LeituraMare(altura_m=_arredondar_2(h0_cal), tendencia="CHEIA", fonte="CHM_COSSENO")
 
     fracao = max(0.0, min(1.0, (dt_alvo - t0).total_seconds() / duracao_total))
     # Curva cossenoidal suave entre o extremo anterior (fracao=0 -> h0) e próximo (fracao=1 -> h1)
     fator_suave = 0.5 * (1.0 - math.cos(math.pi * fracao))
-    altura_interp = h0 + (h1 - h0) * fator_suave
+    altura_interp = h0_cal + (h1_cal - h0_cal) * fator_suave
 
-    tendencia = _classificar_tendencia(dt_alvo, t0, h0, t1, h1)
+    nivel_medio = (h0_cal + h1_cal) / 2.0
+    tendencia = _classificar_tendencia(dt_alvo, t0, h0_cal, t1, h1_cal, nivel_medio)
     return LeituraMare(
         altura_m=_arredondar_2(altura_interp),
         tendencia=tendencia,
@@ -83,9 +100,13 @@ def _interpolar_cossenoidal(
     )
 
 
-def _calcular_fallback_harmonico(pico: Pico, dt_alvo: datetime) -> LeituraMare:
+def _calcular_fallback_harmonico(
+    pico: Pico,
+    dt_alvo: datetime,
+    fator_amplitude: float = 1.0,
+) -> LeituraMare:
     """Fallback harmônico semidiurno M2 calibrado para referência de maré."""
-    amplitude_pico = max(0.3, float(pico.amplitude_media_fallback or Decimal("2.40")))
+    amplitude_pico = max(0.3, float(pico.amplitude_media_fallback or Decimal("2.40"))) * fator_amplitude
     semi_amplitude = amplitude_pico / 2.0
     # Base ajustada para portos com variação ampla (ex.: Fortaleza)
     nivel_base = 0.25 if amplitude_pico >= 2.0 else 0.65
@@ -136,6 +157,7 @@ def calcular_mare_para_pico(pico: Pico, data_hora: datetime) -> LeituraMare | No
 
     tz = timezone.get_current_timezone()
     dt_local = _garantir_aware(data_hora, tz)
+    fator_amplitude = _fator_amplitude_pico(pico)
 
     if pico.porto_referencia_id:
         deslocamento = timedelta(minutes=pico.defasagem_minutos or 0)
@@ -171,6 +193,6 @@ def calcular_mare_para_pico(pico: Pico, data_hora: datetime) -> LeituraMare | No
         if ext_anterior and ext_proximo:
             t0, h0 = ext_anterior
             t1, h1 = ext_proximo
-            return _interpolar_cossenoidal(dt_local, t0, h0, t1, h1)
+            return _interpolar_cossenoidal(dt_local, t0, h0, t1, h1, fator_amplitude)
 
-    return _calcular_fallback_harmonico(pico, dt_local)
+    return _calcular_fallback_harmonico(pico, dt_local, fator_amplitude)

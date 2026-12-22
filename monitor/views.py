@@ -75,21 +75,28 @@ def _executar_atualizacao_em_background(
     dias: int = DIAS_ATUALIZACAO_PADRAO,
     ambiente: str | None = None,
     pico_id: int | None = None,
+    sem_cache: bool = False,
 ):
     saida = io.StringIO()
     erros = io.StringIO()
     inicio = time.monotonic()
     try:
-        kwargs = {"dias": dias, "stdout": saida, "stderr": erros}
+        kwargs = {
+            "dias": dias,
+            "sem_cache": sem_cache,
+            "stdout": saida,
+            "stderr": erros,
+        }
         if ambiente:
             kwargs["ambiente"] = ambiente
         if pico_id is not None:
             kwargs["pico_id"] = pico_id
         logger.warning(
-            "Iniciando atualizar_previsoes em background: dias=%s ambiente=%s pico_id=%s",
+            "Iniciando atualizar_previsoes em background: dias=%s ambiente=%s pico_id=%s sem_cache=%s",
             dias,
             ambiente,
             pico_id,
+            sem_cache,
         )
         call_command("atualizar_previsoes", **kwargs)
         texto_out = saida.getvalue().strip()
@@ -100,18 +107,20 @@ def _executar_atualizacao_em_background(
             logger.warning("Avisos/erros atualizar_previsoes: %s", texto_err)
         duracao = time.monotonic() - inicio
         logger.warning(
-            "Finalizado atualizar_previsoes em background em %.1fs: dias=%s ambiente=%s pico_id=%s",
+            "Finalizado atualizar_previsoes em background em %.1fs: dias=%s ambiente=%s pico_id=%s sem_cache=%s",
             duracao,
             dias,
             ambiente,
             pico_id,
+            sem_cache,
         )
     except Exception:
         logger.exception(
-            "Erro fatal ao executar atualizar_previsoes em background: dias=%s ambiente=%s pico_id=%s",
+            "Erro fatal ao executar atualizar_previsoes em background: dias=%s ambiente=%s pico_id=%s sem_cache=%s",
             dias,
             ambiente,
             pico_id,
+            sem_cache,
         )
     finally:
         saida.close()
@@ -154,16 +163,21 @@ def _render_bloqueio_comunidade(request, area_ativa: str):
     )
 
 
-def _avaliar_e_concluir_tarefas(usuario):
-    if not usuario:
-        return
-
+def _metricas_engajamento_usuario(usuario) -> tuple[int, int, int]:
     total_checkins = CheckIn.objects.filter(usuario=usuario).count()
     picos_visitados = CheckIn.objects.filter(usuario=usuario).values("pico_id").distinct().count()
     total_mural = (
         PostagemMural.objects.filter(autor=usuario).count()
         + PresencaMural.objects.filter(usuario=usuario).count()
     )
+    return total_checkins, picos_visitados, total_mural
+
+
+def _avaliar_e_concluir_tarefas(usuario, metricas: tuple[int, int, int] | None = None):
+    if not usuario:
+        return
+
+    total_checkins, picos_visitados, total_mural = metricas or _metricas_engajamento_usuario(usuario)
 
     concluidas_ids = set(
         ConclusaoTarefa.objects.filter(usuario=usuario).values_list("tarefa_id", flat=True)
@@ -182,13 +196,14 @@ def _avaliar_e_concluir_tarefas(usuario):
             progresso = total_mural
 
         if progresso >= max(1, tarefa.meta_requisito):
-            ConclusaoTarefa.objects.get_or_create(usuario=usuario, tarefa=tarefa)
-            PontuacaoEvento.objects.create(
-                usuario=usuario,
-                tipo_evento="TAREFA",
-                pontos=tarefa.pontos_recompensa,
-                data_referencia=timezone.localdate(),
-            )
+            _, criada = ConclusaoTarefa.objects.get_or_create(usuario=usuario, tarefa=tarefa)
+            if criada:
+                PontuacaoEvento.objects.create(
+                    usuario=usuario,
+                    tipo_evento="TAREFA",
+                    pontos=tarefa.pontos_recompensa,
+                    data_referencia=timezone.localdate(),
+                )
 
 
 @never_cache
@@ -333,7 +348,7 @@ def reagir_checkin(request, checkin_id: int):
         )
 
     pico_id = request.POST.get("pico") or checkin.pico_id
-    modalidade = request.POST.get("modalidade") or "surf"
+    modalidade = request.POST.get("modalidade") or checkin.modalidade or "surf"
     janela = _resolver_janela(request)
     query = _montar_query_navegacao(pico_id=pico_id, modalidade=modalidade, janela=janela)
     return redirect(f"{reverse('monitor:feed')}?{query}")
@@ -351,7 +366,7 @@ def mural_bora(request):
     if request.method == "POST" and pico_selecionado:
         autor_nome = (request.POST.get("autor_nome") or "").strip()
         if not autor_nome:
-            autor_nome = request.user.get_full_name() or request.user.username
+            autor_nome = (request.user.get_full_name() or "").strip() or request.user.username
 
         modalidade_post = (request.POST.get("modalidade") or modalidade_ativa).strip()
         if modalidade_post not in modalidades_disponiveis_para_pico(pico_selecionado):
@@ -376,9 +391,7 @@ def mural_bora(request):
         if horario_alvo is None:
             horario_alvo = timezone.localtime(timezone.now()).replace(minute=0, second=0, microsecond=0)
 
-        if not autor_nome:
-            erro = "Informe seu nome para publicar no Mural."
-        elif not mensagem:
+        if not mensagem:
             erro = "Escreva uma mensagem curta convidando a galera."
         else:
             PostagemMural.objects.create(
@@ -475,7 +488,8 @@ def feed_tarefas(request):
     cidades = list(Cidade.objects.select_related("estado").order_by("nome"))
 
     usuario_ref = request.user
-    _avaliar_e_concluir_tarefas(usuario_ref)
+    total_checkins_user, picos_user, mural_user = _metricas_engajamento_usuario(usuario_ref)
+    _avaliar_e_concluir_tarefas(usuario_ref, metricas=(total_checkins_user, picos_user, mural_user))
 
     checkins_qs = CheckIn.objects.select_related(
         "pico", "pico__cidade", "pico__cidade__estado", "usuario"
@@ -535,13 +549,6 @@ def feed_tarefas(request):
 
     concluidas_ids = set(
         ConclusaoTarefa.objects.filter(usuario=usuario_ref).values_list("tarefa_id", flat=True)
-    )
-
-    total_checkins_user = CheckIn.objects.filter(usuario=usuario_ref).count()
-    picos_user = CheckIn.objects.filter(usuario=usuario_ref).values("pico_id").distinct().count()
-    mural_user = (
-        PostagemMural.objects.filter(autor=usuario_ref).count()
-        + PresencaMural.objects.filter(usuario=usuario_ref).count()
     )
 
     tarefas_itens = []
@@ -630,15 +637,18 @@ def rankings_view(request):
     hoje = timezone.localdate()
     eventos_qs = PontuacaoEvento.objects.select_related("usuario")
     checkins_qs = CheckIn.objects.select_related("usuario", "pico")
+    tarefas_concluidas_qs = ConclusaoTarefa.objects.all()
 
     if periodo == "quinzenal":
         inicio_data = hoje - timedelta(days=15)
         eventos_qs = eventos_qs.filter(data_referencia__gte=inicio_data)
         checkins_qs = checkins_qs.filter(data_hora_sessao__date__gte=inicio_data)
+        tarefas_concluidas_qs = tarefas_concluidas_qs.filter(concluido_em__date__gte=inicio_data)
     elif periodo == "mes":
         inicio_data = hoje.replace(day=1)
         eventos_qs = eventos_qs.filter(data_referencia__gte=inicio_data)
         checkins_qs = checkins_qs.filter(data_hora_sessao__date__gte=inicio_data)
+        tarefas_concluidas_qs = tarefas_concluidas_qs.filter(concluido_em__date__gte=inicio_data)
 
     if filtro_modalidade != "todas":
         eventos_qs = eventos_qs.filter(modalidade=filtro_modalidade)
@@ -661,7 +671,7 @@ def rankings_view(request):
 
     tarefas_por_usuario = {
         row["usuario_id"]: row["total_tarefas"] or 0
-        for row in ConclusaoTarefa.objects.values("usuario_id").annotate(total_tarefas=Count("id"))
+        for row in tarefas_concluidas_qs.values("usuario_id").annotate(total_tarefas=Count("id"))
         if row["usuario_id"] is not None
     }
 
@@ -705,7 +715,7 @@ def rankings_view(request):
 
 @require_GET
 def cron_atualizar_previsoes(request):
-    token_esperado = os.getenv("CRON_TOKEN", "vento2026").strip()
+    token_esperado = os.getenv("CRON_TOKEN", "").strip()
     token_recebido = (request.GET.get("token") or "").strip()
 
     if not token_esperado or token_recebido != token_esperado:
@@ -729,6 +739,8 @@ def cron_atualizar_previsoes(request):
         except ValueError:
             pico_id = None
 
+    sem_cache = (request.GET.get("sem_cache") or "").strip().lower() in ("1", "true", "yes")
+
     with _CRON_LOCK:
         try:
             em_andamento = bool(cache.get(_CRON_CACHE_KEY))
@@ -749,10 +761,17 @@ def cron_atualizar_previsoes(request):
             cache.set(_CRON_CACHE_KEY, True, timeout=_CRON_CACHE_TTL_S)
         except Exception:
             logger.exception("Erro ao gravar chave de lock do cron no cache")
+            return JsonResponse(
+                {
+                    "status": "erro_lock",
+                    "mensagem": "Não foi possível adquirir o lock de execução no cache.",
+                },
+                status=503,
+            )
 
     thread = threading.Thread(
         target=_executar_atualizacao_em_background,
-        args=(dias, ambiente, pico_id),
+        args=(dias, ambiente, pico_id, sem_cache),
         daemon=True,
     )
     thread.start()

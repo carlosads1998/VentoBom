@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
+import logging
 from statistics import median
 import time
 from typing import Any
@@ -14,12 +15,14 @@ from requests.adapters import HTTPAdapter
 from monitor.models import Pico, PrevisaoHoraria, ScoreModalidadeHorario
 from monitor.services.mare import calcular_mare_para_pico
 
+logger = logging.getLogger(__name__)
+
 WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
 MARINE_URL = "https://marine-api.open-meteo.com/v1/marine"
 
 MODALIDADES_MAR = ("surf", "bodyboard", "kitesurf", "windsurf", "natacao", "sup")
 MODALIDADES_LAGOA = ("kitesurf", "windsurf", "natacao", "sup")
-MODELOS_VENTO = ("best_match",)
+MODELOS_VENTO = ("gfs_seamless",)  # Alternativa para teste: ("gfs_seamless",)
 
 HOURLY_WEATHER_VARS = ",".join([
     "temperature_2m",
@@ -41,16 +44,9 @@ HOURLY_MARINE_VARS = ",".join([
     "sea_surface_temperature",
 ])
 
-# Intervalo base entre requisicoes reais ao Open-Meteo
 INTERVALO_ENTRE_REQUISICOES_S = 2.0
-
-# Timeout (conexao, leitura) em segundos
 REQUEST_TIMEOUT: tuple[float, float] = (10.0, 35.0)
-
-# Cache de respostas em memoria/cache do Django para evitar chamadas repetidas na mesma janela
-CACHE_TTL_SEGUNDOS = 1800  # 30 minutos
-
-# Fator multiplicador opcional para calibrar altura de swell/onda em surf/bodyboard por pico
+CACHE_TTL_SEGUNDOS = 1800
 FATOR_ALTURA_SURF_POR_PICO: dict[str, float] = {}
 
 _SESSION: requests.Session | None = None
@@ -71,6 +67,16 @@ def _obter_sessao() -> requests.Session:
     return _SESSION
 
 
+def _resolver_timezone_nome(tz) -> str:
+    chave = getattr(tz, "key", None)
+    if isinstance(chave, str) and chave.strip():
+        return chave.strip()
+    zone = getattr(tz, "zone", None)
+    if isinstance(zone, str) and zone.strip():
+        return zone.strip()
+    return str(tz)
+
+
 def _dec(valor: Any, casas: str = "0.1") -> Decimal | None:
     if valor is None:
         return None
@@ -78,7 +84,7 @@ def _dec(valor: Any, casas: str = "0.1") -> Decimal | None:
         num = float(valor)
         if num != num:
             return None
-        return Decimal(str(num)).quantize(Decimal(casas), rounding=ROUND_HALF_UP)
+        return Decimal(f"{num:.6f}").quantize(Decimal(casas), rounding=ROUND_HALF_UP)
     except Exception:
         return None
 
@@ -307,9 +313,9 @@ def _extrair_serie_modelo(w_hourly: dict[str, list[Any]], campo: str, modelo: st
     return None
 
 
-def atualizar_previsao_pico(pico: Pico, dias: int = 3) -> int:
+def atualizar_previsao_pico(pico: Pico, dias: int = 3, usar_cache: bool = True) -> int:
     tz = timezone.get_current_timezone()
-    tz_nome = str(tz)
+    tz_nome = _resolver_timezone_nome(tz)
 
     weather_params = {
         "latitude": float(pico.latitude),
@@ -320,7 +326,7 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3) -> int:
         "timezone": tz_nome,
         "forecast_days": dias,
     }
-    weather_data = _buscar_json_com_retry(WEATHER_URL, weather_params)
+    weather_data = _buscar_json_com_retry(WEATHER_URL, weather_params, usar_cache=usar_cache)
     w_hourly = weather_data.get("hourly", {})
     tempos = w_hourly.get("time", [])
 
@@ -333,12 +339,14 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3) -> int:
             "timezone": tz_nome,
             "forecast_days": dias,
         }
-        marine_data = _buscar_json_com_retry(MARINE_URL, marine_params)
+        marine_data = _buscar_json_com_retry(MARINE_URL, marine_params, usar_cache=usar_cache)
         m_hourly = marine_data.get("hourly", {})
 
     modalidades_ativas = MODALIDADES_MAR if pico.ambiente == "MAR" else MODALIDADES_LAGOA
     fator_surf = _fator_surf_pico(pico)
     total_atualizados = 0
+    fontes_mare_vistas: set[str] = set()
+    rajadas_ausentes = 0
 
     for idx, iso_hora in enumerate(tempos):
         dt_naive = datetime.fromisoformat(iso_hora)
@@ -354,6 +362,8 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3) -> int:
         rajada_med = _mediana_ou_none(
             [_extrair_serie_modelo(w_hourly, "wind_gusts_10m", m, idx) for m in MODELOS_VENTO]
         )
+        if rajada_med is None:
+            rajadas_ausentes += 1
         dir_med = _mediana_ou_none(
             [_extrair_serie_modelo(w_hourly, "wind_direction_10m", m, idx) for m in MODELOS_VENTO]
         )
@@ -372,7 +382,8 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3) -> int:
 
         vento_dec = _dec(vento_med if vento_med is not None else 0.0, "0.1") or Decimal("0.0")
         vento_kt = float(vento_dec)
-        rajada_dec = _dec(rajada_med if rajada_med is not None else vento_kt, "0.1") or vento_dec
+        rajada_raw = rajada_med if rajada_med is not None else vento_kt
+        rajada_dec = _dec(max(vento_kt, rajada_raw), "0.1") or vento_dec
         rajada_kt = float(rajada_dec)
         vento_dir = _int_ou_none(dir_med) or 0
         dir_relativa = _classificar_direcao_vento(vento_dir, pico.orientacao_graus)
@@ -381,6 +392,8 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3) -> int:
             mare = calcular_mare_para_pico(pico, dt_local)
             mare_altura = mare.altura_m if mare else None
             mare_tend = mare.tendencia if mare else None
+            if mare and mare.fonte:
+                fontes_mare_vistas.add(mare.fonte)
 
             swell_m_dec = _dec(_valor_em_idx(m_hourly, "swell_wave_height", idx), "0.01")
             swell_periodo_raw = _valor_em_idx(m_hourly, "swell_wave_peak_period", idx)
@@ -457,5 +470,23 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3) -> int:
             )
 
         total_atualizados += 1
+
+    if rajadas_ausentes:
+        logger.warning(
+            "Rajadas ausentes em %d/%d horas para %s (ID %s) com modelos=%s",
+            rajadas_ausentes,
+            len(tempos),
+            pico.nome,
+            pico.pk,
+            ",".join(MODELOS_VENTO),
+        )
+
+    if pico.ambiente == "MAR" and fontes_mare_vistas:
+        logger.info(
+            "Mare atualizada para %s (ID %s) usando fontes: %s",
+            pico.nome,
+            pico.pk,
+            ", ".join(sorted(fontes_mare_vistas)),
+        )
 
     return total_atualizados

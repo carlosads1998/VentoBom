@@ -67,6 +67,12 @@ class Command(BaseCommand):
             default=None,
             help="Limita a quantidade de picos processados na rodada.",
         )
+        parser.add_argument(
+            "--sem-cache",
+            action="store_true",
+            default=False,
+            help="Ignora o cache do Open-Meteo e forca nova consulta na API.",
+        )
 
     def handle(self, *args, **options) -> None:
         dias: int = options["dias"]
@@ -78,6 +84,7 @@ class Command(BaseCommand):
         tentativas: int = options["tentativas"]
         offset: int = options["offset"]
         limite: int | None = options["limite"]
+        usar_cache: bool = not options["sem_cache"]
 
         if dias < 1:
             raise CommandError("O parametro --dias deve ser maior ou igual a 1.")
@@ -123,7 +130,7 @@ class Command(BaseCommand):
 
             for tentativa in range(1, tentativas + 1):
                 try:
-                    qtd = atualizar_previsao_pico(pico, dias=dias)
+                    qtd = atualizar_previsao_pico(pico, dias=dias, usar_cache=usar_cache)
                     total_geral += qtd
                     falhas_seguidas = 0
                     pausa_atual = pausa

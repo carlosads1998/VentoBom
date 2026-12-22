@@ -16,6 +16,7 @@ PRIORIDADE_POR_MODALIDADE: dict[str, list[str]] = {
 
 MODALIDADES_FOCO_SWELL = {"surf", "bodyboard"}
 MAX_HORAS_CONSULTA = 168
+KN_TO_KMH = 1.852
 
 
 def _to_float(valor) -> float | None:
@@ -26,6 +27,12 @@ def _to_float(valor) -> float | None:
     except (TypeError, ValueError):
         return None
     return num if num == num else None
+
+
+def _knots_para_kmh(valor_kt: float | None) -> float | None:
+    if valor_kt is None:
+        return None
+    return round(valor_kt * KN_TO_KMH, 1)
 
 
 def calcular_potencia_onda_kwm(altura_m: float | None, periodo_s: float | None) -> float | None:
@@ -40,6 +47,41 @@ def modalidades_disponiveis_para_pico(pico: Pico) -> list[str]:
     if pico.ambiente == "LAGOA":
         return list(MODALIDADES_LAGOA)
     return list(MODALIDADES_MAR)
+
+
+def _resumo_extremos_mare(horarios: list[dict]) -> dict | None:
+    """Extrai preamar e baixa-mar mais relevantes dentro da janela consultada."""
+    pontos_mare = [
+        (h["data_hora"], h["mare_m"], h["mare_tendencia"])
+        for h in horarios
+        if h.get("mare_m") is not None and h.get("data_hora") is not None
+    ]
+    if not pontos_mare:
+        return None
+
+    preamar_dt, preamar_m, _ = max(pontos_mare, key=lambda item: item[1])
+    baixamar_dt, baixamar_m, _ = min(pontos_mare, key=lambda item: item[1])
+
+    extremos_janela = []
+    for i in range(1, len(pontos_mare) - 1):
+        dt_prev, h_prev, _ = pontos_mare[i - 1]
+        dt_curr, h_curr, tend_curr = pontos_mare[i]
+        dt_next, h_next, _ = pontos_mare[i + 1]
+
+        if h_curr >= h_prev and h_curr >= h_next and (h_curr > h_prev or h_curr > h_next):
+            extremos_janela.append(
+                {"tipo": "PREAMAR", "data_hora": dt_curr, "altura_m": h_curr, "tendencia": tend_curr}
+            )
+        elif h_curr <= h_prev and h_curr <= h_next and (h_curr < h_prev or h_curr < h_next):
+            extremos_janela.append(
+                {"tipo": "BAIXAMAR", "data_hora": dt_curr, "altura_m": h_curr, "tendencia": tend_curr}
+            )
+
+    return {
+        "preamar": {"data_hora": preamar_dt, "altura_m": preamar_m},
+        "baixamar": {"data_hora": baixamar_dt, "altura_m": baixamar_m},
+        "extremos_janela": extremos_janela[:8],
+    }
 
 
 def obter_pacote_previsao(pico: Pico, modalidade: str | None = None) -> dict:
@@ -87,11 +129,18 @@ def obter_pacote_previsao(pico: Pico, modalidade: str | None = None) -> dict:
             )
             fonte_ondulacao = "onda_total"
 
+        vento_kt = _to_float(prev.vento_velocidade_knots)
+        rajada_kt = _to_float(prev.vento_rajada_knots)
+        mare_m = _to_float(prev.mare_altura_m)
+        mare_tendencia = prev.mare_tendencia
+
         horarios.append(
             {
                 "data_hora": timezone.localtime(prev.data_hora),
-                "vento_kt": _to_float(prev.vento_velocidade_knots),
-                "rajada_kt": _to_float(prev.vento_rajada_knots),
+                "vento_kt": vento_kt,
+                "rajada_kt": rajada_kt,
+                "vento_kmh": _knots_para_kmh(vento_kt),
+                "rajada_kmh": _knots_para_kmh(rajada_kt),
                 "vento_dir_graus": prev.vento_direcao_graus,
                 "vento_relativa": prev.direcao_vento_relativa,
                 "temp_ar": _to_float(prev.temperatura_ar),
@@ -110,14 +159,28 @@ def obter_pacote_previsao(pico: Pico, modalidade: str | None = None) -> dict:
                 "potencia_principal_kwm": potencia_principal_kwm,
                 "fonte_ondulacao": fonte_ondulacao,
                 "temp_agua": _to_float(prev.temperatura_agua),
-                "mare_m": _to_float(prev.mare_altura_m),
-                "mare_tendencia": prev.mare_tendencia,
+                "mare_m": mare_m,
+                "mare_tendencia": mare_tendencia,
                 "score": score_obj.score_numerico if score_obj else None,
                 "classificacao": score_obj.classificacao if score_obj else None,
             }
         )
 
+    # Alinha tendência da última hora quando o banco não tiver próximo ponto na janela
+    for i in range(len(horarios) - 1):
+        atual_h = horarios[i]
+        prox_h = horarios[i + 1]
+        if atual_h["mare_m"] is not None and prox_h["mare_m"] is not None:
+            if not atual_h["mare_tendencia"]:
+                delta = prox_h["mare_m"] - atual_h["mare_m"]
+                if abs(delta) < 0.02:
+                    atual_h["mare_tendencia"] = "CHEIA" if atual_h["mare_m"] >= 1.5 else "SECA"
+                else:
+                    atual_h["mare_tendencia"] = "ENCHENDO" if delta > 0 else "VAZANDO"
+
     atual = horarios[0] if horarios else None
+    resumo_mare = _resumo_extremos_mare(horarios) if pico.ambiente == "MAR" else None
+
     ordem_blocos = PRIORIDADE_POR_MODALIDADE.get(mod_ativa, ["vento", "avaliacao", "clima"])
     if pico.ambiente == "LAGOA":
         ordem_blocos = [b for b in ordem_blocos if b not in ("swell", "mare", "onda_total")]
@@ -136,4 +199,7 @@ def obter_pacote_previsao(pico: Pico, modalidade: str | None = None) -> dict:
         "ordem_blocos": ordem_blocos,
         "atual": atual,
         "horarios": horarios,
+        "resumo_mare": resumo_mare,
+        "unidade_vento_padrao": "kmh",
+        "referencia_potencia": "kW/m (não equivale a J)",
     }
