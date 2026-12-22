@@ -9,7 +9,7 @@ on:
       dias:
         description: "Quantidade de dias de previsao"
         required: false
-        default: "3"
+        default: "5"
       ambiente:
         description: "Filtrar por ambiente (MAR, LAGOA ou vazio para todos)"
         required: false
@@ -18,6 +18,10 @@ on:
         description: "ID de um pico especifico (opcional)"
         required: false
         default: ""
+      sem_cache:
+        description: "Forcar coleta sem cache (true/false)"
+        required: false
+        default: "true"
 
 jobs:
   atualizar:
@@ -41,16 +45,23 @@ jobs:
       - name: Rodar atualizar_previsoes no banco de producao
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
           DEBUG: "False"
           PYTHONUNBUFFERED: "1"
         run: |
           python manage.py migrate --noinput
 
-          DIAS="${{ github.event.inputs.dias || '3' }}"
+          DIAS="${{ github.event.inputs.dias || '5' }}"
           AMBIENTE="${{ github.event.inputs.ambiente || '' }}"
           PICO_ID="${{ github.event.inputs.pico_id || '' }}"
+          SEM_CACHE="${{ github.event.inputs.sem_cache || 'true' }}"
 
-          BASE_CMD="python manage.py atualizar_previsoes --dias $DIAS --pausa 2.0 --tentativas 2 --max-falhas-seguidas 0"
+          EXTRA_FLAGS=""
+          if [ "$SEM_CACHE" = "true" ]; then
+            EXTRA_FLAGS="--sem-cache"
+          fi
+
+          BASE_CMD="python manage.py atualizar_previsoes --dias $DIAS --pausa 2.0 --tentativas 2 --max-falhas-seguidas 0 $EXTRA_FLAGS"
 
           if [ -n "$PICO_ID" ]; then
             echo "Executando: $BASE_CMD --pico-id $PICO_ID"
