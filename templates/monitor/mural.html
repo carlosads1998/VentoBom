@@ -263,7 +263,7 @@ body {
 
 @media (min-width: 1280px) {
   .cockpit-grid {
-    grid-template-columns: 260px minmax(0, 1fr) 340px;
+    grid-template-columns: 260px minmax(0, 1fr) 360px;
     gap: 16px;
   }
 
@@ -429,6 +429,10 @@ textarea {
   font-family: inherit;
 }
 
+select[multiple] {
+  min-height: 110px;
+}
+
 select:focus,
 input:focus,
 textarea:focus {
@@ -438,6 +442,60 @@ textarea:focus {
 
 .col-central {
   min-width: 0;
+}
+
+.mural-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.mural-aba {
+  text-decoration: none;
+  color: var(--muted);
+  background: rgba(4, 15, 26, 0.75);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 8px 14px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.mural-aba:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.mural-aba.ativo {
+  color: var(--text);
+  background: rgba(14, 165, 233, 0.22);
+  border-color: rgba(56, 189, 248, 0.62);
+}
+
+.categorias-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.cat-chip {
+  text-decoration: none;
+  color: var(--muted);
+  background: rgba(6, 20, 33, 0.9);
+  border: 1px solid rgba(147, 176, 198, 0.22);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.cat-chip.ativo,
+.cat-chip:hover {
+  color: var(--wind);
+  border-color: var(--border-strong);
+  background: rgba(56, 189, 248, 0.14);
 }
 
 .card-titulo {
@@ -467,6 +525,11 @@ textarea:focus {
   font-weight: 700;
 }
 
+.campo-erro {
+  color: #fca5a5;
+  font-size: 0.76rem;
+}
+
 .btn-primario {
   width: 100%;
   background: rgba(14, 165, 233, 0.24);
@@ -494,6 +557,9 @@ textarea:focus {
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
 }
 
 .btn-bora:hover {
@@ -516,7 +582,7 @@ textarea:focus {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .filtro-link {
@@ -532,6 +598,11 @@ textarea:focus {
   border-radius: 14px;
   padding: 15px 16px;
   margin-bottom: 12px;
+}
+
+.post-item.destaque {
+  border-color: rgba(250, 204, 21, 0.55);
+  box-shadow: 0 0 20px rgba(250, 204, 21, 0.09);
 }
 
 .post-item:last-child {
@@ -556,6 +627,13 @@ textarea:focus {
   color: var(--text);
 }
 
+.badges-grupo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .tag-mod {
   display: inline-block;
   font-size: 0.7rem;
@@ -569,10 +647,47 @@ textarea:focus {
   padding: 2px 9px;
 }
 
+.tag-destaque {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: rgba(250, 204, 21, 0.16);
+  color: var(--warn);
+  border: 1px solid rgba(250, 204, 21, 0.42);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
 .post-msg {
   font-size: 0.93rem;
   line-height: 1.48;
-  margin: 0 0 12px;
+  margin: 0 0 10px;
+}
+
+.trip-titulo {
+  font-size: 1.02rem;
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+
+.trip-meta-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.trip-meta-grid strong {
+  color: var(--text);
+}
+
+.trip-preco {
+  color: #86efac;
+  font-weight: 800;
+  font-size: 0.9rem;
 }
 
 .post-rodape {
@@ -663,6 +778,153 @@ textarea:focus {
   body { padding-bottom: 24px; }
   .bottom-nav { display: none; }
 }
+
+/* Menu dropdown de perfil (avatar + seta) */
+.user-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.user-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(10, 29, 46, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 8px 3px 3px;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.user-menu-btn:hover,
+.user-menu.aberto .user-menu-btn {
+  border-color: var(--border-strong);
+  background: rgba(14, 41, 66, 0.95);
+}
+
+.user-avatar-mini {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  background: rgba(6, 20, 33, 0.95);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.user-avatar-mini svg {
+  width: 18px;
+  height: 18px;
+}
+
+.user-seta {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+
+.user-menu.aberto .user-seta {
+  transform: rotate(180deg);
+  color: var(--wind);
+}
+
+.user-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 168px;
+  background: rgba(6, 20, 33, 0.98);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 80;
+}
+
+.user-menu.aberto .user-dropdown {
+  display: flex;
+}
+
+.user-dropdown a,
+.user-dropdown button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-dropdown a:hover {
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--wind);
+}
+
+.user-dropdown .btn-dropdown-sair {
+  color: #fda4af;
+}
+
+.user-dropdown .btn-dropdown-sair:hover {
+  background: rgba(244, 63, 94, 0.18);
+  color: #fecdd3;
+}
+
+
+.autor-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  vertical-align: middle;
+}
+.autor-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(6, 20, 33, 0.95);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.autor-avatar svg {
+  width: 13px;
+  height: 13px;
+}
+
+
+@media (max-width: 1279px) {
+  .col-esquerda.painel-lateral,
+  .recentes-wrap {
+    display: none !important;
+  }
+  .mural-mob-picos {
+    margin-top: 10px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -706,16 +968,35 @@ textarea:focus {
       </div>
 
       {% if request.user.is_authenticated %}
-        <div class="user-pill">
-          <span class="user-nome">{{ request.user.get_full_name|default:request.user.username }}</span>
-          <form method="post" action="{% url 'monitor:logout' %}" style="margin:0;">
-            {% csrf_token %}
-            {% if pico_selecionado %}
-              <input type="hidden" name="pico" value="{{ pico_selecionado.id }}">
-              <input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">
+        <div class="user-menu" id="user-menu">
+          <button type="button" class="user-menu-btn" id="btn-user-menu" aria-haspopup="true" aria-expanded="false" aria-label="Menu do perfil">
+            {% if request.user.perfil.foto %}
+              <img src="{{ request.user.perfil.foto.url }}" alt="Foto do perfil" class="user-avatar-mini">
+            {% else %}
+              <span class="user-avatar-mini" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21a8 8 0 0 0-16 0"/>
+                  <circle cx="12" cy="8" r="4"/>
+                </svg>
+              </span>
             {% endif %}
-            <button type="submit" class="btn-sair">Sair</button>
-          </form>
+            <svg class="user-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+
+          <div class="user-dropdown" role="menu">
+            <a href="{% url 'monitor:perfil' %}" role="menuitem">Editar perfil</a>
+            <a href="{% url 'monitor:historico' %}" role="menuitem">Histórico</a>
+            <form method="post" action="{% url 'monitor:logout' %}" style="margin:0;">
+              {% csrf_token %}
+              {% if pico_selecionado %}
+                <input type="hidden" name="pico" value="{{ pico_selecionado.id }}">
+                {% if modalidade_ativa %}<input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">{% endif %}
+              {% endif %}
+              <button type="submit" class="btn-dropdown-sair" role="menuitem">Sair</button>
+            </form>
+          </div>
         </div>
       {% endif %}
     </div>
@@ -725,7 +1006,7 @@ textarea:focus {
     <!-- COLUNA ESQUERDA: FILTROS + RECENTES + PICOS -->
     <aside class="col-esquerda painel-lateral" aria-label="Filtros e picos">
       <div class="painel-titulo">
-        <span>Filtros do Cockpit</span>
+        <span>Filtrar Picos</span>
         <span>{{ picos|length }}</span>
       </div>
 
@@ -733,7 +1014,12 @@ textarea:focus {
         {% if janela_ativa %}
           <input type="hidden" name="janela" value="{{ janela_ativa }}">
         {% endif %}
+        <input type="hidden" name="aba" value="{{ aba|default:'bora' }}">
+        {% if categoria_filtro %}
+          <input type="hidden" name="categoria" value="{{ categoria_filtro }}">
+        {% endif %}
         <select name="pico" id="filtro-pico-topo" aria-label="Pico" onchange="this.form.submit()">
+          <option value="" {% if not pico_selecionado %}selected{% endif %}>Todos os picos</option>
           {% for p in picos %}
             <option value="{{ p.id }}" {% if pico_selecionado and p.id == pico_selecionado.id %}selected{% endif %}>
               {{ p.nome }} ({{ p.get_ambiente_display }})
@@ -742,6 +1028,7 @@ textarea:focus {
         </select>
         {% if pacote %}
           <select name="modalidade" aria-label="Modalidade" onchange="this.form.submit()">
+            <option value="" {% if not modalidade_ativa %}selected{% endif %}>Todas as modalidades</option>
             {% for code, label in pacote.modalidades_disponiveis %}
               <option value="{{ code }}" {% if code == modalidade_ativa %}selected{% endif %}>{{ label }}</option>
             {% endfor %}
@@ -765,7 +1052,7 @@ textarea:focus {
 
       <div class="lista-picos" id="lista-picos-mural">
         {% for p in picos %}
-          <a href="{% url 'monitor:mural' %}?pico={{ p.id }}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}"
+          <a href="{% url 'monitor:mural' %}?pico={{ p.id }}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}&aba={{ aba|default:'bora' }}{% if categoria_filtro %}&categoria={{ categoria_filtro }}{% endif %}"
              class="pico-item {% if pico_selecionado and p.id == pico_selecionado.id %}ativo{% endif %}"
              data-ambiente="{{ p.ambiente }}"
              data-pico-id="{{ p.id }}"
@@ -780,137 +1067,311 @@ textarea:focus {
       </div>
     </aside>
 
-    <!-- COLUNA CENTRAL: CHAMADAS ATIVAS -->
-    <main class="col-central card" aria-label="Chamadas ativas no mural">
-      <div class="lista-topo">
-        <div>
-          <h1 class="card-titulo">Chamadas ativas</h1>
-          <p class="card-sub" style="margin-bottom: 0;">
-            {% if pico_selecionado %}{{ pico_selecionado.nome }}{% else %}Todos os picos{% endif %}
-            {% if not filtro_todas_modalidades %} • Modalidade filtrada{% else %} • Todas as modalidades{% endif %}
-          </p>
-        </div>
-
-        {% if pico_selecionado %}
-          {% if filtro_todas_modalidades %}
-            <a class="filtro-link" href="{% url 'monitor:mural' %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}">
-              Filtrar modalidade ativa
-            </a>
-          {% else %}
-            <a class="filtro-link" href="{% url 'monitor:mural' %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}&todas_modalidades=1{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}">
-              Ver todas as modalidades
-            </a>
-          {% endif %}
-        {% endif %}
+    <!-- COLUNA CENTRAL: ABAS BORA HOJE / TRIPS & ANÚNCIOS -->
+    <main class="col-central card" aria-label="Conteúdo do mural">
+      <div class="mural-abas" role="tablist" aria-label="Seções do mural">
+        <a href="{% url 'monitor:mural' %}?aba=bora{% if pico_selecionado %}&pico={{ pico_selecionado.id }}{% endif %}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}"
+           class="mural-aba {% if aba != 'trips' %}ativo{% endif %}">
+          Bora hoje ({{ postagens|length }})
+        </a>
+        <a href="{% url 'monitor:mural' %}?aba=trips{% if pico_selecionado %}&pico={{ pico_selecionado.id }}{% endif %}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}"
+           class="mural-aba {% if aba == 'trips' %}ativo{% endif %}">
+          Trips &amp; Anúncios ({{ anuncios|length }})
+        </a>
       </div>
 
-      {% if postagens %}
-        {% for post in postagens %}
-          <article class="post-item">
-            <div class="post-topo">
-              <div class="post-meta">
-                <strong>{{ post.autor_nome }}</strong> • {{ post.pico.nome }}{% if post.pico.cidade and post.pico.cidade.estado %} ({{ post.pico.cidade.estado.sigla }}){% endif %} • {{ post.horario_alvo|date:"d/m H:i" }}
-              </div>
-              <span class="tag-mod">{{ post.get_modalidade_display }}</span>
-            </div>
-
-            <p class="post-msg">{{ post.mensagem }}</p>
-
-            <div class="post-rodape">
-              <div class="presencas-txt">
-                <strong>{{ post.total_bora }}</strong> {% if post.total_bora == 1 %}pessoa confirmou{% else %}pessoas confirmaram{% endif %}
-                {% with presencas_lista=post.presencas.all %}
-                  {% if presencas_lista %}
-                    —
-                    {% for pr in presencas_lista %}
-                      {{ pr.participante_nome }}{% if not forloop.last %}, {% endif %}
-                    {% endfor %}
-                  {% endif %}
-                {% endwith %}
-              </div>
-
-              <form method="post" action="{% url 'monitor:confirmar_bora' post.id %}" class="bora-form-inline">
-                {% csrf_token %}
-                <input type="hidden" name="pico" value="{{ post.pico_id }}">
-                <input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">
-                <input type="text" name="participante_nome" maxlength="80" placeholder="Seu nome">
-                <button type="submit" class="btn-bora">Bora!</button>
-              </form>
-            </div>
-          </article>
+      {% if messages %}
+        {% for message in messages %}
+          <div class="post-item" style="margin-bottom: 12px; border-color: rgba(34, 197, 94, 0.45);">
+            <div class="post-msg" style="margin-bottom: 0;">{{ message }}</div>
+          </div>
         {% endfor %}
-      {% else %}
-        <div class="card-sub" style="margin-bottom: 0;">
-          Nenhuma chamada publicada para este filtro ainda. Publique a primeira na coluna ao lado.
+      {% endif %}
+
+      {% if aba == 'trips' %}
+        <div class="lista-topo">
+          <div>
+            <h1 class="card-titulo">SurfTrips, Kite Trips &amp; Parceiros</h1>
+            <p class="card-sub" style="margin-bottom: 0;">
+              {% if pico_selecionado %}Roteiros passando por {{ pico_selecionado.nome }}{% else %}Todos os picos do Ceará{% endif %} • Negociação direta com o organizador
+            </p>
+          </div>
         </div>
+
+        {% if categorias_trip %}
+          <div class="categorias-bar">
+            <a href="{% url 'monitor:mural' %}?aba=trips{% if pico_selecionado %}&pico={{ pico_selecionado.id }}{% endif %}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}"
+               class="cat-chip {% if not categoria_filtro %}ativo{% endif %}">
+              Todas
+            </a>
+            {% for codigo, rotulo in categorias_trip %}
+              <a href="{% url 'monitor:mural' %}?aba=trips&categoria={{ codigo }}{% if pico_selecionado %}&pico={{ pico_selecionado.id }}{% endif %}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}"
+                 class="cat-chip {% if categoria_filtro == codigo %}ativo{% endif %}">
+                {{ rotulo }}
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if anuncios %}
+          {% for trip in anuncios %}
+            <article class="post-item {% if trip.destaque %}destaque{% endif %}">
+              <div class="post-topo">
+                <div class="post-meta">
+                  Por <span class="autor-chip">
+                    {% if trip.autor.perfil.foto %}
+                      <img src="{{ trip.autor.perfil.foto.url }}" alt="" class="autor-avatar">
+                    {% else %}
+                      <span class="autor-avatar" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M20 21a8 8 0 0 0-16 0"/>
+                          <circle cx="12" cy="8" r="4"/>
+                        </svg>
+                      </span>
+                    {% endif %}
+                    <strong>{{ trip.autor.perfil.nome_publico|default:trip.autor.username }}</strong>
+                  </span>
+                  {% if trip.cidade_origem %} • Partida: <strong>{{ trip.cidade_origem.nome }}</strong>{% endif %}
+                </div>
+                <div class="badges-grupo">
+                  {% if trip.destaque %}<span class="tag-destaque">Destaque</span>{% endif %}
+                  <span class="tag-mod">{{ trip.get_categoria_display }}</span>
+                </div>
+              </div>
+
+              <h2 class="trip-titulo">{{ trip.titulo }}</h2>
+
+              <div class="trip-meta-grid">
+                {% if trip.data_partida %}
+                  <span>Data: <strong>{{ trip.data_partida|date:"d/m/Y" }}</strong></span>
+                {% endif %}
+                <span>Duração: <strong>{{ trip.duracao_dias }} {% if trip.duracao_dias == 1 %}dia{% else %}dias{% endif %}</strong></span>
+                {% if trip.vagas_disponiveis is not None %}
+                  <span>Vagas: <strong>{{ trip.vagas_disponiveis }}</strong></span>
+                {% endif %}
+                {% if trip.preco_estimado is not None %}
+                  <span class="trip-preco">A partir de R$ {{ trip.preco_estimado }}</span>
+                {% endif %}
+              </div>
+
+              {% if trip.inclusos_lista %}
+                <div class="badges-grupo" style="margin-bottom: 10px;">
+                  {% for item in trip.inclusos_lista %}
+                    <span class="tag-mod">{{ item }}</span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              {% if trip.estadia_resumo %}
+                <p class="post-msg"><strong>Estadia / logística:</strong> {{ trip.estadia_resumo }}</p>
+              {% endif %}
+
+              <div class="post-rodape">
+                <div class="presencas-txt">
+                  {% with rotas=trip.picos_rota.all %}
+                    {% if rotas %}
+                      Rota:
+                      {% for rp in rotas %}
+                        {{ rp.nome }}{% if not forloop.last %} → {% endif %}
+                      {% endfor %}
+                    {% else %}
+                      Rota livre / sob consulta
+                    {% endif %}
+                  {% endwith %}
+                </div>
+
+                {% if trip.contato_link %}
+                  <a href="{{ trip.contato_link }}" target="_blank" rel="noopener noreferrer" class="btn-bora">
+                    {{ trip.contato_rotulo }}
+                  </a>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        {% else %}
+          <div class="card-sub" style="margin-bottom: 0;">
+            Nenhum anúncio ativo para este filtro ainda. Publique uma trip ou parceiro na coluna ao lado.
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="lista-topo">
+          <div>
+            <h1 class="card-titulo">Chamadas ativas</h1>
+            <p class="card-sub" style="margin-bottom: 0;">
+              {% if pico_selecionado %}{{ pico_selecionado.nome }}{% else %}Todos os picos{% endif %}
+              {% if not filtro_todas_modalidades %} • Modalidade filtrada{% else %} • Todas as modalidades{% endif %}
+            </p>
+          </div>
+
+          {% if pico_selecionado %}
+            {% if filtro_todas_modalidades %}
+              <a class="filtro-link" href="{% url 'monitor:mural' %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}&aba=bora">
+                Filtrar modalidade ativa
+              </a>
+            {% else %}
+              <a class="filtro-link" href="{% url 'monitor:mural' %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}&todas_modalidades=1{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}&aba=bora">
+                Ver todas as modalidades
+              </a>
+            {% endif %}
+          {% endif %}
+        </div>
+
+        {% if postagens %}
+          {% for post in postagens %}
+            <article class="post-item">
+              <div class="post-topo">
+                <div class="post-meta">
+                  <span class="autor-chip">
+                    {% if post.autor and post.autor.perfil.foto %}
+                      <img src="{{ post.autor.perfil.foto.url }}" alt="" class="autor-avatar">
+                    {% else %}
+                      <span class="autor-avatar" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M20 21a8 8 0 0 0-16 0"/>
+                          <circle cx="12" cy="8" r="4"/>
+                        </svg>
+                      </span>
+                    {% endif %}
+                    <strong>{{ post.autor_nome }}</strong>
+                  </span> • {{ post.pico.nome }}{% if post.pico.cidade and post.pico.cidade.estado %} ({{ post.pico.cidade.estado.sigla }}){% endif %} • {{ post.horario_alvo|date:"d/m H:i" }}
+                </div>
+                <span class="tag-mod">{{ post.get_modalidade_display }}</span>
+              </div>
+
+              <p class="post-msg">{{ post.mensagem }}</p>
+
+              <div class="post-rodape">
+                <div class="presencas-txt">
+                  <strong>{{ post.total_bora }}</strong> {% if post.total_bora == 1 %}pessoa confirmou{% else %}pessoas confirmaram{% endif %}
+                  {% with presencas_lista=post.presencas.all %}
+                    {% if presencas_lista %}
+                      —
+                      {% for pr in presencas_lista %}
+                        {{ pr.participante_nome }}{% if not forloop.last %}, {% endif %}
+                      {% endfor %}
+                    {% endif %}
+                  {% endwith %}
+                </div>
+
+                <form method="post" action="{% url 'monitor:confirmar_bora' post.id %}" class="bora-form-inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="pico" value="{{ post.pico_id }}">
+                  <input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">
+                  <input type="text" name="participante_nome" maxlength="80" placeholder="Seu nome">
+                  <button type="submit" class="btn-bora">Bora!</button>
+                </form>
+              </div>
+            </article>
+          {% endfor %}
+        {% else %}
+          <div class="card-sub" style="margin-bottom: 0;">
+            Nenhuma chamada publicada para este filtro ainda. Publique a primeira na coluna ao lado.
+          </div>
+        {% endif %}
       {% endif %}
     </main>
 
-    <!-- COLUNA DIREITA: FORMULÁRIO STICKY -->
-    <aside class="col-direita card" aria-label="Criar chamada Bora">
-      <h2 class="card-titulo">Chamar a galera ("Bora?")</h2>
-      <p class="card-sub">Escolha estado, pico, modalidade e horário para combinar a sessão.</p>
+    <!-- COLUNA DIREITA: FORMULÁRIO STICKY (BORA OU ANÚNCIO TRIP) -->
+    <aside class="col-direita card" aria-label="Publicar no mural">
+      {% if aba == 'trips' %}
+        <h2 class="card-titulo">Anunciar Trip / Parceiro</h2>
+        <p class="card-sub">Informe partida, picos no caminho, duração, estadia e contato.</p>
 
-      {% if erro %}
-        <div class="erro-box">{{ erro }}</div>
-      {% endif %}
+        {% if erro %}
+          <div class="erro-box">{{ erro }}</div>
+        {% endif %}
 
-      <form method="post" id="form-publicar-mural">
-        {% csrf_token %}
+        <form method="post" id="form-publicar-trip">
+          {% csrf_token %}
+          <input type="hidden" name="form_tipo" value="anuncio_trip">
+          <input type="hidden" name="aba" value="trips">
+          {% if pico_selecionado %}
+            <input type="hidden" name="pico" value="{{ pico_selecionado.id }}">
+          {% endif %}
+          <input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">
+          {% if janela_ativa %}
+            <input type="hidden" name="janela" value="{{ janela_ativa }}">
+          {% endif %}
 
-        <div class="campo-grupo">
-          <label for="id_estado_mural">Estado</label>
-          <select id="id_estado_mural" name="estado">
-            <option value="">Todos os estados</option>
-          </select>
-        </div>
+          {% for field in form_trip %}
+            <div class="campo-grupo">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}
+                <span class="campo-erro">{{ field.errors|striptags }}</span>
+              {% endif %}
+            </div>
+          {% endfor %}
 
-        <div class="campo-grupo">
-          <label for="id_pico_mural">Pico</label>
-          <select id="id_pico_mural" name="pico" required>
-            {% for p in picos %}
-              <option
-                value="{{ p.id }}"
-                data-estado="{% if p.cidade and p.cidade.estado %}{{ p.cidade.estado.sigla }}{% endif %}"
-                data-ambiente="{{ p.ambiente }}"
-                {% if pico_selecionado and p.id == pico_selecionado.id %}selected{% endif %}
-              >
-                {{ p.nome }} ({{ p.get_ambiente_display }}){% if p.cidade and p.cidade.estado %} — {{ p.cidade.estado.sigla }}{% endif %}
-              </option>
-            {% endfor %}
-          </select>
-        </div>
+          <button type="submit" class="btn-primario">Publicar anúncio</button>
+        </form>
+      {% else %}
+        <h2 class="card-titulo">Chamar a galera ("Bora?")</h2>
+        <p class="card-sub">Escolha estado, pico, modalidade e horário para combinar a sessão.</p>
 
-        <div class="campo-grupo">
-          <label for="id_autor_nome">Seu nome</label>
-          <input type="text" id="id_autor_nome" name="autor_nome" maxlength="80" placeholder="Ex.: Carlos" required>
-        </div>
+        {% if erro %}
+          <div class="erro-box">{{ erro }}</div>
+        {% endif %}
 
-        <div class="campo-grupo">
-          <label for="id_modalidade">Modalidade</label>
-          <select id="id_modalidade" name="modalidade">
-            {% if pacote %}
-              {% for code, label in pacote.modalidades_disponiveis %}
-                <option value="{{ code }}" {% if code == modalidade_ativa %}selected{% endif %}>
-                  {{ label }}
+        <form method="post" id="form-publicar-mural">
+          {% csrf_token %}
+          <input type="hidden" name="form_tipo" value="bora">
+          <input type="hidden" name="aba" value="bora">
+
+          <div class="campo-grupo">
+            <label for="id_estado_mural">Estado</label>
+            <select id="id_estado_mural" name="estado">
+              <option value="">Todos os estados</option>
+            </select>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="id_pico_mural">Pico</label>
+            <select id="id_pico_mural" name="pico" required>
+              {% for p in picos %}
+                <option
+                  value="{{ p.id }}"
+                  data-estado="{% if p.cidade and p.cidade.estado %}{{ p.cidade.estado.sigla }}{% endif %}"
+                  data-ambiente="{{ p.ambiente }}"
+                  {% if pico_selecionado and p.id == pico_selecionado.id %}selected{% endif %}
+                >
+                  {{ p.nome }} ({{ p.get_ambiente_display }}){% if p.cidade and p.cidade.estado %} — {{ p.cidade.estado.sigla }}{% endif %}
                 </option>
               {% endfor %}
-            {% endif %}
-          </select>
-        </div>
+            </select>
+          </div>
 
-        <div class="campo-grupo">
-          <label for="id_horario_alvo">Horário da sessão</label>
-          <input type="datetime-local" id="id_horario_alvo" name="horario_alvo" value="{{ horario_padrao_input }}" required>
-        </div>
+          <div class="campo-grupo">
+            <label for="id_autor_nome">Seu nome</label>
+            <input type="text" id="id_autor_nome" name="autor_nome" maxlength="80" placeholder="Ex.: Carlos" required>
+          </div>
 
-        <div class="campo-grupo">
-          <label for="id_mensagem">Recado</label>
-          <textarea id="id_mensagem" name="mensagem" rows="3" maxlength="280" placeholder="Ex.: Maré subindo e boa condição no pico, bora cair?" required></textarea>
-        </div>
+          <div class="campo-grupo">
+            <label for="id_modalidade">Modalidade</label>
+            <select id="id_modalidade" name="modalidade">
+              {% if pacote %}
+                {% for code, label in pacote.modalidades_disponiveis %}
+                  <option value="{{ code }}" {% if code == modalidade_ativa %}selected{% endif %}>
+                    {{ label }}
+                  </option>
+                {% endfor %}
+              {% endif %}
+            </select>
+          </div>
 
-        <button type="submit" class="btn-primario">Publicar "Bora?"</button>
-      </form>
+          <div class="campo-grupo">
+            <label for="id_horario_alvo">Horário da sessão</label>
+            <input type="datetime-local" id="id_horario_alvo" name="horario_alvo" value="{{ horario_padrao_input }}" required>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="id_mensagem">Recado</label>
+            <textarea id="id_mensagem" name="mensagem" rows="3" maxlength="280" placeholder="Ex.: Maré subindo e boa condição no pico, bora cair?" required></textarea>
+          </div>
+
+          <button type="submit" class="btn-primario">Publicar "Bora?"</button>
+        </form>
+      {% endif %}
     </aside>
   </div>
 </div>
@@ -1002,11 +1463,13 @@ textarea:focus {
     }
     const modAtual = "{{ modalidade_ativa|default:'surf'|escapejs }}";
     const janelaAtual = "{{ janela_ativa|default:'24h'|escapejs }}";
+    const abaAtual = "{{ aba|default:'bora'|escapejs }}";
     box.innerHTML = recentes.map(item => {
       const params = new URLSearchParams({
         pico: item.id,
         modalidade: modAtual || item.modalidade || "surf",
-        janela: janelaAtual
+        janela: janelaAtual,
+        aba: abaAtual
       });
       return `<a href="{% url 'monitor:mural' %}?${params.toString()}" class="recente-chip">${item.nome}</a>`;
     }).join("");
@@ -1031,7 +1494,40 @@ textarea:focus {
   }
   renderizarRecentes();
 
-  // Cascata Estado -> Pico -> Modalidade no formulário da direita
+  // Busca rápida no select múltiplo de PICOS ROTA
+  const selectPicosRota = document.getElementById("id_picos_rota");
+  if (selectPicosRota && !document.getElementById("busca-picos-rota")) {
+    const wrapRota = document.createElement("div");
+    wrapRota.style.marginBottom = "6px";
+
+    const inputRota = document.createElement("input");
+    inputRota.type = "search";
+    inputRota.id = "busca-picos-rota";
+    inputRota.placeholder = "Buscar pico ou cidade (ex.: Taíba, Preá)...";
+    inputRota.autocomplete = "off";
+
+    const dicaRota = document.createElement("div");
+    dicaRota.style.fontSize = "0.72rem";
+    dicaRota.style.color = "var(--muted)";
+    dicaRota.style.marginTop = "4px";
+    dicaRota.textContent = "Mantém os picos já selecionados visíveis ao filtrar.";
+
+    wrapRota.appendChild(inputRota);
+    wrapRota.appendChild(dicaRota);
+    selectPicosRota.parentNode.insertBefore(wrapRota, selectPicosRota);
+
+    const norm = (s) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    inputRota.addEventListener("input", () => {
+      const q = norm(inputRota.value);
+      Array.from(selectPicosRota.options).forEach((opt) => {
+        const ok = !q || norm(opt.textContent).includes(q) || opt.selected;
+        opt.hidden = !ok;
+        opt.style.display = ok ? "" : "none";
+      });
+    });
+  }
+
+  // Cascata Estado -> Pico -> Modalidade no formulário da direita (aba Bora)
   const estadoSelect = document.getElementById("id_estado_mural");
   const picoSelect = document.getElementById("id_pico_mural");
   const modalidadeSelect = document.getElementById("id_modalidade");
@@ -1110,7 +1606,37 @@ textarea:focus {
   });
 
   filtrarPicosPorEstado(true);
+
 })();
 </script>
+
+<script>
+(function() {
+  const menu = document.getElementById("user-menu");
+  const btn = document.getElementById("btn-user-menu");
+  if (!menu || !btn) return;
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const aberto = menu.classList.toggle("aberto");
+    btn.setAttribute("aria-expanded", aberto ? "true" : "false");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!menu.contains(e.target)) {
+      menu.classList.remove("aberto");
+      btn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      menu.classList.remove("aberto");
+      btn.setAttribute("aria-expanded", "false");
+    }
+  });
+})();
+</script>
+
 </body>
 </html>

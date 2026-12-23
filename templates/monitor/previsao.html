@@ -434,6 +434,12 @@ button.btn-toggle { width: auto; padding: 9px 14px; }
   box-shadow: var(--glow);
 }
 
+.card-vazio {
+  padding: 20px 18px;
+  line-height: 1.5;
+  color: #cfe6f7;
+}
+
 .card-condicao { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .card-condicao-esq { display: flex; align-items: center; gap: 12px; position: relative; z-index: 2; }
 
@@ -793,36 +799,311 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   body { padding-bottom: 24px; }
   .bottom-nav { display: none; }
 }
+
+/* Menu dropdown de perfil (avatar + seta) */
+.user-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.user-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(10, 29, 46, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 8px 3px 3px;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.user-menu-btn:hover,
+.user-menu.aberto .user-menu-btn {
+  border-color: var(--border-strong);
+  background: rgba(14, 41, 66, 0.95);
+}
+
+.user-avatar-mini {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  background: rgba(6, 20, 33, 0.95);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.user-avatar-mini svg {
+  width: 18px;
+  height: 18px;
+}
+
+.user-seta {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+
+.user-menu.aberto .user-seta {
+  transform: rotate(180deg);
+  color: var(--wind);
+}
+
+.user-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 168px;
+  background: rgba(6, 20, 33, 0.98);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 80;
+}
+
+.user-menu.aberto .user-dropdown {
+  display: flex;
+}
+
+.user-dropdown a,
+.user-dropdown button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-dropdown a:hover {
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--wind);
+}
+
+.user-dropdown .btn-dropdown-sair {
+  color: #fda4af;
+}
+
+.user-dropdown .btn-dropdown-sair:hover {
+  background: rgba(244, 63, 94, 0.18);
+  color: #fecdd3;
+}
+
+
+.mob-pico-selector {
+  display: none;
+}
+.mob-filtros-toggle {
+  display: none;
+}
+@media (max-width: 1279px) {
+  .cockpit-shell { padding: 10px 12px 20px; }
+  .topbar { gap: 8px; padding-bottom: 10px; margin-bottom: 10px; }
+  .brand-logo { width: 38px; height: 38px; }
+  .brand-name { font-size: 1.2rem; }
+  .brand-tag { display: none; }
+  .topbar-right { width: 100%; justify-content: space-between; }
+
+  .mob-pico-selector {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .mob-pico-select {
+    width: 100%;
+    background: rgba(8, 27, 44, 0.95);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+  .mob-filtros-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(14, 165, 233, 0.18);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .col-esquerda.painel-lateral {
+    display: none;
+    margin-bottom: 10px;
+  }
+  .col-esquerda.painel-lateral.mob-aberto {
+    display: block;
+  }
+  .lista-picos { max-height: 190px; }
+
+  .ambiente-tabs {
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .ambiente-tabs::-webkit-scrollbar { display: none; }
+  .amb-btn { flex: 0 0 auto; padding: 7px 14px; font-size: 0.78rem; }
+
+  .cards-atuais {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .card { padding: 11px 10px; border-radius: 14px; }
+  .card-condicao { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .card-condicao-esq { gap: 8px; }
+  .card-icone-box { width: 32px; height: 32px; font-size: 0.95rem; }
+  .card-valor { font-size: 1.15rem; }
+  .card-detalhe { font-size: 0.7rem; }
+  .bussola-box { display: none; }
+
+  .cockpit-grid { display: flex; flex-direction: column; gap: 10px; }
+  .col-esquerda { order: 1; width: 100%; }
+  .col-central { order: 2; width: 100%; }
+  .col-direita { order: 3; width: 100%; position: static; }
+
+  #mapa-pico { height: 175px; }
+}
+
+
+@media (max-width: 1279px) {
+  .sync-readout:not(.ativo-cursor) {
+    display: none;
+  }
+}
+
+
+@media (max-width: 1279px) {
+  .cards-atuais .card-condicao {
+    position: relative;
+    padding-top: 26px;
+  }
+  .cards-atuais .badge-foco {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    margin-left: 0;
+    font-size: 0.58rem;
+    padding: 2px 6px;
+  }
+  .cards-atuais .card-condicao-esq {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+  }
+  .cards-atuais .card-valor {
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+  .cards-atuais .card-detalhe {
+    font-size: 0.68rem;
+    line-height: 1.25;
+  }
+}
+
+
+.mob-pico-wrap { position: relative; margin-bottom: 10px; }
+.mob-pico-trigger {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: rgba(8, 27, 44, 0.95); color: var(--text); border: 1px solid var(--border-strong);
+  border-radius: 12px; padding: 10px 12px; font-size: 0.86rem; font-weight: 700; cursor: pointer; text-align: left;
+}
+.mob-pico-trigger svg { width: 16px; height: 16px; color: var(--muted); flex-shrink: 0; }
+.mob-pico-submenu {
+  display: none; margin-top: 8px; padding: 12px;
+  background: rgba(6, 20, 33, 0.99); border: 1px solid var(--border-strong);
+  border-radius: 14px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55); position: relative; z-index: 95;
+}
+.mob-pico-submenu.aberto { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.campo-mob label {
+  display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--muted); font-weight: 700; margin-bottom: 4px;
+}
+@media (min-width: 1280px) { .mob-pico-wrap { display: none; } }
+
+
+@media (max-width: 1279px) {
+  .cards-atuais .onda-curva-bg {
+    display: none;
+  }
+  .cards-atuais .card {
+    background: linear-gradient(180deg, rgba(10, 31, 50, 0.96) 0%, rgba(6, 20, 33, 0.98) 100%);
+    border-color: rgba(56, 189, 248, 0.26);
+  }
+  .cards-atuais .card-icone-box {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.28);
+  }
+}
+
 </style>
 </head>
 <body>
 <div class="cockpit-shell">
-  {% if pacote %}
+  {% if picos %}
     <header class="topbar">
       <div class="topbar-main">
-        <a href="?" class="brand-link">
+        <a href="{% url 'monitor:previsao' %}" class="brand-link">
           <img src="{% static 'img/logo.jpeg' %}" alt="SwellNow" class="brand-logo">
           <div>
             <div class="brand-name">SwellNow</div>
             <div class="brand-tag">
-              <span>
-                {{ pacote.pico.nome }} • {{ pacote.pico.get_ambiente_display }}
-                {% if pacote.pico.cidade %}({{ pacote.pico.cidade.nome }}, {{ pacote.pico.cidade.estado.sigla }}){% endif %}
-              </span>
+              {% if pacote and pacote.pico %}
+                <span>
+                  {{ pacote.pico.nome }} • {{ pacote.pico.get_ambiente_display }}
+                  {% if pacote.pico.cidade %}({{ pacote.pico.cidade.nome }}, {{ pacote.pico.cidade.estado.sigla }}){% endif %}
+                </span>
+              {% else %}
+                <span>Selecione estado, cidade e pico</span>
+              {% endif %}
             </div>
           </div>
         </a>
 
         <nav class="desktop-nav" aria-label="Navegação principal">
-          <a href="?{% if query_nav %}{{ query_nav }}{% endif %}" class="ativo">Previsão</a>
-          <a href="{% url 'monitor:mural' %}?pico={{ pacote.pico.id }}&modalidade={{ modalidade_ativa }}&janela={{ janela_ativa }}">Mural</a>
-          <a href="{% url 'monitor:feed' %}?pico={{ pacote.pico.id }}&modalidade={{ modalidade_ativa }}&janela={{ janela_ativa }}">Feed</a>
-          <a href="{% url 'monitor:rankings' %}?pico={{ pacote.pico.id }}&modalidade={{ modalidade_ativa }}&janela={{ janela_ativa }}">Rankings</a>
+          <a href="{% url 'monitor:previsao' %}{% if pacote and pacote.pico %}?pico={{ pacote.pico.id }}&modalidade={{ modalidade_ativa }}&janela={{ janela_ativa }}{% endif %}" class="ativo">Previsão</a>
+          <a href="{% url 'monitor:mural' %}{% if pacote and pacote.pico %}?pico={{ pacote.pico.id }}&modalidade={{ modalidade_ativa }}&janela={{ janela_ativa }}{% endif %}">Mural</a>
+          <a href="{% url 'monitor:feed' %}{% if pacote and pacote.pico %}?pico={{ pacote.pico.id }}&modalidade={{ modalidade_ativa }}&janela={{ janela_ativa }}{% endif %}">Feed</a>
+          <a href="{% url 'monitor:rankings' %}{% if pacote and pacote.pico %}?pico={{ pacote.pico.id }}&modalidade={{ modalidade_ativa }}&janela={{ janela_ativa }}{% endif %}">Rankings</a>
         </nav>
       </div>
 
       <div class="topbar-right">
-        <span class="pill-nota">★ {{ pacote.resumo_avaliacao.media }} ({{ pacote.resumo_avaliacao.total }})</span>
+        {% if pacote %}
+          <span class="pill-nota">★ {{ pacote.resumo_avaliacao.media }} ({{ pacote.resumo_avaliacao.total }})</span>
+        {% endif %}
         <div class="status-acoes">
           <span class="pill-status"><span class="ponto-verde"></span>Atualizado</span>
           <button type="button" class="btn-refresh" id="btn-atualizar-pagina" title="Atualizar" aria-label="Atualizar">
@@ -834,20 +1115,61 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
         </div>
 
         {% if request.user.is_authenticated %}
-          <div class="user-pill">
-            <span class="user-nome">{{ request.user.get_full_name|default:request.user.username }}</span>
+          <div class="user-menu" id="user-menu">
+          <button type="button" class="user-menu-btn" id="btn-user-menu" aria-haspopup="true" aria-expanded="false" aria-label="Menu do perfil">
+            {% if request.user.perfil.foto %}
+              <img src="{{ request.user.perfil.foto.url }}" alt="Foto do perfil" class="user-avatar-mini">
+            {% else %}
+              <span class="user-avatar-mini" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21a8 8 0 0 0-16 0"/>
+                  <circle cx="12" cy="8" r="4"/>
+                </svg>
+              </span>
+            {% endif %}
+            <svg class="user-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+
+          <div class="user-dropdown" role="menu">
+            <a href="{% url 'monitor:perfil' %}" role="menuitem">Editar perfil</a>
+            <a href="{% url 'monitor:historico' %}" role="menuitem">Histórico</a>
             <form method="post" action="{% url 'monitor:logout' %}" style="margin:0;">
               {% csrf_token %}
-              <input type="hidden" name="pico" value="{{ pacote.pico.id }}">
-              <input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">
-              <input type="hidden" name="janela" value="{{ janela_ativa }}">
-              <button type="submit" class="btn-sair">Sair</button>
+              {% if pico_selecionado %}
+                <input type="hidden" name="pico" value="{{ pico_selecionado.id }}">
+                {% if modalidade_ativa %}<input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">{% endif %}
+              {% endif %}
+              <button type="submit" class="btn-dropdown-sair" role="menuitem">Sair</button>
             </form>
           </div>
+        </div>
         {% endif %}
       </div>
     </header>
 
+    <div class="mob-pico-wrap">
+      <div class="mob-pico-selector">
+        <button type="button" class="mob-pico-trigger" id="btn-mob-pico-menu" aria-expanded="false" aria-controls="mob-pico-submenu">
+          <span>{% if pacote and pacote.pico %}{{ pacote.pico.nome }}{% if pacote.pico.cidade %}, {{ pacote.pico.cidade.nome }} • {{ pacote.pico.cidade.estado.sigla }}{% endif %}{% else %}Selecionar pico{% endif %}</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <button type="button" class="mob-filtros-toggle" id="btn-mob-filtros" aria-expanded="false">Filtros</button>
+      </div>
+      <div class="mob-pico-submenu" id="mob-pico-submenu" role="region" aria-label="Selecionar estado, cidade e pico">
+        <div class="campo-mob"><label for="mob-sel-estado">Estado</label><select id="mob-sel-estado"><option value="">Todos os estados</option></select></div>
+        <div class="campo-mob"><label for="mob-sel-cidade">Cidade</label><select id="mob-sel-cidade"><option value="">Todas as cidades</option></select></div>
+        <div class="campo-mob"><label for="mob-sel-pico">Pico</label><select id="mob-sel-pico"><option value="">Selecione o pico</option>{% for p in picos %}<option value="{{ p.id }}" data-estado="{% if p.cidade and p.cidade.estado %}{{ p.cidade.estado.sigla }}{% endif %}" data-cidade="{% if p.cidade %}{{ p.cidade.id }}{% endif %}" data-cidade-nome="{% if p.cidade %}{{ p.cidade.nome }}{% endif %}" {% if pacote and pacote.pico and p.id == pacote.pico.id %}selected{% endif %}>{{ p.nome }} ({{ p.get_ambiente_display }})</option>{% endfor %}</select></div>
+        <div class="recentes-wrap hidden" id="mob-recentes-wrap">
+          <div class="recentes-titulo" style="display:flex;align-items:center;justify-content:space-between;">
+            <span>Últimos 3 picos</span>
+            <button type="button" id="btn-mob-limpar-recentes" style="background:none;border:none;color:var(--wind);font-size:0.68rem;font-weight:700;cursor:pointer;padding:0;">Limpar</button>
+          </div>
+          <div class="recentes-lista" id="mob-recentes-lista"></div>
+        </div>
+      </div>
+    </div>
     <div class="cockpit-grid">
       <aside class="col-esquerda painel-lateral" aria-label="Lista de picos">
         <div class="painel-titulo">
@@ -856,28 +1178,39 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
         </div>
 
         <form method="get" id="form-filtros" class="filtros-compactos">
-          <input type="hidden" name="janela" id="input-janela-hidden" value="{{ janela_ativa }}">
+          <input type="hidden" name="janela" id="input-janela-hidden" value="{{ janela_ativa|default:'24h' }}">
           <select id="filtro-estado" aria-label="Estado">
-            <option value="">Todos os estados</option>
+            <option value="">Selecione o estado</option>
           </select>
           <select id="filtro-cidade" aria-label="Cidade">
-            <option value="">Todas as cidades</option>
+            <option value="">Selecione a cidade</option>
           </select>
-          <select name="pico" id="filtro-pico" aria-label="Pico" onchange="this.form.submit()">
+          <select name="pico" id="filtro-pico" aria-label="Pico" onchange="if (this.value) this.form.submit();">
+            <option value="" {% if not pacote or not pacote.pico %}selected{% endif %}>Selecione o pico</option>
             {% for p in picos %}
               <option value="{{ p.id }}"
                 data-estado="{% if p.cidade and p.cidade.estado %}{{ p.cidade.estado.sigla }}{% endif %}"
                 data-cidade="{% if p.cidade %}{{ p.cidade.id }}{% endif %}"
                 data-cidade-nome="{% if p.cidade %}{{ p.cidade.nome }}{% endif %}"
-                {% if p.id == pacote.pico.id %}selected{% endif %}>
+                {% if pacote and pacote.pico and p.id == pacote.pico.id %}selected{% endif %}>
                 {{ p.nome }} ({{ p.get_ambiente_display }})
               </option>
             {% endfor %}
           </select>
-          <select name="modalidade" aria-label="Modalidade" onchange="this.form.submit()">
-            {% for code, label in pacote.modalidades_disponiveis %}
-              <option value="{{ code }}" {% if code == modalidade_ativa %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
+          <select name="modalidade" id="filtro-modalidade" aria-label="Modalidade" onchange="if (document.getElementById('filtro-pico').value) this.form.submit();">
+            <option value="" {% if not modalidade_ativa %}selected{% endif %}>Selecione a modalidade</option>
+            {% if pacote and pacote.modalidades_disponiveis %}
+              {% for code, label in pacote.modalidades_disponiveis %}
+                <option value="{{ code }}" {% if code == modalidade_ativa %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            {% else %}
+              <option value="surf" {% if modalidade_ativa == 'surf' %}selected{% endif %}>Surf</option>
+              <option value="bodyboard" {% if modalidade_ativa == 'bodyboard' %}selected{% endif %}>Bodyboard</option>
+              <option value="kitesurf" {% if modalidade_ativa == 'kitesurf' %}selected{% endif %}>Kitesurf</option>
+              <option value="windsurf" {% if modalidade_ativa == 'windsurf' %}selected{% endif %}>Windsurf</option>
+              <option value="sup" {% if modalidade_ativa == 'sup' %}selected{% endif %}>SUP</option>
+              <option value="natacao" {% if modalidade_ativa == 'natacao' %}selected{% endif %}>Natação</option>
+            {% endif %}
           </select>
         </form>
 
@@ -888,14 +1221,17 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
         </div>
 
         <div class="recentes-wrap hidden" id="recentes-wrap">
-          <div class="recentes-titulo" style="display:flex;align-items:center;justify-content:space-between;"><span>Últimas pesquisas</span><button type="button" id="btn-limpar-recentes" style="background:none;border:none;color:var(--wind);font-size:0.68rem;font-weight:700;cursor:pointer;padding:0;">Limpar</button></div>
+          <div class="recentes-titulo" style="display:flex;align-items:center;justify-content:space-between;">
+            <span>Últimas pesquisas</span>
+            <button type="button" id="btn-limpar-recentes" style="background:none;border:none;color:var(--wind);font-size:0.68rem;font-weight:700;cursor:pointer;padding:0;">Limpar</button>
+          </div>
           <div class="recentes-lista" id="recentes-lista"></div>
         </div>
 
         <div class="lista-picos" id="lista-picos-cockpit">
           {% for p in picos %}
-            <a href="?pico={{ p.id }}&modalidade={{ modalidade_ativa }}&janela={{ janela_ativa }}"
-               class="pico-item {% if p.id == pacote.pico.id %}ativo{% endif %}"
+            <a href="?pico={{ p.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}&janela={{ janela_ativa|default:'24h' }}"
+               class="pico-item {% if pacote and pacote.pico and p.id == pacote.pico.id %}ativo{% endif %}"
                data-ambiente="{{ p.ambiente }}">
               <div>
                 <div>{{ p.nome }}</div>
@@ -908,265 +1244,271 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       </aside>
 
       <main class="col-central">
-        {% if pacote.ambiente == "LAGOA" %}
-          <div class="banner-ambiente banner-lagoa">
-            <span>Ambiente: Lagoa — Sem maré ou onda marinha. Gráficos de onda e maré ocultos.</span>
-          </div>
-        {% else %}
-          <div class="banner-ambiente">
-            <span>Ambiente: Mar — Open-Meteo + Tábua de Marés ({{ pacote.pico.orientacao_graus }}° ref). Vento em km/h (ref. Surfguru).</span>
-          </div>
-        {% endif %}
-
-        {% if pacote.atual %}
-          <section class="cards-atuais" aria-label="Condições atuais">
-            {% if pacote.ambiente == "MAR" %}
-              <div class="card card-condicao" data-bloco="ondulacao">
-                <svg class="onda-curva-bg" viewBox="0 0 260 110" fill="none" aria-hidden="true">
-                  <path d="M0 78 C55 24, 105 95, 165 44 C205 12, 235 38, 260 22" stroke="#38bdf8" stroke-width="2.5"/>
-                </svg>
-                <div class="card-condicao-esq">
-                  <div class="card-icone-box">🌊</div>
-                  <div>
-                    <div class="card-label">ONDA</div>
-                    <div class="card-valor">{% if pacote.atual.ondulacao_principal_m is not None %}{{ pacote.atual.ondulacao_principal_m }} m{% else %}—{% endif %}</div>
-                    <div class="card-detalhe" id="card-onda-detalhe">Período {% if pacote.atual.ondulacao_principal_s is not None %}{{ pacote.atual.ondulacao_principal_s }} s{% else %}—{% endif %}</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="card card-condicao" data-bloco="mare">
-                <div class="card-condicao-esq">
-                  <div class="card-icone-box">📈</div>
-                  <div>
-                    <div class="card-label">MARÉ</div>
-                    <div class="card-valor">{% if pacote.atual.mare_m is not None %}{{ pacote.atual.mare_m }} m{% else %}—{% endif %}</div>
-                    <div class="card-detalhe">{{ pacote.atual.mare_tendencia|default:"Sem tendência"|upper }}</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="card card-condicao" data-bloco="vento">
-                <div class="card-condicao-esq">
-                  <div class="card-icone-box">💨</div>
-                  <div>
-                    <div class="card-label">VENTO</div>
-                    <div class="card-valor">{% if pacote.atual.vento_kmh is not None %}{{ pacote.atual.vento_kmh }} km/h{% else %}{{ pacote.atual.vento_kt }} kt{% endif %}</div>
-                    <div class="card-detalhe">Rajada {% if pacote.atual.rajada_kmh is not None %}{{ pacote.atual.rajada_kmh }} km/h{% else %}{{ pacote.atual.rajada_kt }} kt{% endif %} • {{ pacote.atual.vento_dir_graus }}° ({{ pacote.atual.vento_relativa }})</div>
-                  </div>
-                </div>
-                <div class="bussola-box">
-                  <span class="bussola-norte">N</span>
-                  <svg class="bussola-seta" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l6 15-6-4-6 4 6-15z"/></svg>
-                  <span class="bussola-grau">{{ pacote.atual.vento_dir_graus|default:"—" }}°</span>
-                </div>
-              </div>
-            {% else %}
-              <div class="card" data-bloco="vento">
-                <div class="card-label">Vento</div>
-                <div class="card-valor">{% if pacote.atual.vento_kmh is not None %}{{ pacote.atual.vento_kmh }} km/h{% else %}{{ pacote.atual.vento_kt }} kt{% endif %}</div>
-                <div class="card-detalhe">Rajada {% if pacote.atual.rajada_kmh is not None %}{{ pacote.atual.rajada_kmh }} km/h{% else %}{{ pacote.atual.rajada_kt }} kt{% endif %} • {{ pacote.atual.vento_dir_graus }}°</div>
-              </div>
-              <div class="card" data-bloco="clima">
-                <div class="card-label">Temperatura</div>
-                <div class="card-valor">{% if pacote.atual.temp_ar is not None %}{{ pacote.atual.temp_ar }}°C{% else %}—{% endif %}</div>
-              </div>
-              <div class="card" data-bloco="clima">
-                <div class="card-label">UV / Nuvens</div>
-                <div class="card-valor">{{ pacote.atual.uv|default:"—" }}</div>
-                <div class="card-detalhe">Nuvens {{ pacote.atual.nuvens_pct|default:"—" }}%</div>
-              </div>
-            {% endif %}
-          </section>
-
-          <div class="sync-readout" id="sync-readout">
-            <span>Cursor sincronizado: <strong id="sync-hora">Passe o mouse ou arraste o dedo</strong></span>
-            <span id="sync-metricas">Onda • Maré • Vento • Potência</span>
-          </div>
-
-          <div class="toolbar-graficos">
-            <div class="secao-card-header"><span>GRADE HORÁRIA • PERÍODO E ONDA</span></div>
-            <div class="range-group" role="group">
-              <button type="button" class="range-btn {% if janela_ativa == '24h' %}ativo{% endif %}" data-horas="24" data-janela="24h">24h</button>
-              <button type="button" class="range-btn {% if janela_ativa == '48h' %}ativo{% endif %}" data-horas="48" data-janela="48h">48h</button>
-              <button type="button" class="range-btn {% if janela_ativa == '168' %}ativo{% endif %}" data-horas="168" data-janela="7d">7 dias</button>
-            </div>
-          </div>
-
-          <section class="timeline-box">
-            <div class="periodo-legenda-wrap">
-              <div class="legenda-linha">
-                <span class="legenda-rotulo">Período:</span>
-                <div class="periodo-escala">
-                  <span style="background:#38bdf8;">2-5s</span>
-                  <span style="background:#2dd4bf;">6-8s</span>
-                  <span style="background:#a3e635;">9-11s</span>
-                  <span style="background:#facc15;">12-14s</span>
-                  <span style="background:#fb923c;">15-17s</span>
-                  <span style="background:#e879f9; color:#fff;">18s+</span>
-                </div>
-              </div>
+        {% if pacote and pacote.pico %}
+{% if pacote.atual %}
+            <section class="cards-atuais" aria-label="Condições atuais">
               {% if pacote.ambiente == "MAR" %}
+                <div class="card card-condicao" data-bloco="ondulacao">
+                  <svg class="onda-curva-bg" viewBox="0 0 260 110" fill="none" aria-hidden="true">
+                    <path d="M0 78 C55 24, 105 95, 165 44 C205 12, 235 38, 260 22" stroke="#38bdf8" stroke-width="2.5"/>
+                  </svg>
+                  <div class="card-condicao-esq">
+                    <div class="card-icone-box">🌊</div>
+                    <div>
+                      <div class="card-label">ONDA</div>
+                      <div class="card-valor">{% if pacote.atual.ondulacao_principal_m is not None %}{{ pacote.atual.ondulacao_principal_m }} m{% else %}—{% endif %}</div>
+                      <div class="card-detalhe" id="card-onda-detalhe">Período {% if pacote.atual.ondulacao_principal_s is not None %}{{ pacote.atual.ondulacao_principal_s }} s{% else %}—{% endif %}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card card-condicao" data-bloco="mare">
+                  <div class="card-condicao-esq">
+                    <div class="card-icone-box">📈</div>
+                    <div>
+                      <div class="card-label">MARÉ</div>
+                      <div class="card-valor">{% if pacote.atual.mare_m is not None %}{{ pacote.atual.mare_m }} m{% else %}—{% endif %}</div>
+                      <div class="card-detalhe">{{ pacote.atual.mare_tendencia|default:"Sem tendência"|upper }}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card card-condicao" data-bloco="vento">
+                  <div class="card-condicao-esq">
+                    <div class="card-icone-box">💨</div>
+                    <div>
+                      <div class="card-label">VENTO</div>
+                      <div class="card-valor">{% if pacote.atual.vento_kmh is not None %}{{ pacote.atual.vento_kmh }} km/h{% else %}{{ pacote.atual.vento_kt }} kt{% endif %}</div>
+                      <div class="card-detalhe">Rajada {% if pacote.atual.rajada_kmh is not None %}{{ pacote.atual.rajada_kmh }} km/h{% else %}{{ pacote.atual.rajada_kt }} kt{% endif %} • {{ pacote.atual.vento_dir_graus }}° ({{ pacote.atual.vento_relativa }})</div>
+                    </div>
+                  </div>
+                  <div class="bussola-box">
+                    <span class="bussola-norte">N</span>
+                    <svg class="bussola-seta" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l6 15-6-4-6 4 6-15z"/></svg>
+                    <span class="bussola-grau">{{ pacote.atual.vento_dir_graus|default:"—" }}°</span>
+                  </div>
+                </div>
+              {% else %}
+                <div class="card" data-bloco="vento">
+                  <div class="card-label">Vento</div>
+                  <div class="card-valor">{% if pacote.atual.vento_kmh is not None %}{{ pacote.atual.vento_kmh }} km/h{% else %}{{ pacote.atual.vento_kt }} kt{% endif %}</div>
+                  <div class="card-detalhe">Rajada {% if pacote.atual.rajada_kmh is not None %}{{ pacote.atual.rajada_kmh }} km/h{% else %}{{ pacote.atual.rajada_kt }} kt{% endif %} • {{ pacote.atual.vento_dir_graus }}°</div>
+                </div>
+                <div class="card" data-bloco="clima">
+                  <div class="card-label">Temperatura</div>
+                  <div class="card-valor">{% if pacote.atual.temp_ar is not None %}{{ pacote.atual.temp_ar }}°C{% else %}—{% endif %}</div>
+                </div>
+                <div class="card" data-bloco="clima">
+                  <div class="card-label">UV / Nuvens</div>
+                  <div class="card-valor">{{ pacote.atual.uv|default:"—" }}</div>
+                  <div class="card-detalhe">Nuvens {{ pacote.atual.nuvens_pct|default:"—" }}%</div>
+                </div>
+              {% endif %}
+            </section>
+
+            <div class="sync-readout" id="sync-readout">
+              <span>Cursor sincronizado: <strong id="sync-hora">Passe o mouse ou arraste o dedo</strong></span>
+              <span id="sync-metricas">Onda • Maré • Vento • Potência</span>
+            </div>
+
+            <div class="toolbar-graficos">
+              <div class="secao-card-header"><span>GRADE HORÁRIA • PERÍODO E ONDA</span></div>
+              <div class="range-group" role="group">
+                <button type="button" class="range-btn {% if janela_ativa == '24h' %}ativo{% endif %}" data-horas="24" data-janela="24h">24h</button>
+                <button type="button" class="range-btn {% if janela_ativa == '48h' %}ativo{% endif %}" data-horas="48" data-janela="48h">48h</button>
+                <button type="button" class="range-btn {% if janela_ativa == '168' %}ativo{% endif %}" data-horas="168" data-janela="7d">7 dias</button>
+              </div>
+            </div>
+
+            <section class="timeline-box">
+              <div class="periodo-legenda-wrap">
                 <div class="legenda-linha">
-                  <span class="legenda-rotulo">Potência:</span>
+                  <span class="legenda-rotulo">Período:</span>
                   <div class="periodo-escala">
-                    <span style="background:#0ea5e9;">Fraca</span>
-                    <span style="background:#14b8a6;">Leve</span>
-                    <span style="background:#facc15;">Boa</span>
-                    <span style="background:#fb923c;">Forte</span>
-                    <span style="background:#ef4444; color:#fff;">Perfeita</span>
+                    <span style="background:#38bdf8;">2-5s</span>
+                    <span style="background:#2dd4bf;">6-8s</span>
+                    <span style="background:#a3e635;">9-11s</span>
+                    <span style="background:#facc15;">12-14s</span>
+                    <span style="background:#fb923c;">15-17s</span>
+                    <span style="background:#e879f9; color:#fff;">18s+</span>
                   </div>
                 </div>
-              {% endif %}
-            </div>
-
-            <div class="timeline-scroll">
-              <div class="timeline-dias" id="timeline-dias"></div>
-              <div class="periodo-faixa-wrap" id="periodo-faixa-wrap">
-                <div class="periodo-faixa-label">{% if pacote.ambiente == "MAR" %}Período{% else %}Vento{% endif %}</div>
-                <div class="periodo-colunas" id="periodo-colunas"></div>
+                {% if pacote.ambiente == "MAR" %}
+                  <div class="legenda-linha">
+                    <span class="legenda-rotulo">Potência:</span>
+                    <div class="periodo-escala">
+                      <span style="background:#0ea5e9;">Fraca</span>
+                      <span style="background:#14b8a6;">Leve</span>
+                      <span style="background:#facc15;">Boa</span>
+                      <span style="background:#fb923c;">Forte</span>
+                      <span style="background:#ef4444; color:#fff;">Perfeita</span>
+                    </div>
+                  </div>
+                {% endif %}
               </div>
+
+              <div class="timeline-scroll">
+                <div class="timeline-dias" id="timeline-dias"></div>
+                <div class="periodo-faixa-wrap" id="periodo-faixa-wrap">
+                  <div class="periodo-faixa-label">{% if pacote.ambiente == "MAR" %}Período{% else %}Vento{% endif %}</div>
+                  <div class="periodo-colunas" id="periodo-colunas"></div>
+                </div>
+                {% if pacote.ambiente == "MAR" %}
+                  <div class="onda-grade-wrap" id="onda-grade-wrap">
+                    <div class="onda-escala-esq" id="onda-escala-esq">
+                      <span>2m</span><span>1,5m</span><span>1m</span><span>0,5m</span>
+                    </div>
+                    <div class="onda-colunas" id="onda-potencia-colunas"></div>
+                  </div>
+                {% endif %}
+              </div>
+            </section>
+
+            <div class="dias-resumo-bar hidden" id="dias-resumo-bar"></div>
+
+            <section class="grid-graficos" aria-label="Gráficos sincronizados">
               {% if pacote.ambiente == "MAR" %}
-                <div class="onda-grade-wrap" id="onda-grade-wrap">
-                  <div class="onda-escala-esq" id="onda-escala-esq">
-                    <span>2m</span><span>1,5m</span><span>1m</span><span>0,5m</span>
+                <article class="grafico-card" data-bloco="potencia">
+                  <div class="grafico-header">
+                    <div class="grafico-titulo">Potência da Onda <span class="badge-escala" id="potencia-escala-badge">Eixo truncado</span></div>
+                    <div class="grafico-unidade">kW/m</div>
                   </div>
-                  <div class="onda-colunas" id="onda-potencia-colunas"></div>
-                </div>
+                  <div class="legenda">
+                    <span class="legenda-item"><span class="swatch" style="background: var(--power);"></span>Potência (kW/m — não equivale a J)</span>
+                    <span class="legenda-item" id="potencia-pico-resumo">Pico: —</span>
+                  </div>
+                  <div class="chart-stage" id="chart-potencia"></div>
+                  <div class="meta-faixa" id="potencia-faixa"></div>
+                </article>
+
+                <article class="grafico-card" data-bloco="mare">
+                  <div class="grafico-header">
+                    <div class="grafico-titulo">Maré</div>
+                    <div class="grafico-unidade">m</div>
+                  </div>
+                  <div class="legenda">
+                    <span class="legenda-item"><span class="swatch" style="background: var(--tide);"></span>Altura (m)</span>
+                    <span class="legenda-item" id="mare-estado-resumo">Estado: —</span>
+                  </div>
+                  <div class="chart-stage" id="chart-mare"></div>
+                  <div class="meta-faixa" id="mare-extremos"></div>
+                  <div class="extremos-chips" id="mare-extremos-lista"></div>
+                </article>
               {% endif %}
-            </div>
-          </section>
 
-          <div class="dias-resumo-bar hidden" id="dias-resumo-bar"></div>
-
-          <section class="grid-graficos" aria-label="Gráficos sincronizados">
-            {% if pacote.ambiente == "MAR" %}
-              <article class="grafico-card" data-bloco="potencia">
+              <article class="grafico-card" data-bloco="vento">
                 <div class="grafico-header">
-                  <div class="grafico-titulo">Potência da Onda <span class="badge-escala" id="potencia-escala-badge">Eixo truncado</span></div>
-                  <div class="grafico-unidade">kW/m</div>
+                  <div class="grafico-titulo">Vento</div>
+                  <div class="grafico-unidade">km/h</div>
                 </div>
                 <div class="legenda">
-                  <span class="legenda-item"><span class="swatch" style="background: var(--power);"></span>Potência (kW/m — não equivale a J)</span>
-                  <span class="legenda-item" id="potencia-pico-resumo">Pico: —</span>
+                  <span class="legenda-item"><span class="swatch" style="background: var(--wind);"></span>Velocidade</span>
+                  <span class="legenda-item"><span class="swatch tracejado"></span>Rajadas</span>
+                  <span class="legenda-item" id="vento-dir-resumo">Direção: —</span>
                 </div>
-                <div class="chart-stage" id="chart-potencia"></div>
-                <div class="meta-faixa" id="potencia-faixa"></div>
+                <div class="chart-stage" id="chart-vento"></div>
               </article>
 
-              <article class="grafico-card" data-bloco="mare">
+              <article class="grafico-card" data-bloco="clima">
                 <div class="grafico-header">
-                  <div class="grafico-titulo">Maré</div>
-                  <div class="grafico-unidade">m</div>
+                  <div>
+                    <div class="grafico-titulo">Clima</div>
+                    <div class="card-detalhe" id="clima-janela-info">Janela selecionada</div>
+                  </div>
+                  <div class="grafico-unidade">°C • UV • %</div>
                 </div>
-                <div class="legenda">
-                  <span class="legenda-item"><span class="swatch" style="background: var(--tide);"></span>Altura (m)</span>
-                  <span class="legenda-item" id="mare-estado-resumo">Estado: —</span>
-                </div>
-                <div class="chart-stage" id="chart-mare"></div>
-                <div class="meta-faixa" id="mare-extremos"></div>
-                <div class="extremos-chips" id="mare-extremos-lista"></div>
+                <div class="clima-grid" id="clima-painel"></div>
               </article>
-            {% endif %}
+            </section>
 
-            <article class="grafico-card" data-bloco="vento">
-              <div class="grafico-header">
-                <div class="grafico-titulo">Vento</div>
-                <div class="grafico-unidade">km/h</div>
+            <section class="tabela-secao">
+              <button type="button" class="btn-toggle" id="btn-toggle-tabela">Mostrar tabela horária detalhada</button>
+              <div class="tabela-wrap hidden" id="wrap-tabela">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Horário</th>
+                      <th>Vento (km/h · kt)</th>
+                      <th>Rajada (km/h · kt)</th>
+                      <th>Direção</th>
+                      {% if pacote.ambiente == "MAR" %}
+                        <th>Maré (m)</th>
+                        <th>Onda / Potência</th>
+                      {% endif %}
+                      <th>Temp. / UV / Nuvens</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-horarios"></tbody>
+                </table>
               </div>
-              <div class="legenda">
-                <span class="legenda-item"><span class="swatch" style="background: var(--wind);"></span>Velocidade</span>
-                <span class="legenda-item"><span class="swatch tracejado"></span>Rajadas</span>
-                <span class="legenda-item" id="vento-dir-resumo">Direção: —</span>
-              </div>
-              <div class="chart-stage" id="chart-vento"></div>
-            </article>
-
-            <article class="grafico-card" data-bloco="clima">
-              <div class="grafico-header">
-                <div>
-                  <div class="grafico-titulo">Clima</div>
-                  <div class="card-detalhe" id="clima-janela-info">Janela selecionada</div>
-                </div>
-                <div class="grafico-unidade">°C • UV • %</div>
-              </div>
-              <div class="clima-grid" id="clima-painel"></div>
-            </article>
-          </section>
-
-          <section class="tabela-secao">
-            <button type="button" class="btn-toggle" id="btn-toggle-tabela">Mostrar tabela horária detalhada</button>
-            <div class="tabela-wrap hidden" id="wrap-tabela">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Horário</th>
-                    <th>Vento (km/h · kt)</th>
-                    <th>Rajada (km/h · kt)</th>
-                    <th>Direção</th>
-                    {% if pacote.ambiente == "MAR" %}
-                      <th>Maré (m)</th>
-                      <th>Onda / Potência</th>
-                    {% endif %}
-                    <th>Temp. / UV / Nuvens</th>
-                  </tr>
-                </thead>
-                <tbody id="tbody-horarios"></tbody>
-              </table>
-            </div>
-          </section>
+            </section>
+          {% else %}
+            <div class="card card-vazio">Nenhuma previsão horária gravada para este pico ainda.</div>
+          {% endif %}
         {% else %}
-          <div class="card">Nenhuma previsão horária gravada para este pico ainda.</div>
+          <div class="card card-vazio">
+            <strong>Selecione o estado, a cidade e o pico</strong> ao lado — ou clique em um item de <strong>Últimas pesquisas</strong> / na lista de picos para carregar a previsão.
+          </div>
         {% endif %}
       </main>
 
       <aside class="col-direita painel-lateral" aria-label="Mapa e comunidade">
-        <div class="painel-titulo">
-          <span>Mapa do Pico</span>
-          <span>{{ pacote.pico.latitude|floatformat:2 }}, {{ pacote.pico.longitude|floatformat:2 }}</span>
-        </div>
-        <div id="mapa-pico"
-             data-lat="{{ pacote.pico.latitude|unlocalize }}"
-             data-lng="{{ pacote.pico.longitude|unlocalize }}"
-             data-nome="{{ pacote.pico.nome|escapejs }}"></div>
+        {% if pacote and pacote.pico %}
+          <div class="painel-titulo">
+            <span>Mapa do Pico</span>
+            <span>{{ pacote.pico.latitude|floatformat:2 }}, {{ pacote.pico.longitude|floatformat:2 }}</span>
+          </div>
+          <div id="mapa-pico"
+               data-lat="{{ pacote.pico.latitude|unlocalize }}"
+               data-lng="{{ pacote.pico.longitude|unlocalize }}"
+               data-nome="{{ pacote.pico.nome|escapejs }}"></div>
 
-        <div class="painel-titulo" style="margin-top: 8px;">
-          <span>Check-ins recentes</span>
-          <span>{{ checkins_recentes|length }}</span>
-        </div>
+          <div class="painel-titulo" style="margin-top: 8px;">
+            <span>Check-ins recentes</span>
+            <span>{{ checkins_recentes|length }}</span>
+          </div>
 
-        {% for chk in checkins_recentes %}
-          <div class="checkin-card">
-            <div class="checkin-topo">
-              <span>{% if chk.usuario %}{{ chk.usuario.username }}{% else %}Galera{% endif %}</span>
-              <span class="checkin-nota">★ {{ chk.avaliacao_pico }}/5</span>
+          {% for chk in checkins_recentes %}
+            <div class="checkin-card">
+              <div class="checkin-topo">
+                <span>{% if chk.usuario %}{{ chk.usuario.username }}{% else %}Galera{% endif %}</span>
+                <span class="checkin-nota">★ {{ chk.avaliacao_pico }}/5</span>
+              </div>
+              {% if chk.comentario %}
+                <div class="checkin-texto">{{ chk.comentario }}</div>
+              {% endif %}
+              <div class="checkin-meta">{{ chk.get_modalidade_display }} • {{ chk.criado_em|date:"d/m H:i" }}</div>
             </div>
-            {% if chk.comentario %}
-              <div class="checkin-texto">{{ chk.comentario }}</div>
-            {% endif %}
-            <div class="checkin-meta">{{ chk.get_modalidade_display }} • {{ chk.criado_em|date:"d/m H:i" }}</div>
-          </div>
-        {% empty %}
-          <div class="checkin-card">
-            <div class="checkin-texto">Nenhum check-in recente neste pico. Seja o primeiro a relatar a sessão.</div>
-          </div>
-        {% endfor %}
+          {% empty %}
+            <div class="checkin-card">
+              <div class="checkin-texto">Nenhum check-in recente neste pico. Seja o primeiro a relatar a sessão.</div>
+            </div>
+          {% endfor %}
 
-        <a href="{% url 'monitor:feed' %}?pico={{ pacote.pico.id }}&modalidade={{ modalidade_ativa }}&janela={{ janela_ativa }}"
-           class="btn-acao-primaria">
-          + Registrar Check-in / Ver Feed
-        </a>
+          <a href="{% url 'monitor:feed' %}?pico={{ pacote.pico.id }}&modalidade={{ modalidade_ativa }}&janela={{ janela_ativa }}"
+             class="btn-acao-primaria">
+            + Registrar Check-in / Ver Feed
+          </a>
+        {% else %}
+          <div class="painel-titulo">
+            <span>Mapa do Pico</span>
+            <span>—</span>
+          </div>
+          <div class="checkin-card">
+            <div class="checkin-texto">Escolha um pico no filtro à esquerda para exibir o mapa, coordenadas e check-ins recentes.</div>
+          </div>
+        {% endif %}
       </aside>
     </div>
   {% else %}
-    <div class="card">Nenhum pico cadastrado no banco.</div>
+    <div class="card card-vazio">Nenhum pico cadastrado no banco.</div>
   {% endif %}
 </div>
 
 <div class="tooltip-box" id="tooltip-flutuante"></div>
 
 <nav class="bottom-nav" aria-label="Navegação mobile">
-  <a href="?{% if query_nav %}{{ query_nav }}{% endif %}" class="ativo">
+  <a href="{% url 'monitor:previsao' %}{% if pacote and pacote.pico %}?pico={{ pacote.pico.id }}&modalidade={{ modalidade_ativa }}&janela={{ janela_ativa }}{% endif %}" class="ativo">
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <rect x="4" y="12" width="3.5" height="8" rx="1"/>
       <rect x="10.25" y="5" width="3.5" height="15" rx="1"/>
@@ -1174,29 +1516,27 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     </svg>
     <span>Previsão</span>
   </a>
-  {% if pacote %}
-    <a href="{% url 'monitor:mural' %}?pico={{ pacote.pico.id }}&modalidade={{ modalidade_ativa }}&janela={{ janela_ativa }}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M3 18l5-7 4 4 4-6 5 9H3z"/>
-      </svg>
-      <span>Mural</span>
-    </a>
-    <a href="{% url 'monitor:feed' %}?pico={{ pacote.pico.id }}&modalidade={{ modalidade_ativa }}&janela={{ janela_ativa }}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M6 4h12v4a6 6 0 0 1-12 0V4z"/>
-        <line x1="12" y1="14" x2="12" y2="19"/>
-        <line x1="8" y1="19" x2="16" y2="19"/>
-      </svg>
-      <span>Feed</span>
-    </a>
-    <a href="{% url 'monitor:rankings' %}?pico={{ pacote.pico.id }}&modalidade={{ modalidade_ativa }}&janela={{ janela_ativa }}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <circle cx="12" cy="8" r="5"/>
-        <path d="M8.5 12.5L7 21l5-2.5L17 21l-1.5-8.5"/>
-      </svg>
-      <span>Rankings</span>
-    </a>
-  {% endif %}
+  <a href="{% url 'monitor:mural' %}{% if pacote and pacote.pico %}?pico={{ pacote.pico.id }}&modalidade={{ modalidade_ativa }}&janela={{ janela_ativa }}{% endif %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M3 18l5-7 4 4 4-6 5 9H3z"/>
+    </svg>
+    <span>Mural</span>
+  </a>
+  <a href="{% url 'monitor:feed' %}{% if pacote and pacote.pico %}?pico={{ pacote.pico.id }}&modalidade={{ modalidade_ativa }}&janela={{ janela_ativa }}{% endif %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M6 4h12v4a6 6 0 0 1-12 0V4z"/>
+      <line x1="12" y1="14" x2="12" y2="19"/>
+      <line x1="8" y1="19" x2="16" y2="19"/>
+    </svg>
+    <span>Feed</span>
+  </a>
+  <a href="{% url 'monitor:rankings' %}{% if pacote and pacote.pico %}?pico={{ pacote.pico.id }}&modalidade={{ modalidade_ativa }}&janela={{ janela_ativa }}{% endif %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="12" cy="8" r="5"/>
+      <path d="M8.5 12.5L7 21l5-2.5L17 21l-1.5-8.5"/>
+    </svg>
+    <span>Rankings</span>
+  </a>
 </nav>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -1284,8 +1624,9 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   }
 
   const ambienteAtual = "{{ pacote.ambiente|default:'MAR'|escapejs }}";
+  const temPicoSelecionado = "{{ pacote.pico.id|default:'' }}" !== "";
   const listaPicos = document.getElementById("lista-picos-cockpit");
-  const selModalidade = document.querySelector('select[name="modalidade"]');
+  const selModalidade = document.getElementById("filtro-modalidade");
 
   function aplicarFiltroAmbiente(amb) {
     document.querySelectorAll(".amb-btn").forEach(b => b.classList.toggle("ativo", b.dataset.amb === amb));
@@ -1295,13 +1636,13 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     });
   }
 
-  aplicarFiltroAmbiente(ambienteAtual === "LAGOA" ? "LAGOA" : "TODOS");
+  aplicarFiltroAmbiente(temPicoSelecionado && ambienteAtual === "LAGOA" ? "LAGOA" : "TODOS");
 
   document.querySelectorAll(".amb-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       const amb = btn.dataset.amb;
       aplicarFiltroAmbiente(amb);
-      if (selModalidade && amb === "LAGOA") {
+      if (selModalidade && amb === "LAGOA" && selModalidade.value) {
         const optLagoa = Array.from(selModalidade.options).find(o => /kitesurf|windsurf|sup/i.test(o.value));
         if (optLagoa) selModalidade.value = optLagoa.value;
       }
@@ -1321,7 +1662,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   }
 
   const STORAGE_KEY_RECENTES = "swellnow_ultimos_picos";
-  const MAX_RECENTES = 4;
+  const MAX_RECENTES = 3;
 
   function carregarRecentes() {
     try {
@@ -1353,9 +1694,11 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     box.innerHTML = recentes.map(item => {
       const params = new URLSearchParams({
         pico: item.id,
-        modalidade: modAtual || item.modalidade || "surf",
         janela: janelaAtiva
       });
+      if (modAtual || item.modalidade) {
+        params.set("modalidade", modAtual || item.modalidade);
+      }
       return `<a href="?${params.toString()}" class="recente-chip">${item.nome}</a>`;
     }).join("");
 
@@ -1375,7 +1718,29 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   if (btnLimparRecentes) {
     btnLimparRecentes.addEventListener("click", () => {
       try { localStorage.removeItem(STORAGE_KEY_RECENTES); } catch (e) {}
-      renderizarRecentes();
+      function renderizarRecentesSync() {
+    renderizarRecentes();
+    const mobWrap = document.getElementById("mob-recentes-wrap");
+    const mobBox = document.getElementById("mob-recentes-lista");
+    const deskBox = document.getElementById("recentes-lista");
+    if (!mobWrap || !mobBox || !deskBox) return;
+    const chips = Array.from(deskBox.querySelectorAll("a")).slice(0, 3);
+    if (!chips.length) {
+      mobWrap.classList.add("hidden");
+      mobBox.innerHTML = "";
+      return;
+    }
+    mobBox.innerHTML = chips.map(a => a.outerHTML).join("");
+    mobWrap.classList.remove("hidden");
+  }
+  const btnMobLimpar = document.getElementById("btn-mob-limpar-recentes");
+  if (btnMobLimpar) {
+    btnMobLimpar.addEventListener("click", () => {
+      try { localStorage.removeItem(STORAGE_KEY_RECENTES); } catch (e) {}
+      renderizarRecentesSync();
+    });
+  }
+  renderizarRecentesSync();
     });
   }
   renderizarRecentes();
@@ -1385,24 +1750,28 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   const selPico = document.getElementById("filtro-pico");
   if (!selEstado || !selCidade || !selPico) return;
 
-  const opcoesPico = Array.from(selPico.options).map(opt => ({
-    el: opt, value: opt.value, estado: opt.dataset.estado || "",
-    cidadeId: opt.dataset.cidade || "", cidadeNome: opt.dataset.cidadeNome || ""
-  }));
+  const placeholderPico = selPico.querySelector('option[value=""]');
+  const opcoesPico = Array.from(selPico.options)
+    .filter(opt => opt.value !== "")
+    .map(opt => ({
+      el: opt,
+      value: opt.value,
+      estado: opt.dataset.estado || "",
+      cidadeId: opt.dataset.cidade || "",
+      cidadeNome: opt.dataset.cidadeNome || ""
+    }));
 
   const estadosSet = new Set(opcoesPico.map(o => o.estado).filter(Boolean));
   Array.from(estadosSet).sort().forEach(uf => {
     const o = document.createElement("option");
-    o.value = uf; o.textContent = uf;
+    o.value = uf;
+    o.textContent = uf;
     selEstado.appendChild(o);
   });
 
-  const picoAtual = opcoesPico.find(o => o.value === selPico.value) || opcoesPico[0];
-  const paramsUrl = new URLSearchParams(window.location.search);
-  const veioDeFiltroManual = paramsUrl.has("estado_filtro");
-  if (!veioDeFiltroManual && picoAtual && picoAtual.estado) selEstado.value = picoAtual.estado;
-  else selEstado.value = "";
-  selCidade.value = "";
+  const picoAtual = temPicoSelecionado ? opcoesPico.find(o => o.value === selPico.value) : null;
+
+  selEstado.value = picoAtual && picoAtual.estado ? picoAtual.estado : "";
 
   function popularCidades(estadoFiltro, cidadePreferida) {
     const cidadesMap = new Map();
@@ -1411,43 +1780,55 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       if (estadoFiltro && o.estado !== estadoFiltro) return;
       if (!cidadesMap.has(o.cidadeId)) cidadesMap.set(o.cidadeId, o.cidadeNome);
     });
-    selCidade.innerHTML = '<option value="">Todas as cidades</option>';
+    selCidade.innerHTML = '<option value="">Selecione a cidade</option>';
     Array.from(cidadesMap.entries()).sort((a, b) => a[1].localeCompare(b[1])).forEach(([cid, nome]) => {
       const o = document.createElement("option");
-      o.value = cid; o.textContent = nome;
+      o.value = cid;
+      o.textContent = nome;
       selCidade.appendChild(o);
     });
-    if (cidadePreferida && cidadesMap.has(cidadePreferida)) selCidade.value = cidadePreferida;
+    if (cidadePreferida && cidadesMap.has(cidadePreferida)) {
+      selCidade.value = cidadePreferida;
+    } else {
+      selCidade.value = "";
+    }
   }
 
   function filtrarPicos(autoSubmitPico) {
     const uf = selEstado.value;
     const cid = selCidade.value;
     const visiveis = opcoesPico.filter(o => (!uf || o.estado === uf) && (!cid || o.cidadeId === cid));
+
     selPico.innerHTML = "";
+    if (placeholderPico) {
+      placeholderPico.selected = !picoAtual;
+      selPico.appendChild(placeholderPico);
+    }
     visiveis.forEach(o => selPico.appendChild(o.el));
-    if (visiveis.length && autoSubmitPico) {
-      const mantemAtual = visiveis.some(o => o.value === selPico.dataset.atualId);
-      if (!mantemAtual) {
-        selPico.value = visiveis[0].value;
-        selPico.form.submit();
-      }
+
+    if (picoAtual && visiveis.some(o => o.value === picoAtual.value)) {
+      selPico.value = picoAtual.value;
+    } else {
+      selPico.value = "";
+    }
+
+    if (autoSubmitPico && cid && visiveis.length === 1) {
+      selPico.value = visiveis[0].value;
+      selPico.form.submit();
     }
   }
 
-  selPico.dataset.atualId = selPico.value;
   popularCidades(selEstado.value, picoAtual ? picoAtual.cidadeId : "");
   filtrarPicos(false);
 
   selEstado.addEventListener("change", () => {
     popularCidades(selEstado.value, "");
-    selCidade.value = "";
-    filtrarPicos(true);
-    let inp = selPico.form.querySelector('input[name="estado_filtro"]');
-    if (!inp) { inp = document.createElement("input"); inp.type = "hidden"; inp.name = "estado_filtro"; selPico.form.appendChild(inp); }
-    inp.value = selEstado.value ? "1" : "";
+    filtrarPicos(false);
   });
-  selCidade.addEventListener("change", () => filtrarPicos(true));
+
+  selCidade.addEventListener("change", () => {
+    filtrarPicos(false);
+  });
 })();
 </script>
 
@@ -1597,6 +1978,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       const horaEl = document.getElementById("sync-hora");
       const metEl = document.getElementById("sync-metricas");
       if (horaEl) horaEl.textContent = "Passe o mouse ou arraste o dedo";
+      const syncBox = document.getElementById("sync-readout"); if (syncBox) syncBox.classList.remove("ativo-cursor");
       if (metEl) metEl.textContent = "Onda • Maré • Vento • Potência";
       esconderTooltip();
       return;
@@ -1631,6 +2013,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     const pot = calcularPotenciaKwM(h, t);
     const horaEl = document.getElementById("sync-hora");
     const metEl = document.getElementById("sync-metricas");
+    const syncBox = document.getElementById("sync-readout"); if (syncBox) syncBox.classList.add("ativo-cursor");
     if (horaEl) horaEl.textContent = `${p.dia_curto ? p.dia_curto + " " : ""}${p.hora}`;
     if (metEl) {
       const partes = [];
@@ -1988,5 +2371,138 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 })();
 </script>
 {% endif %}
+
+<script>
+(function() {
+  const menu = document.getElementById("user-menu");
+  const btn = document.getElementById("btn-user-menu");
+  if (!menu || !btn) return;
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const aberto = menu.classList.toggle("aberto");
+    btn.setAttribute("aria-expanded", aberto ? "true" : "false");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!menu.contains(e.target)) {
+      menu.classList.remove("aberto");
+      btn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      menu.classList.remove("aberto");
+      btn.setAttribute("aria-expanded", "false");
+    }
+  });
+})();
+</script>
+
+
+<script>
+(function() {
+  const btnMenu = document.getElementById("btn-mob-pico-menu");
+  const submenu = document.getElementById("mob-pico-submenu");
+  const btnFiltros = document.getElementById("btn-mob-filtros");
+  const painelEsq = document.querySelector(".col-esquerda.painel-lateral");
+  const selEst = document.getElementById("mob-sel-estado");
+  const selCid = document.getElementById("mob-sel-cidade");
+  const selPicoMob = document.getElementById("mob-sel-pico");
+  const formFiltros = document.getElementById("form-filtros");
+  const selPicoForm = document.getElementById("filtro-pico");
+
+  if (btnFiltros && painelEsq) {
+    btnFiltros.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const aberto = painelEsq.classList.toggle("mob-aberto");
+      btnFiltros.setAttribute("aria-expanded", aberto ? "true" : "false");
+    });
+  }
+
+  if (!btnMenu || !submenu || !selEst || !selCid || !selPicoMob) return;
+
+  const opts = Array.from(selPicoMob.options)
+    .filter(o => o.value !== "")
+    .map(o => ({
+      value: o.value,
+      text: o.textContent.trim(),
+      estado: o.dataset.estado || "",
+      cidadeId: o.dataset.cidade || "",
+      cidadeNome: o.dataset.cidadeNome || "",
+      selected: o.selected
+    }));
+
+  const ufs = Array.from(new Set(opts.map(o => o.estado).filter(Boolean))).sort();
+  ufs.forEach(uf => {
+    const op = document.createElement("option");
+    op.value = uf;
+    op.textContent = uf;
+    selEst.appendChild(op);
+  });
+
+  const ativo = opts.find(o => o.selected);
+  if (ativo && ativo.estado) selEst.value = ativo.estado;
+
+  function repopular(manterPico) {
+    const uf = selEst.value;
+    const cidAtual = selCid.value || (ativo ? ativo.cidadeId : "");
+    const cidMap = new Map();
+    opts.forEach(o => {
+      if (o.cidadeId && (!uf || o.estado === uf)) cidMap.set(o.cidadeId, o.cidadeNome);
+    });
+    selCid.innerHTML = '<option value="">Todas as cidades</option>';
+    Array.from(cidMap.entries())
+      .sort((a, b) => a[1].localeCompare(b[1]))
+      .forEach(([id, nome]) => {
+        const op = document.createElement("option");
+        op.value = id;
+        op.textContent = nome;
+        selCid.appendChild(op);
+      });
+    if (cidAtual && cidMap.has(cidAtual)) selCid.value = cidAtual;
+
+    const cid = selCid.value;
+    const picoAtual = manterPico ? selPicoMob.value : "";
+    selPicoMob.innerHTML = '<option value="">Selecione o pico</option>';
+    opts
+      .filter(o => (!uf || o.estado === uf) && (!cid || o.cidadeId === cid))
+      .forEach(o => {
+        const op = document.createElement("option");
+        op.value = o.value;
+        op.textContent = o.text;
+        if (o.value === picoAtual) op.selected = true;
+        selPicoMob.appendChild(op);
+      });
+  }
+
+  repopular(true);
+
+  btnMenu.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const aberto = submenu.classList.toggle("aberto");
+    btnMenu.setAttribute("aria-expanded", aberto ? "true" : "false");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!submenu.contains(e.target) && !btnMenu.contains(e.target)) {
+      submenu.classList.remove("aberto");
+      btnMenu.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  selEst.addEventListener("change", () => repopular(false));
+  selCid.addEventListener("change", () => repopular(false));
+  selPicoMob.addEventListener("change", () => {
+    if (!selPicoMob.value || !formFiltros || !selPicoForm) return;
+    selPicoForm.value = selPicoMob.value;
+    formFiltros.submit();
+  });
+})();
+</script>
+
 </body>
 </html>
