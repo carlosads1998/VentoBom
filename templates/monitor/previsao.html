@@ -474,7 +474,7 @@ button.btn-toggle { width: auto; padding: 9px 14px; }
 }
 
 .bussola-norte { font-size: 0.65rem; font-weight: 800; color: #bae6fd; line-height: 1; }
-.bussola-seta { width: 16px; height: 16px; color: var(--wind); }
+.bussola-seta { width: 16px; height: 16px; color: var(--wind); transition: transform 0.2s ease; }
 .bussola-grau { font-size: 0.72rem; font-weight: 700; color: var(--text); }
 
 .card-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
@@ -910,7 +910,6 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   color: #fecdd3;
 }
 
-
 .mob-pico-selector {
   display: none;
 }
@@ -986,7 +985,6 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   .card-icone-box { width: 32px; height: 32px; font-size: 0.95rem; }
   .card-valor { font-size: 1.15rem; }
   .card-detalhe { font-size: 0.7rem; }
-  .bussola-box { display: none; }
 
   .cockpit-grid { display: flex; flex-direction: column; gap: 10px; }
   .col-esquerda { order: 1; width: 100%; }
@@ -996,13 +994,11 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   #mapa-pico { height: 175px; }
 }
 
-
 @media (max-width: 1279px) {
   .sync-readout:not(.ativo-cursor) {
     display: none;
   }
 }
-
 
 @media (max-width: 1279px) {
   .cards-atuais .card-condicao {
@@ -1033,7 +1029,6 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   }
 }
 
-
 .mob-pico-wrap { position: relative; margin-bottom: 10px; }
 .mob-pico-trigger {
   width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -1053,18 +1048,395 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 }
 @media (min-width: 1280px) { .mob-pico-wrap { display: none; } }
 
-
 @media (max-width: 1279px) {
-  .cards-atuais .onda-curva-bg {
+  .cards-atuais { align-items: stretch; }
+  .cards-atuais .onda-curva-bg { display: none; }
+  .cards-atuais .card {
+    height: 100%; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 12px; border-radius: 14px;
+    background: linear-gradient(180deg, rgba(11, 35, 56, 0.96) 0%, rgba(6, 20, 33, 0.98) 100%);
+    border-color: rgba(56, 189, 248, 0.24);
+  }
+  .cards-atuais .card-condicao { position: relative; padding-top: 12px; gap: 8px; }
+  .cards-atuais .card-condicao-esq { flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; }
+  .cards-atuais .card-icone-box {
+    width: 30px; height: 30px; border-radius: 10px; font-size: 0.9rem;
+    background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.28);
+  }
+  .cards-atuais .card-label { font-size: 0.66rem; letter-spacing: 0.08em; }
+  .cards-atuais .card-valor { font-size: 1.08rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cards-atuais .card-detalhe { font-size: 0.68rem; line-height: 1.3; color: #9ec3de; }
+  .cards-atuais .badge-foco {
+    position: absolute; top: 10px; right: 10px; margin-left: 0;
+    font-size: 0.56rem; padding: 2px 6px; opacity: 0.92;
+  }
+  .cards-atuais .bussola-box {
+    position: static; width: 100%; height: auto; border-radius: 10px;
+    flex-direction: row; justify-content: space-between; padding: 5px 8px; margin-top: 8px;
+    background: rgba(4, 15, 26, 0.72); border: 1px solid rgba(56, 189, 248, 0.24);
+  }
+  .cards-atuais .bussola-norte { display: none; }
+  .cards-atuais .bussola-seta { width: 14px; height: 14px; }
+  .cards-atuais .bussola-grau { font-size: 0.68rem; font-variant-numeric: tabular-nums; }
+}
+/* SWELLNOW_CARDS_MOCKUP_STYLE */
+.cards-atuais .card[data-bloco="ondulacao"] {
+  background: linear-gradient(180deg, rgba(8, 42, 86, 0.96) 0%, rgba(4, 20, 44, 0.98) 100%);
+  border-color: rgba(56, 189, 248, 0.48);
+}
+.cards-atuais .card[data-bloco="ondulacao"] .card-icone-box {
+  border-radius: 999px;
+  border-color: rgba(56, 189, 248, 0.72);
+  background: rgba(14, 165, 233, 0.22);
+}
+.cards-atuais .card[data-bloco="vento"] {
+  background: linear-gradient(180deg, rgba(6, 78, 82, 0.94) 0%, rgba(4, 29, 36, 0.98) 100%);
+  border-color: rgba(45, 212, 191, 0.52);
+}
+.cards-atuais .card[data-bloco="vento"] .card-icone-box,
+.cards-atuais .card[data-bloco="vento"] .bussola-box {
+  border-color: rgba(45, 212, 191, 0.72);
+  color: #5eead4;
+}
+.cards-atuais .card[data-bloco="mare"] {
+  background: linear-gradient(180deg, rgba(59, 24, 118, 0.94) 0%, rgba(20, 10, 48, 0.98) 100%);
+  border-color: rgba(168, 85, 247, 0.5);
+}
+.cards-atuais .card[data-bloco="mare"] .card-icone-box {
+  border-radius: 999px;
+  border-color: rgba(192, 132, 252, 0.72);
+  background: rgba(147, 51, 234, 0.22);
+  color: #d8b4fe;
+}
+.cards-atuais .card[data-bloco="mare"] .card-detalhe {
+  color: #d8b4fe;
+  font-weight: 700;
+}
+.cards-atuais .card-onda-rodape {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 34px;
+  pointer-events: none; opacity: 0.55;
+}
+@media (max-width: 1279px) {
+  .cards-atuais { align-items: stretch; }
+  .cards-atuais .onda-curva-bg { display: none; }
+  .cards-atuais .card {
+    height: 100%; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 12px 10px 26px; border-radius: 16px;
+  }
+  .cards-atuais .card-condicao {
+    position: relative; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+  }
+  .cards-atuais .card-condicao-esq { flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+  .cards-atuais .card-icone-box { width: 36px; height: 36px; font-size: 1rem; }
+  .cards-atuais .card-valor { font-size: 1.08rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cards-atuais .card-detalhe { font-size: 0.66rem; line-height: 1.28; }
+  .cards-atuais .badge-foco { position: absolute; top: -4px; right: 0; margin-left: 0; font-size: 0.56rem; padding: 2px 6px; }
+  .cards-atuais .bussola-box {
+    position: relative; width: 100%; max-width: 96px; height: auto; border-radius: 999px;
+    flex-direction: row; justify-content: center; gap: 6px; padding: 5px 10px; margin-top: 2px;
+    background: rgba(4, 15, 26, 0.72);
+  }
+  .cards-atuais .bussola-norte { display: none; }
+  .cards-atuais .bussola-seta { width: 14px; height: 14px; }
+  .cards-atuais .bussola-grau { font-size: 0.72rem; font-variant-numeric: tabular-nums; }
+}
+
+/* SWELLNOW_LAGOA_CARDS_ALIGN_NO_FOCO */
+.badge-foco { display: none !important; }
+@media (max-width: 1279px) {
+  .cards-atuais.cards-lagoa .card[data-bloco="clima"] {
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+    gap: 6px;
+    padding: 12px 12px 14px !important;
+  }
+  .cards-atuais.cards-lagoa .card[data-bloco="clima"] .card-label {
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+  }
+  .cards-atuais.cards-lagoa .card[data-bloco="clima"] .card-valor {
+    font-size: 1.25rem;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+  .cards-atuais.cards-lagoa .card[data-bloco="clima"] .card-detalhe {
+    margin-top: 2px;
+    font-size: 0.72rem;
+  }
+}
+
+
+/* SWELLNOW_LAGOA_CLIMA_TOP_ALIGN */
+@media (max-width: 1279px) {
+  .cards-atuais.cards-lagoa {
+    align-items: stretch !important;
+  }
+  .cards-atuais.cards-lagoa .card:not(.card-condicao):not(.card-lagoa-vento) {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
+    padding: 12px 12px 14px !important;
+  }
+  .cards-atuais.cards-lagoa .card:not(.card-condicao):not(.card-lagoa-vento) .card-label {
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+  }
+  .cards-atuais.cards-lagoa .card:not(.card-condicao):not(.card-lagoa-vento) .card-valor {
+    font-size: 1.25rem;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+  .cards-atuais.cards-lagoa .card:not(.card-condicao):not(.card-lagoa-vento) .card-detalhe {
+    margin-top: 2px;
+    font-size: 0.72rem;
+  }
+}
+
+
+/* SWELLNOW_CLIMA_CARDS_STYLE */
+.cards-atuais .card-clima-temp {
+  background: linear-gradient(180deg, rgba(8, 42, 86, 0.96) 0%, rgba(4, 20, 44, 0.98) 100%);
+  border-color: rgba(56, 189, 248, 0.55);
+}
+.cards-atuais .card-clima-uv {
+  background: linear-gradient(180deg, rgba(59, 24, 118, 0.94) 0%, rgba(20, 10, 48, 0.98) 100%);
+  border-color: rgba(168, 85, 247, 0.55);
+}
+.clima-topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 2;
+}
+.clima-icone-circ {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+.card-clima-temp .clima-icone-circ {
+  background: rgba(14, 165, 233, 0.22);
+  border: 1.5px solid rgba(56, 189, 248, 0.75);
+  color: #7dd3fc;
+}
+.card-clima-uv .clima-icone-circ {
+  background: rgba(147, 51, 234, 0.24);
+  border: 1.5px solid rgba(192, 132, 252, 0.78);
+  color: #e9d5ff;
+}
+.clima-divisor {
+  height: 1px;
+  background: rgba(147, 176, 198, 0.2);
+  margin: 6px 0;
+  position: relative;
+  z-index: 2;
+}
+.clima-nuvens-linha {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #e9d5ff;
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 1279px) {
+  .cards-atuais.cards-lagoa .card-clima-temp,
+  .cards-atuais.cards-lagoa .card-clima-uv {
+    justify-content: flex-start !important;
+    align-items: center !important;
+    text-align: center;
+    padding: 12px 10px 26px !important;
+    gap: 8px !important;
+  }
+  .cards-atuais.cards-lagoa .clima-topo {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .cards-atuais.cards-lagoa .card-clima-temp .card-valor,
+  .cards-atuais.cards-lagoa .card-clima-uv .card-valor {
+    font-size: 1.35rem !important;
+    margin-top: 2px;
+  }
+}
+
+
+/* SWELLNOW_LAGOA_3_CARDS_ALIGN */
+@media (max-width: 1279px) {
+  .cards-atuais.cards-lagoa {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    align-items: stretch !important;
+  }
+  .cards-atuais.cards-lagoa .card {
+    display: grid !important;
+    grid-template-rows: 58px auto 1fr !important;
+    justify-items: center !important;
+    align-content: start !important;
+    text-align: center !important;
+    padding: 12px 8px 24px !important;
+    min-height: 188px;
+  }
+  .cards-atuais.cards-lagoa .card-lagoa-vento .card-condicao-esq,
+  .cards-atuais.cards-lagoa .card-lagoa-vento .card-condicao-esq > div {
+    display: contents;
+  }
+  .cards-atuais.cards-lagoa .card-lagoa-vento .card-icone-box {
+    grid-row: 1;
+    margin: 0 auto;
+  }
+  .cards-atuais.cards-lagoa .clima-topo {
+    grid-row: 1;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+  }
+  .cards-atuais.cards-lagoa .card-label {
+    font-size: 0.65rem !important;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .cards-atuais.cards-lagoa .card-valor {
+    grid-row: 2;
+    margin-top: 8px;
+    font-size: 1.12rem !important;
+    line-height: 1.15 !important;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .cards-atuais.cards-lagoa .card-detalhe,
+  .cards-atuais.cards-lagoa .clima-nuvens-linha,
+  .cards-atuais.cards-lagoa .clima-rodape-vazio {
+    grid-row: 3;
+    width: 100%;
+    margin-top: 6px;
+    font-size: 0.64rem;
+    line-height: 1.25;
+  }
+  .cards-atuais.cards-lagoa .bussola-box {
+    margin-top: 6px;
+    max-width: 84px;
+  }
+  .cards-atuais.cards-lagoa .clima-divisor {
     display: none;
   }
-  .cards-atuais .card {
-    background: linear-gradient(180deg, rgba(10, 31, 50, 0.96) 0%, rgba(6, 20, 33, 0.98) 100%);
-    border-color: rgba(56, 189, 248, 0.26);
+}
+
+
+/* SWELLNOW_ICONS_TITLES_ALIGN */
+.cards-atuais .card-condicao-esq,
+.cards-atuais .clima-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cards-atuais .card-icone-box,
+.cards-atuais .clima-icone-circ {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cards-atuais .card-label {
+  line-height: 1.15;
+  margin: 0;
+}
+@media (max-width: 1279px) {
+  .cards-atuais.cards-lagoa .card-lagoa-vento .card-condicao-esq {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100%;
   }
-  .cards-atuais .card-icone-box {
-    background: rgba(56, 189, 248, 0.12);
-    border-color: rgba(56, 189, 248, 0.28);
+  .cards-atuais.cards-lagoa .card-lagoa-vento .card-condicao-esq > div:last-child {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+  .cards-atuais.cards-lagoa .clima-topo {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    width: 100%;
+  }
+}
+
+
+.cards-atuais .bussola-swell { border-color: rgba(56, 189, 248, 0.65); color: #7dd3fc; }
+@media (max-width: 1279px) {
+  .cards-atuais .bussola-swell {
+    width: 100%; max-width: 112px; height: auto; border-radius: 999px;
+    flex-direction: row; justify-content: center; gap: 6px; padding: 5px 10px; margin-top: 4px;
+    background: rgba(4, 15, 26, 0.72);
+  }
+  .cards-atuais .bussola-swell .bussola-norte { display: none; }
+}
+
+
+/* SWELLNOW_VIDEO_GRID_FIX */
+.cards-atuais {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  align-items: stretch !important;
+}
+@media (max-width: 899px) {
+  .cards-atuais {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .cards-atuais .card {
+    min-width: 0;
+    padding: 10px 8px 22px !important;
+  }
+  .cards-atuais .card-condicao {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 6px !important;
+  }
+  .cards-atuais .card-condicao-esq {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+  .cards-atuais .card-valor {
+    font-size: 1rem !important;
+    white-space: nowrap;
+  }
+  .cards-atuais .card-detalhe,
+  .cards-atuais .clima-nuvens-linha {
+    font-size: 0.62rem !important;
+    line-height: 1.2 !important;
+  }
+  .cards-atuais .bussola-box {
+    width: 100% !important;
+    max-width: 88px !important;
+    height: auto !important;
+    border-radius: 999px !important;
+    flex-direction: row !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    padding: 4px 8px !important;
+  }
+  .cards-atuais .bussola-norte {
+    display: none !important;
   }
 }
 
@@ -1170,6 +1542,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
         </div>
       </div>
     </div>
+
     <div class="cockpit-grid">
       <aside class="col-esquerda painel-lateral" aria-label="Lista de picos">
         <div class="painel-titulo">
@@ -1245,10 +1618,11 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
       <main class="col-central">
         {% if pacote and pacote.pico %}
-{% if pacote.atual %}
+          {% if pacote.atual %}
             <section class="cards-atuais" aria-label="Condições atuais">
               {% if pacote.ambiente == "MAR" %}
                 <div class="card card-condicao" data-bloco="ondulacao">
+                  <span style="color:#0ea5e9;display:contents;"><svg class="card-onda-rodape" viewBox="0 0 320 44" fill="none" aria-hidden="true"><path d="M0 28 C50 8, 105 44, 160 22 C215 2, 270 38, 320 18 L320 44 L0 44 Z" fill="currentColor"/></svg></span>
                   <svg class="onda-curva-bg" viewBox="0 0 260 110" fill="none" aria-hidden="true">
                     <path d="M0 78 C55 24, 105 95, 165 44 C205 12, 235 38, 260 22" stroke="#38bdf8" stroke-width="2.5"/>
                   </svg>
@@ -1257,12 +1631,18 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
                     <div>
                       <div class="card-label">ONDA</div>
                       <div class="card-valor">{% if pacote.atual.ondulacao_principal_m is not None %}{{ pacote.atual.ondulacao_principal_m }} m{% else %}—{% endif %}</div>
-                      <div class="card-detalhe" id="card-onda-detalhe">Período {% if pacote.atual.ondulacao_principal_s is not None %}{{ pacote.atual.ondulacao_principal_s }} s{% else %}—{% endif %}</div>
+                      <div class="card-detalhe" id="card-onda-detalhe">Período {% if pacote.atual.ondulacao_principal_s is not None %}{{ pacote.atual.ondulacao_principal_s }} s{% else %}—{% endif %}{% if pacote.atual.swell_dir_graus is not None %} • Swell {{ pacote.atual.swell_dir_graus }}°{% endif %}<span id="card-onda-pico"></span></div>
                     </div>
+                  </div>
+                  <div class="bussola-box bussola-swell" data-swell-dir="{{ pacote.atual.swell_dir_graus|default:'' }}">
+                    <span class="bussola-norte">SW</span>
+                    <svg class="bussola-seta" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l6 15-6-4-6 4 6-15z"/></svg>
+                    <span class="bussola-grau" id="card-swell-rosa">{% if pacote.atual.swell_dir_graus is not None %}{{ pacote.atual.swell_dir_graus }}°{% else %}—{% endif %}</span>
                   </div>
                 </div>
 
                 <div class="card card-condicao" data-bloco="mare">
+                  <span style="color:#9333ea;display:contents;"><svg class="card-onda-rodape" viewBox="0 0 320 44" fill="none" aria-hidden="true"><path d="M0 28 C50 8, 105 44, 160 22 C215 2, 270 38, 320 18 L320 44 L0 44 Z" fill="currentColor"/></svg></span>
                   <div class="card-condicao-esq">
                     <div class="card-icone-box">📈</div>
                     <div>
@@ -1278,41 +1658,61 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
                     <div class="card-icone-box">💨</div>
                     <div>
                       <div class="card-label">VENTO</div>
-                      <div class="card-valor">{% if pacote.atual.vento_kmh is not None %}{{ pacote.atual.vento_kmh }} km/h{% else %}{{ pacote.atual.vento_kt }} kt{% endif %}</div>
-                      <div class="card-detalhe">Rajada {% if pacote.atual.rajada_kmh is not None %}{{ pacote.atual.rajada_kmh }} km/h{% else %}{{ pacote.atual.rajada_kt }} kt{% endif %} • {{ pacote.atual.vento_dir_graus }}° ({{ pacote.atual.vento_relativa }})</div>
+                      <div class="card-valor">{% if pacote.atual.vento_kmh is not None %}{{ pacote.atual.vento_kmh }} km/h{% elif pacote.atual.vento_kt is not None %}{{ pacote.atual.vento_kt }} kt{% else %}—{% endif %}</div>
+                      <div class="card-detalhe" id="card-vento-detalhe"><div class="card-detalhe">Rajada {% if pacote.atual.rajada_kmh is not None %}{{ pacote.atual.rajada_kmh }} km/h{% elif pacote.atual.rajada_kt is not None %}{{ pacote.atual.rajada_kt }} kt{% else %}—{% endif %} • {{ pacote.atual.vento_dir_graus }}° ({{ pacote.atual.vento_relativa }})<span id="card-vento-pico"></span></div>
                     </div>
                   </div>
-                  <div class="bussola-box">
+                  <div class="bussola-box" data-vento-dir="{{ pacote.atual.vento_dir_graus|default:'' }}">
                     <span class="bussola-norte">N</span>
                     <svg class="bussola-seta" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l6 15-6-4-6 4 6-15z"/></svg>
                     <span class="bussola-grau">{{ pacote.atual.vento_dir_graus|default:"—" }}°</span>
                   </div>
                 </div>
               {% else %}
-                <div class="card" data-bloco="vento">
-                  <div class="card-label">Vento</div>
-                  <div class="card-valor">{% if pacote.atual.vento_kmh is not None %}{{ pacote.atual.vento_kmh }} km/h{% else %}{{ pacote.atual.vento_kt }} kt{% endif %}</div>
-                  <div class="card-detalhe">Rajada {% if pacote.atual.rajada_kmh is not None %}{{ pacote.atual.rajada_kmh }} km/h{% else %}{{ pacote.atual.rajada_kt }} kt{% endif %} • {{ pacote.atual.vento_dir_graus }}°</div>
+                <div class="card card-condicao" data-bloco="vento">
+                  <div class="card-condicao-esq">
+                    <div class="card-icone-box">💨</div>
+                    <div>
+                      <div class="card-label">Vento</div>
+                      <div class="card-valor">{% if pacote.atual.vento_kt is not None %}{{ pacote.atual.vento_kt }} kt{% elif pacote.atual.vento_kmh is not None %}{{ pacote.atual.vento_kmh }} kt{% else %}—{% endif %}</div>
+                      <div class="card-detalhe">Rajada {% if pacote.atual.rajada_kt is not None %}{{ pacote.atual.rajada_kt }} kt{% elif pacote.atual.rajada_kmh is not None %}{{ pacote.atual.rajada_kmh }} kt{% else %}—{% endif %} • {{ pacote.atual.vento_dir_graus }}°</div>
+                    </div>
+                  </div>
+                  <div class="bussola-box" data-vento-dir="{{ pacote.atual.vento_dir_graus|default:'' }}">
+                    <span class="bussola-norte">N</span>
+                    <svg class="bussola-seta" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l6 15-6-4-6 4 6-15z"/></svg>
+                    <span class="bussola-grau">{{ pacote.atual.vento_dir_graus|default:"—" }}°</span>
+                  </div>
                 </div>
-                <div class="card" data-bloco="clima">
-                  <div class="card-label">Temperatura</div>
+                <div class="card card-clima-temp" data-bloco="clima">
+                  <span style="color:#0ea5e9;display:contents;"><svg class="card-onda-rodape" viewBox="0 0 320 44" fill="none" aria-hidden="true"><path d="M0 28 C50 8, 105 44, 160 22 C215 2, 270 38, 320 18 L320 44 L0 44 Z" fill="currentColor"/></svg></span>
+                  <div class="clima-topo">
+                    <span class="clima-icone-circ">🌡️</span>
+                    <div class="card-label">Temp.</div>
+                  </div>
                   <div class="card-valor">{% if pacote.atual.temp_ar is not None %}{{ pacote.atual.temp_ar }}°C{% else %}—{% endif %}</div>
+                  <div class="clima-rodape-vazio" aria-hidden="true"></div>
                 </div>
-                <div class="card" data-bloco="clima">
-                  <div class="card-label">UV / Nuvens</div>
+                <div class="card card-clima-uv" data-bloco="clima">
+                  <span style="color:#9333ea;display:contents;"><svg class="card-onda-rodape" viewBox="0 0 320 44" fill="none" aria-hidden="true"><path d="M0 28 C50 8, 105 44, 160 22 C215 2, 270 38, 320 18 L320 44 L0 44 Z" fill="currentColor"/></svg></span>
+                  <div class="clima-topo">
+                    <span class="clima-icone-circ">☀️</span>
+                    <div class="card-label">UV / Nuvens</div>
+                  </div>
                   <div class="card-valor">{{ pacote.atual.uv|default:"—" }}</div>
-                  <div class="card-detalhe">Nuvens {{ pacote.atual.nuvens_pct|default:"—" }}%</div>
+                  <div class="clima-divisor"></div>
+                  <div class="clima-nuvens-linha">☁️ Nuvens {{ pacote.atual.nuvens_pct|default:"—" }}%</div>
                 </div>
               {% endif %}
             </section>
 
             <div class="sync-readout" id="sync-readout">
               <span>Cursor sincronizado: <strong id="sync-hora">Passe o mouse ou arraste o dedo</strong></span>
-              <span id="sync-metricas">Onda • Maré • Vento • Potência</span>
+              <span id="sync-metricas">{% if pacote.ambiente == "LAGOA" %}Vento (kt) • Temp. • UV{% else %}Onda • Maré • Vento • Potência{% endif %}</span>
             </div>
 
             <div class="toolbar-graficos">
-              <div class="secao-card-header"><span>GRADE HORÁRIA • PERÍODO E ONDA</span></div>
+              <div class="secao-card-header"><span>{% if pacote.ambiente == "LAGOA" %}GRADE HORÁRIA • VENTO (KT){% else %}GRADE HORÁRIA • PERÍODO E ONDA{% endif %}</span></div>
               <div class="range-group" role="group">
                 <button type="button" class="range-btn {% if janela_ativa == '24h' %}ativo{% endif %}" data-horas="24" data-janela="24h">24h</button>
                 <button type="button" class="range-btn {% if janela_ativa == '48h' %}ativo{% endif %}" data-horas="48" data-janela="48h">48h</button>
@@ -1399,7 +1799,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
               <article class="grafico-card" data-bloco="vento">
                 <div class="grafico-header">
                   <div class="grafico-titulo">Vento</div>
-                  <div class="grafico-unidade">km/h</div>
+                  <div class="grafico-unidade">{% if pacote.ambiente == "LAGOA" %}kt{% else %}km/h{% endif %}</div>
                 </div>
                 <div class="legenda">
                   <span class="legenda-item"><span class="swatch" style="background: var(--wind);"></span>Velocidade</span>
@@ -1428,8 +1828,8 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
                   <thead>
                     <tr>
                       <th>Horário</th>
-                      <th>Vento (km/h · kt)</th>
-                      <th>Rajada (km/h · kt)</th>
+                      <th>{% if pacote.ambiente == "LAGOA" %}Vento (kt · km/h){% else %}Vento (km/h · kt){% endif %}</th>
+                      <th>{% if pacote.ambiente == "LAGOA" %}Rajada (kt · km/h){% else %}Rajada (km/h · kt){% endif %}</th>
                       <th>Direção</th>
                       {% if pacote.ambiente == "MAR" %}
                         <th>Maré (m)</th>
@@ -1542,8 +1942,27 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 (function() {
+
+  document.querySelectorAll(".bussola-swell[data-swell-dir]").forEach(box => {
+    const grau = Number(box.dataset.swellDir);
+    if (Number.isNaN(grau) || box.dataset.swellDir === "") return;
+    const seta = box.querySelector(".bussola-seta");
+    if (seta) seta.style.transform = `rotate(${grau}deg)`;
+    const label = box.querySelector(".bussola-grau");
+    const setores = ["N", "NE", "L", "SE", "S", "SO", "O", "NO"];
+    const rosa = setores[Math.round(((grau % 360) / 45)) % 8];
+    if (label) label.textContent = `${grau}° ${rosa}`;
+  });
+
   const btnRefresh = document.getElementById("btn-atualizar-pagina");
   if (btnRefresh) btnRefresh.addEventListener("click", () => window.location.reload());
+
+  document.querySelectorAll(".bussola-box[data-vento-dir]").forEach(box => {
+    const grau = Number(box.dataset.ventoDir);
+    if (Number.isNaN(grau)) return;
+    const seta = box.querySelector(".bussola-seta");
+    if (seta) seta.style.transform = `rotate(${grau}deg)`;
+  });
 
   let mapaPicoInstancia = null;
 
@@ -1719,28 +2138,28 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     btnLimparRecentes.addEventListener("click", () => {
       try { localStorage.removeItem(STORAGE_KEY_RECENTES); } catch (e) {}
       function renderizarRecentesSync() {
-    renderizarRecentes();
-    const mobWrap = document.getElementById("mob-recentes-wrap");
-    const mobBox = document.getElementById("mob-recentes-lista");
-    const deskBox = document.getElementById("recentes-lista");
-    if (!mobWrap || !mobBox || !deskBox) return;
-    const chips = Array.from(deskBox.querySelectorAll("a")).slice(0, 3);
-    if (!chips.length) {
-      mobWrap.classList.add("hidden");
-      mobBox.innerHTML = "";
-      return;
-    }
-    mobBox.innerHTML = chips.map(a => a.outerHTML).join("");
-    mobWrap.classList.remove("hidden");
-  }
-  const btnMobLimpar = document.getElementById("btn-mob-limpar-recentes");
-  if (btnMobLimpar) {
-    btnMobLimpar.addEventListener("click", () => {
-      try { localStorage.removeItem(STORAGE_KEY_RECENTES); } catch (e) {}
+        renderizarRecentes();
+        const mobWrap = document.getElementById("mob-recentes-wrap");
+        const mobBox = document.getElementById("mob-recentes-lista");
+        const deskBox = document.getElementById("recentes-lista");
+        if (!mobWrap || !mobBox || !deskBox) return;
+        const chips = Array.from(deskBox.querySelectorAll("a")).slice(0, 3);
+        if (!chips.length) {
+          mobWrap.classList.add("hidden");
+          mobBox.innerHTML = "";
+          return;
+        }
+        mobBox.innerHTML = chips.map(a => a.outerHTML).join("");
+        mobWrap.classList.remove("hidden");
+      }
+      const btnMobLimpar = document.getElementById("btn-mob-limpar-recentes");
+      if (btnMobLimpar) {
+        btnMobLimpar.addEventListener("click", () => {
+          try { localStorage.removeItem(STORAGE_KEY_RECENTES); } catch (e) {}
+          renderizarRecentesSync();
+        });
+      }
       renderizarRecentesSync();
-    });
-  }
-  renderizarRecentesSync();
     });
   }
   renderizarRecentes();
@@ -1853,6 +2272,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       "swell_s": {% if h.swell_s is not None %}{{ h.swell_s }}{% else %}null{% endif %},
       "onda_total_m": {% if h.onda_total_m is not None %}{{ h.onda_total_m }}{% else %}null{% endif %},
       "onda_total_s": {% if h.onda_total_s is not None %}{{ h.onda_total_s }}{% else %}null{% endif %},
+      "swell_dir_graus": {% if h.swell_dir_graus is not None %}{{ h.swell_dir_graus }}{% else %}null{% endif %},
       "temp_ar": {% if h.temp_ar is not None %}{{ h.temp_ar }}{% else %}null{% endif %},
       "uv": {% if h.uv is not None %}{{ h.uv }}{% else %}null{% endif %},
       "nuvens_pct": {% if h.nuvens_pct is not None %}{{ h.nuvens_pct }}{% else %}null{% endif %}
@@ -1868,6 +2288,8 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
   const todosPontos = JSON.parse(rawEl.textContent);
   const ambiente = "{{ pacote.ambiente|default:'MAR'|escapejs }}";
+  const ehLagoa = ambiente === "LAGOA";
+  const unidadeVento = ehLagoa ? "kt" : "km/h";
   const modalidadeAtiva = "{{ pacote.modalidade_ativa|default:'kitesurf'|escapejs }}";
   const focoOndaPrincipal = ambiente === "MAR" && (modalidadeAtiva === "surf" || modalidadeAtiva === "bodyboard");
   const orientacaoGraus = Number("{{ pacote.pico.orientacao_graus|default:0 }}");
@@ -1887,6 +2309,19 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     sup:       ["vento", "potencia", "mare", "clima"],
     natacao:   ["vento", "potencia", "mare", "clima"],
   };
+
+  function ventoValor(p, campoBase) {
+    const kt = p[`${campoBase}_kt`];
+    const kmh = p[`${campoBase}_kmh`];
+    if (ehLagoa) {
+      if (typeof kt === "number") return kt;
+      if (typeof kmh === "number") return kmh / 1.852;
+      return null;
+    }
+    if (typeof kmh === "number") return kmh;
+    if (typeof kt === "number") return kt * 1.852;
+    return null;
+  }
 
   function alturaOnda(p) {
     return focoOndaPrincipal
@@ -1948,6 +2383,14 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
   function esconderTooltip() { tooltip.style.display = "none"; }
 
+  function direcaoSwell(p) {
+    if (!p) return null;
+    const g = focoOndaPrincipal
+      ? (typeof p.swell_dir_graus === "number" ? p.swell_dir_graus : p.onda_total_dir_graus)
+      : (typeof p.onda_total_dir_graus === "number" ? p.onda_total_dir_graus : p.swell_dir_graus);
+    return typeof g === "number" && !Number.isNaN(g) ? g : null;
+  }
+
   function montarTooltipHora(p) {
     const h = ambiente === "MAR" ? alturaOnda(p) : null;
     const t = ambiente === "MAR" ? periodoOnda(p) : null;
@@ -1956,12 +2399,17 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     if (ambiente === "MAR") {
       if (typeof h === "number") linhas.push(`Onda: <strong>${h.toFixed(2)} m</strong>`);
       if (typeof t === "number") linhas.push(`Período: <strong>${t.toFixed(1)} s</strong>`);
+      const dirSwell = direcaoSwell(p);
+      if (dirSwell !== null) linhas.push(`Swell: <strong>${dirSwell}° ${grauParaRosa(dirSwell)}</strong>`);
       if (typeof pot === "number") linhas.push(`Potência: <strong>${pot.toFixed(1)} kW/m</strong>`);
       if (typeof p.mare_m === "number") linhas.push(`Maré: <strong>${p.mare_m.toFixed(2)} m</strong>${p.mare_tendencia ? " • " + p.mare_tendencia : ""}`);
     }
-    if (typeof p.vento_kmh === "number") {
-      const ktTxt = typeof p.vento_kt === "number" ? ` (${p.vento_kt.toFixed(1)} kt)` : "";
-      linhas.push(`Vento: <strong>${p.vento_kmh.toFixed(1)} km/h</strong>${ktTxt} (${p.vento_dir_graus ?? "—"}° ${grauParaRosa(p.vento_dir_graus)})`);
+    const vPrim = ventoValor(p, "vento");
+    if (typeof vPrim === "number") {
+      const secTxt = ehLagoa && typeof p.vento_kmh === "number"
+        ? ` (${p.vento_kmh.toFixed(1)} km/h)`
+        : (!ehLagoa && typeof p.vento_kt === "number" ? ` (${p.vento_kt.toFixed(1)} kt)` : "");
+      linhas.push(`Vento: <strong>${vPrim.toFixed(1)} ${unidadeVento}</strong>${secTxt} (${p.vento_dir_graus ?? "—"}° ${grauParaRosa(p.vento_dir_graus)})`);
     }
     if (typeof p.temp_ar === "number") linhas.push(`Temp.: <strong>${p.temp_ar.toFixed(1)}°C</strong>`);
     return linhas.join("<br>");
@@ -1979,7 +2427,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       const metEl = document.getElementById("sync-metricas");
       if (horaEl) horaEl.textContent = "Passe o mouse ou arraste o dedo";
       const syncBox = document.getElementById("sync-readout"); if (syncBox) syncBox.classList.remove("ativo-cursor");
-      if (metEl) metEl.textContent = "Onda • Maré • Vento • Potência";
+      if (metEl) metEl.textContent = ehLagoa ? "Vento (kt) • Temp. • UV" : "Onda • Maré • Vento • Potência";
       esconderTooltip();
       return;
     }
@@ -2011,6 +2459,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     const h = alturaOnda(p);
     const t = periodoOnda(p);
     const pot = calcularPotenciaKwM(h, t);
+    const vPrim = ventoValor(p, "vento");
     const horaEl = document.getElementById("sync-hora");
     const metEl = document.getElementById("sync-metricas");
     const syncBox = document.getElementById("sync-readout"); if (syncBox) syncBox.classList.add("ativo-cursor");
@@ -2019,7 +2468,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       const partes = [];
       if (ambiente === "MAR" && typeof h === "number") partes.push(`Onda ${h.toFixed(2)}m`);
       if (ambiente === "MAR" && typeof p.mare_m === "number") partes.push(`Maré ${p.mare_m.toFixed(2)}m`);
-      if (typeof p.vento_kmh === "number") partes.push(`Vento ${p.vento_kmh.toFixed(1)}km/h`);
+      if (typeof vPrim === "number") partes.push(`Vento ${vPrim.toFixed(1)}${unidadeVento}`);
       if (ambiente === "MAR" && typeof pot === "number") partes.push(`Pot ${pot.toFixed(1)}kW/m`);
       metEl.textContent = partes.join(" • ") || "—";
     }
@@ -2053,10 +2502,11 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     if (periodoColsEl) {
       periodoColsEl.innerHTML = pontos.map((p, idx) => {
         const t = ambiente === "MAR" ? periodoOnda(p) : null;
+        const vPrim = ventoValor(p, "vento");
         const cor = ambiente === "MAR" ? corPorPeriodo(t) : "#38bdf8";
         const rotulo = ambiente === "MAR"
           ? (typeof t === "number" ? `${t.toFixed(0)}s` : "—")
-          : (typeof p.vento_kmh === "number" ? `${p.vento_kmh.toFixed(0)}` : "—");
+          : (typeof vPrim === "number" ? `${vPrim.toFixed(0)}kt` : "—");
         return `<div class="periodo-col" data-idx="${idx}"><div class="periodo-hora-topo">${p.hora_curta}</div><div class="periodo-pill" style="background:${cor};">${rotulo}</div></div>`;
       }).join("");
       periodoColsEl.querySelectorAll(".periodo-col").forEach(col => {
@@ -2264,13 +2714,32 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       mareListaEl.innerHTML = extremos.slice(0, 6).map(txt => `<span class="extremo-chip">${txt}</span>`).join("");
     }
 
-    const pots = pontos.map(p => calcularPotenciaKwM(alturaOnda(p), periodoOnda(p))).filter(v => typeof v === "number");
+    const pots = pontos
+      .map((p, idx) => ({ val: calcularPotenciaKwM(alturaOnda(p), periodoOnda(p)), idx }))
+      .filter(item => typeof item.val === "number");
     const potResumoEl = document.getElementById("potencia-pico-resumo");
     const potFaixaEl = document.getElementById("potencia-faixa");
     if (pots.length) {
-      const minP = Math.min(...pots).toFixed(1), maxP = Math.max(...pots).toFixed(1);
-      if (potResumoEl) potResumoEl.textContent = `Pico: ${maxP} kW/m`;
-      if (potFaixaEl) potFaixaEl.innerHTML = `<span>Faixa: <strong>${minP} – ${maxP} kW/m</strong></span><span>0,49 × onda² × período</span>`;
+      const vals = pots.map(item => item.val);
+      const minP = Math.min(...vals);
+      const maxP = Math.max(...vals);
+      const mediaP = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const picoItem = pots.reduce((best, curr) => (curr.val > best.val ? curr : best), pots[0]);
+      const horaPico = pontos[picoItem.idx]?.hora_curta || pontos[picoItem.idx]?.hora || "—";
+      const rotuloForca = maxP < 1.5 ? "Fraca"
+        : maxP < 3.0 ? "Leve a Boa"
+        : maxP < 5.0 ? "Boa a Forte"
+        : maxP < 8.0 ? "Forte"
+        : "Pesada";
+      const delta = vals[vals.length - 1] - vals[0];
+      const tendenciaTxt = delta > 0.35 ? "subindo" : delta < -0.35 ? "caindo" : "estável";
+      if (potResumoEl) potResumoEl.textContent = `Pico: ${maxP.toFixed(1)} kW/m às ${horaPico}`;
+      if (potFaixaEl) {
+        potFaixaEl.innerHTML =
+          `<span>Leitura: <strong>${rotuloForca}</strong></span>` +
+          `<span>Média: <strong>${mediaP.toFixed(1)} kW/m</strong></span>` +
+          `<span>Janela (${minP.toFixed(1)}–${maxP.toFixed(1)}): <strong>${tendenciaTxt}</strong></span>`;
+      }
     }
   }
 
@@ -2286,7 +2755,9 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       const vKt = typeof p.vento_kt === "number" ? p.vento_kt.toFixed(1) : "—";
       const rKmh = typeof p.rajada_kmh === "number" ? p.rajada_kmh.toFixed(1) : "—";
       const rKt = typeof p.rajada_kt === "number" ? p.rajada_kt.toFixed(1) : "—";
-      return `<tr><td>${p.hora}</td><td>${vKmh} km/h (${vKt} kt)</td><td>${rKmh} km/h (${rKt} kt)</td><td>${p.vento_dir_graus ?? "—"}°</td>${colMar}<td>${typeof p.temp_ar === "number" ? p.temp_ar.toFixed(1) + "°C" : "—"} • UV ${p.uv ?? "—"} • ${p.nuvens_pct ?? "—"}%</td></tr>`;
+      const colVento = ehLagoa ? `${vKt} kt (${vKmh} km/h)` : `${vKmh} km/h (${vKt} kt)`;
+      const colRajada = ehLagoa ? `${rKt} kt (${rKmh} km/h)` : `${rKmh} km/h (${rKt} kt)`;
+      return `<tr><td>${p.hora}</td><td>${colVento}</td><td>${colRajada}</td><td>${p.vento_dir_graus ?? "—"}°</td>${colMar}<td>${typeof p.temp_ar === "number" ? p.temp_ar.toFixed(1) + "°C" : "—"} • UV ${p.uv ?? "—"} • ${p.nuvens_pct ?? "—"}%</td></tr>`;
     }).join("");
   }
 
@@ -2298,15 +2769,39 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       if (idx !== -1) el.classList.add("prioridade-" + (idx + 1));
       const oldBadge = el.querySelector(".badge-foco");
       if (oldBadge) oldBadge.remove();
-      if (idx === 0) {
-        const titulo = el.querySelector(".grafico-titulo, .card-label");
-        if (titulo) {
-          const b = document.createElement("span");
-          b.className = "badge-foco"; b.textContent = "Foco";
-          titulo.appendChild(b);
-        }
-      }
+      
     });
+  }
+
+  
+  function atualizarPicosCards(pontos) {
+    if (!Array.isArray(pontos) || !pontos.length) return;
+    const ondaPicoEl = document.getElementById("card-onda-pico");
+    if (ondaPicoEl && ambiente === "MAR") {
+      let melhorOnda = null;
+      pontos.forEach(p => {
+        const h = alturaOnda(p);
+        if (typeof h === "number" && (!melhorOnda || h > melhorOnda.val)) {
+          melhorOnda = { val: h, hora: p.hora_curta || p.hora || "" };
+        }
+      });
+      ondaPicoEl.textContent = melhorOnda
+        ? ` • Pico ${melhorOnda.val.toFixed(2).replace(".", ",")} m (${melhorOnda.hora})`
+        : "";
+    }
+    const ventoPicoEl = document.getElementById("card-vento-pico");
+    if (ventoPicoEl) {
+      let melhorVento = null;
+      pontos.forEach(p => {
+        const v = ventoValor(p, "vento");
+        if (typeof v === "number" && (!melhorVento || v > melhorVento.val)) {
+          melhorVento = { val: v, hora: p.hora_curta || p.hora || "" };
+        }
+      });
+      ventoPicoEl.textContent = melhorVento
+        ? ` • Pico ${melhorVento.val.toFixed(1).replace(".", ",")} ${unidadeVento} (${melhorVento.hora})`
+        : "";
+    }
   }
 
   function renderizarTudo() {
@@ -2317,12 +2812,18 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
     const processados = recorte.map(p => {
       const hRef = alturaOnda(p), tRef = periodoOnda(p);
-      return { ...p, potencia_onda_ref_kwm: calcularPotenciaKwM(hRef, tRef) };
+      return {
+        ...p,
+        potencia_onda_ref_kwm: calcularPotenciaKwM(hRef, tRef),
+        vento_plot: ventoValor(p, "vento"),
+        rajada_plot: ventoValor(p, "rajada")
+      };
     });
 
     aplicarPrioridadeModalidade();
     atualizarGradeSuperior(recorte);
     atualizarMetaMarinha(recorte);
+    atualizarPicosCards(recorte);
     atualizarClima(recorte);
     atualizarTabela(recorte);
 
@@ -2336,9 +2837,9 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       ], { decimais: 2, forcarZeroBase: true });
     }
 
-    renderizarSerieSVG("chart-vento", recorte, [
-      { campo: "vento_kmh", cor: "#38bdf8", largura: "2.5", preencher: true },
-      { campo: "rajada_kmh", cor: "#7dd3fc", largura: "2", tracejado: true, preencher: false }
+    renderizarSerieSVG("chart-vento", processados, [
+      { campo: "vento_plot", cor: "#38bdf8", largura: "2.5", preencher: true },
+      { campo: "rajada_plot", cor: "#7dd3fc", largura: "2", tracejado: true, preencher: false }
     ], { decimais: 1, forcarZeroBase: true });
 
     if (indiceSincronizado !== null) sincronizarCursor(indiceSincronizado);
@@ -2399,7 +2900,6 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   });
 })();
 </script>
-
 
 <script>
 (function() {

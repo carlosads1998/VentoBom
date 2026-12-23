@@ -22,6 +22,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
 
+def _split_csv_env(var_name):
+    raw = os.getenv(var_name, '').strip()
+    return [item.strip() for item in raw.split(',') if item.strip()]
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
@@ -34,19 +39,39 @@ SECRET_KEY = os.getenv(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'True').lower() in ('1', 'true', 'yes')
 
-_allowed_hosts = os.getenv('ALLOWED_HOSTS', '').strip()
-ALLOWED_HOSTS = [h.strip() for h in _allowed_hosts.split(',') if h.strip()]
+ALLOWED_HOSTS = _split_csv_env('ALLOWED_HOSTS')
 if not ALLOWED_HOSTS:
-    ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'swellnow.onrender.com', '.onrender.com']
-else:
-    for _host in ('swellnow.onrender.com', '.onrender.com'):
-        if _host not in ALLOWED_HOSTS:
-            ALLOWED_HOSTS.append(_host)
+    ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
-CSRF_TRUSTED_ORIGINS = [
+for _host in (
+    'swellnow.onrender.com',
+    '.onrender.com',
+    'swellnow.com.br',
+    'www.swellnow.com.br',
+):
+    if _host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_host)
+
+CSRF_TRUSTED_ORIGINS = _split_csv_env('CSRF_TRUSTED_ORIGINS')
+for _origin in (
     'https://swellnow.onrender.com',
     'https://*.onrender.com',
-]
+    'https://swellnow.com.br',
+    'https://www.swellnow.com.br',
+):
+    if _origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_origin)
+
+# Render encerra TLS no proxy reverso
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+USE_X_FORWARDED_HOST = True
+
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = (
+        os.getenv('SECURE_SSL_REDIRECT', 'True').lower() in ('1', 'true', 'yes')
+    )
 
 
 # Application definition

@@ -22,7 +22,7 @@ MARINE_URL = "https://marine-api.open-meteo.com/v1/marine"
 
 MODALIDADES_MAR = ("surf", "bodyboard", "kitesurf", "windsurf", "natacao", "sup")
 MODALIDADES_LAGOA = ("kitesurf", "windsurf", "natacao", "sup")
-MODELOS_VENTO = ("gfs_seamless",)  # Alternativa para teste: ("gfs_seamless",)
+MODELOS_VENTO = ("gfs_seamless",)
 
 HOURLY_WEATHER_VARS = ",".join([
     "temperature_2m",
@@ -48,6 +48,12 @@ INTERVALO_ENTRE_REQUISICOES_S = 2.0
 REQUEST_TIMEOUT: tuple[float, float] = (10.0, 35.0)
 CACHE_TTL_SEGUNDOS = 1800
 FATOR_ALTURA_SURF_POR_PICO: dict[str, float] = {}
+
+# Calibração suave para aproximar o GFS do Windguru (WG) em lagoas
+FATOR_VENTO_POR_AMBIENTE: dict[str, float] = {
+    "LAGOA": 1.15,
+    "MAR": 1.00,
+}
 
 _SESSION: requests.Session | None = None
 
@@ -344,6 +350,7 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3, usar_cache: bool = True) 
 
     modalidades_ativas = MODALIDADES_MAR if pico.ambiente == "MAR" else MODALIDADES_LAGOA
     fator_surf = _fator_surf_pico(pico)
+    fator_vento = FATOR_VENTO_POR_AMBIENTE.get(pico.ambiente, 1.0)
     total_atualizados = 0
     fontes_mare_vistas: set[str] = set()
     rajadas_ausentes = 0
@@ -364,6 +371,12 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3, usar_cache: bool = True) 
         )
         if rajada_med is None:
             rajadas_ausentes += 1
+
+        if vento_med is not None:
+            vento_med *= fator_vento
+        if rajada_med is not None:
+            rajada_med *= fator_vento
+
         dir_med = _mediana_ou_none(
             [_extrair_serie_modelo(w_hourly, "wind_direction_10m", m, idx) for m in MODELOS_VENTO]
         )
