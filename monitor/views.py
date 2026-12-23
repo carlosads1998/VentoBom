@@ -1,3 +1,4 @@
+import hmac
 import io
 import logging
 import os
@@ -21,11 +22,14 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from monitor.forms import AnuncioTripForm, PerfilUsuarioForm
 from monitor.models import (
+    AnuncioTrip,
     CheckIn,
     Cidade,
     ConclusaoTarefa,
     Estado,
+    PerfilUsuario,
     Pico,
     PontuacaoEvento,
     PostagemMural,
@@ -60,7 +64,12 @@ def _resolver_janela(request) -> str:
     return JANELA_PADRAO
 
 
-def _montar_query_navegacao(pico_id=None, modalidade: str = "", janela: str = "") -> str:
+def _montar_query_navegacao(
+    pico_id=None,
+    modalidade: str = "",
+    janela: str = "",
+    aba: str = "",
+) -> str:
     params = {}
     if pico_id:
         params["pico"] = pico_id
@@ -68,7 +77,27 @@ def _montar_query_navegacao(pico_id=None, modalidade: str = "", janela: str = ""
         params["modalidade"] = modalidade
     if janela in JANELAS_VALIDAS:
         params["janela"] = janela
+    if aba in ("bora", "trips"):
+        params["aba"] = aba
     return urlencode(params)
+
+
+def _nome_publico_usuario(usuario) -> str:
+    if not usuario:
+        return "Comunidade"
+    perfil = getattr(usuario, "perfil", None)
+    if perfil:
+        return perfil.nome_publico
+    return (usuario.get_full_name() or usuario.username or "Comunidade").strip()
+
+
+def _avatar_url_usuario(usuario) -> str:
+    if not usuario:
+        return ""
+    perfil = getattr(usuario, "perfil", None)
+    if perfil and perfil.foto:
+        return perfil.foto.url
+    return ""
 
 
 def _executar_atualizacao_em_background(
@@ -219,16 +248,76 @@ def logout_view(request):
     return redirect(f"{destino}?{query}" if query else destino)
 
 
+@login_required
+@never_cache
+def editar_perfil(request):
+    perfil, _ = PerfilUsuario.objects.get_or_create(usuario=request.user)
+    if request.method == "POST":
+        form = PerfilUsuarioForm(request.POST, request.FILES, instance=perfil)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Perfil atualizado com sucesso!")
+            return redirect("monitor:feed")
+    else:
+        form = PerfilUsuarioForm(instance=perfil)
+
+    return render(
+        request,
+        "monitor/perfil.html",
+        {
+            "form": form,
+            "perfil": perfil,
+        },
+    )
+
+
+@login_required
+@never_cache
+def historico_checkins(request):
+    checkins = list(
+        CheckIn.objects.filter(usuario=request.user)
+        .select_related("pico", "pico__cidade", "pico__cidade__estado")
+        .order_by("-data_hora_sessao", "-criado_em")
+    )
+    picos_visitados = len({c.pico_id for c in checkins})
+    return render(
+        request,
+        "monitor/historico.html",
+        {
+            "checkins": checkins,
+            "total_checkins": len(checkins),
+            "picos_visitados": picos_visitados,
+        },
+    )
+
+
 @never_cache
 def previsao_view(request):
-    picos, pico_selecionado, modalidade_ativa = _resolver_pico_e_modalidade(request)
+    picos, _, modalidade_padrao = _resolver_pico_e_modalidade(request)
+    pico_get_raw = (request.GET.get("pico") or "").strip()
+    if pico_get_raw:
+        pico_selecionado = next((p for p in picos if str(p.id) == pico_get_raw), None)
+    else:
+        pico_selecionado = None
+
+    modalidade_get_raw = (request.GET.get("modalidade") or "").strip()
+    modalidade_ativa = (
+        modalidade_get_raw
+        if modalidade_get_raw
+        else (modalidade_padrao if pico_selecionado else "")
+    )
+
     janela_ativa = _resolver_janela(request)
-    pacote = obter_pacote_previsao(pico_selecionado, modalidade_ativa) if pico_selecionado else None
+    pacote = (
+        obter_pacote_previsao(pico_selecionado, modalidade_ativa)
+        if (pico_selecionado and modalidade_ativa)
+        else None
+    )
 
     checkins_recentes = (
         list(
             CheckIn.objects.filter(pico=pico_selecionado)
-            .select_related("usuario")
+            .select_related("usuario", "usuario__perfil")
             .order_by("-criado_em")[:4]
         )
         if pico_selecionado
@@ -330,7 +419,7 @@ def reagir_checkin(request, checkin_id: int):
 
     autor_nome = (request.POST.get("autor_nome") or "").strip()
     if not autor_nome:
-        autor_nome = request.user.get_full_name() or request.user.username or "Galera SwellON"
+        autor_nome = _nome_publico_usuario(request.user)
 
     _, criada = ReacaoCheckIn.objects.get_or_create(
         checkin=checkin,
@@ -359,76 +448,128 @@ def mural_bora(request):
     if not request.user.is_authenticated:
         return _render_bloqueio_comunidade(request, "mural")
 
-    picos, pico_selecionado, modalidade_ativa = _resolver_pico_e_modalidade(request)
+    picos, pico_padrao, modalidade_ativa = _resolver_pico_e_modalidade(request)
+    pico_get_raw = (request.GET.get("pico") or "").strip()
+    if pico_get_raw:
+        pico_selecionado = next((p for p in picos if str(p.id) == pico_get_raw), None)
+    else:
+        pico_selecionado = None
+    modalidade_get_raw = (request.GET.get("modalidade") or "").strip()
+    if not modalidade_get_raw:
+        modalidade_ativa = ""
     janela_ativa = _resolver_janela(request)
+    aba_raw = (request.GET.get("aba") or request.POST.get("aba") or "bora").strip().lower()
+    aba = aba_raw if aba_raw in ("bora", "trips") else "bora"
+
     erro = None
+    form_trip = AnuncioTripForm()
 
-    if request.method == "POST" and pico_selecionado:
-        autor_nome = (request.POST.get("autor_nome") or "").strip()
-        if not autor_nome:
-            autor_nome = (request.user.get_full_name() or "").strip() or request.user.username
+    if request.method == "POST":
+        form_tipo = (request.POST.get("form_tipo") or "bora").strip().lower()
 
-        modalidade_post = (request.POST.get("modalidade") or modalidade_ativa).strip()
-        if modalidade_post not in modalidades_disponiveis_para_pico(pico_selecionado):
-            modalidade_post = modalidade_ativa
-
-        mensagem = (request.POST.get("mensagem") or "").strip()
-        horario_raw = (request.POST.get("horario_alvo") or "").strip()
-
-        tz = timezone.get_current_timezone()
-        horario_alvo = None
-        if horario_raw:
-            try:
-                dt_naive = timezone.datetime.fromisoformat(horario_raw)
-                horario_alvo = (
-                    timezone.make_aware(dt_naive, tz)
-                    if timezone.is_naive(dt_naive)
-                    else dt_naive.astimezone(tz)
+        if form_tipo == "anuncio_trip":
+            form_trip = AnuncioTripForm(request.POST)
+            if form_trip.is_valid():
+                anuncio = form_trip.save(commit=False)
+                anuncio.autor = request.user
+                anuncio.save()
+                form_trip.save_m2m()
+                messages.success(request, "Anúncio de trip/parceiro publicado no mural!")
+                query = _montar_query_navegacao(
+                    pico_id=pico_selecionado.id if pico_selecionado else None,
+                    modalidade=modalidade_ativa,
+                    janela=janela_ativa,
+                    aba="trips",
                 )
-            except ValueError:
-                horario_alvo = None
-
-        if horario_alvo is None:
-            horario_alvo = timezone.localtime(timezone.now()).replace(minute=0, second=0, microsecond=0)
-
-        if not mensagem:
-            erro = "Escreva uma mensagem curta convidando a galera."
+                return redirect(f"{reverse('monitor:mural')}?{query}")
+            aba = "trips"
+            erro = "Confira os campos do anúncio antes de publicar."
         else:
-            PostagemMural.objects.create(
-                pico=pico_selecionado,
-                modalidade=modalidade_post,
-                autor=request.user,
-                autor_nome=autor_nome[:80],
-                horario_alvo=horario_alvo,
-                mensagem=mensagem[:280],
-            )
-            PontuacaoEvento.objects.create(
-                usuario=request.user,
-                tipo_evento="AVISO_MURAL",
-                pontos=10,
-                modalidade=modalidade_post,
-                data_referencia=timezone.localdate(),
-            )
-            query = _montar_query_navegacao(
-                pico_id=pico_selecionado.id,
-                modalidade=modalidade_post,
-                janela=janela_ativa,
-            )
-            return redirect(f"{reverse('monitor:mural')}?{query}")
+            pico_post = pico_selecionado or pico_padrao
+            if pico_post:
+                autor_nome = (request.POST.get("autor_nome") or "").strip()
+                if not autor_nome:
+                    autor_nome = _nome_publico_usuario(request.user)
+
+                disponiveis_post = modalidades_disponiveis_para_pico(pico_post)
+                modalidade_post = (request.POST.get("modalidade") or modalidade_ativa).strip()
+                if modalidade_post not in disponiveis_post:
+                    modalidade_post = disponiveis_post[0]
+
+                mensagem = (request.POST.get("mensagem") or "").strip()
+                horario_raw = (request.POST.get("horario_alvo") or "").strip()
+
+                tz = timezone.get_current_timezone()
+                horario_alvo = None
+                if horario_raw:
+                    try:
+                        dt_naive = timezone.datetime.fromisoformat(horario_raw)
+                        horario_alvo = (
+                            timezone.make_aware(dt_naive, tz)
+                            if timezone.is_naive(dt_naive)
+                            else dt_naive.astimezone(tz)
+                        )
+                    except ValueError:
+                        horario_alvo = None
+
+                if horario_alvo is None:
+                    horario_alvo = timezone.localtime(timezone.now()).replace(
+                        minute=0, second=0, microsecond=0
+                    )
+
+                if not mensagem:
+                    erro = "Escreva uma mensagem curta convidando a galera."
+                else:
+                    PostagemMural.objects.create(
+                        pico=pico_post,
+                        modalidade=modalidade_post,
+                        autor=request.user,
+                        autor_nome=autor_nome[:80],
+                        horario_alvo=horario_alvo,
+                        mensagem=mensagem[:280],
+                    )
+                    PontuacaoEvento.objects.create(
+                        usuario=request.user,
+                        tipo_evento="AVISO_MURAL",
+                        pontos=10,
+                        modalidade=modalidade_post,
+                        data_referencia=timezone.localdate(),
+                    )
+                    query = _montar_query_navegacao(
+                        pico_id=pico_post.id,
+                        modalidade=modalidade_post,
+                        janela=janela_ativa,
+                        aba="bora",
+                    )
+                    return redirect(f"{reverse('monitor:mural')}?{query}")
 
     pacote = obter_pacote_previsao(pico_selecionado, modalidade_ativa) if pico_selecionado else None
 
     postagens_qs = (
-        PostagemMural.objects.select_related("pico")
+        PostagemMural.objects.select_related("pico", "autor", "autor__perfil")
         .prefetch_related("presencas")
         .annotate(total_bora=Count("presencas"))
     )
+    anuncios_qs = (
+        AnuncioTrip.objects.filter(ativo=True)
+        .select_related("cidade_origem", "autor", "autor__perfil")
+        .prefetch_related("picos_rota")
+    )
+
     if pico_selecionado:
         postagens_qs = postagens_qs.filter(pico=pico_selecionado)
+        anuncios_qs = anuncios_qs.filter(picos_rota=pico_selecionado)
 
     filtro_todas_modalidades = request.GET.get("todas_modalidades") == "1"
     if not filtro_todas_modalidades and modalidade_ativa:
         postagens_qs = postagens_qs.filter(modalidade=modalidade_ativa)
+
+    categoria_filtro = (request.GET.get("categoria") or "").strip()
+    categorias_validas = dict(AnuncioTrip.Categoria.choices)
+    if categoria_filtro in categorias_validas:
+        anuncios_qs = anuncios_qs.filter(categoria=categoria_filtro)
+    else:
+        categoria_filtro = ""
 
     agora_local = timezone.localtime(timezone.now())
     horario_padrao_input = agora_local.strftime("%Y-%m-%dT%H:00")
@@ -439,8 +580,13 @@ def mural_bora(request):
         "pico_selecionado": pico_selecionado,
         "modalidade_ativa": modalidade_ativa,
         "janela_ativa": janela_ativa,
+        "aba": aba,
+        "categoria_filtro": categoria_filtro,
+        "categorias_trip": list(AnuncioTrip.Categoria.choices),
         "filtro_todas_modalidades": filtro_todas_modalidades,
         "postagens": list(postagens_qs[:30]),
+        "anuncios": list(anuncios_qs[:30]),
+        "form_trip": form_trip,
         "horario_padrao_input": horario_padrao_input,
         "erro": erro,
     }
@@ -456,7 +602,7 @@ def confirmar_bora(request, post_id: int):
 
     participante = (request.POST.get("participante_nome") or "").strip()
     if not participante:
-        participante = request.user.get_full_name() or request.user.username or "Convidado Bora"
+        participante = _nome_publico_usuario(request.user)
 
     PresencaMural.objects.get_or_create(
         postagem=postagem,
@@ -467,7 +613,7 @@ def confirmar_bora(request, post_id: int):
     pico_id = request.POST.get("pico") or postagem.pico_id
     modalidade = request.POST.get("modalidade") or postagem.modalidade
     janela = _resolver_janela(request)
-    query = _montar_query_navegacao(pico_id=pico_id, modalidade=modalidade, janela=janela)
+    query = _montar_query_navegacao(pico_id=pico_id, modalidade=modalidade, janela=janela, aba="bora")
     return redirect(f"{reverse('monitor:mural')}?{query}")
 
 
@@ -476,7 +622,19 @@ def feed_tarefas(request):
     if not request.user.is_authenticated:
         return _render_bloqueio_comunidade(request, "feed")
 
-    picos, pico_selecionado, modalidade_ativa = _resolver_pico_e_modalidade(request)
+    picos, _, modalidade_padrao = _resolver_pico_e_modalidade(request)
+    pico_get_raw = (request.GET.get("pico") or "").strip()
+    if pico_get_raw:
+        pico_selecionado = next((p for p in picos if str(p.id) == pico_get_raw), None)
+    else:
+        pico_selecionado = None
+
+    modalidade_get_raw = (request.GET.get("modalidade") or "").strip()
+    modalidade_ativa = (
+        modalidade_get_raw
+        if modalidade_get_raw
+        else (modalidade_padrao if pico_selecionado else "")
+    )
     janela_ativa = _resolver_janela(request)
     pacote = obter_pacote_previsao(pico_selecionado, modalidade_ativa) if pico_selecionado else None
 
@@ -488,14 +646,15 @@ def feed_tarefas(request):
     cidades = list(Cidade.objects.select_related("estado").order_by("nome"))
 
     usuario_ref = request.user
+    perfil_usuario, _ = PerfilUsuario.objects.get_or_create(usuario=usuario_ref)
     total_checkins_user, picos_user, mural_user = _metricas_engajamento_usuario(usuario_ref)
     _avaliar_e_concluir_tarefas(usuario_ref, metricas=(total_checkins_user, picos_user, mural_user))
 
     checkins_qs = CheckIn.objects.select_related(
-        "pico", "pico__cidade", "pico__cidade__estado", "usuario"
+        "pico", "pico__cidade", "pico__cidade__estado", "usuario", "usuario__perfil"
     ).prefetch_related("reacoes")
     postagens_qs = PostagemMural.objects.select_related(
-        "pico", "pico__cidade", "pico__cidade__estado", "autor"
+        "pico", "pico__cidade", "pico__cidade__estado", "autor", "autor__perfil"
     ).prefetch_related("presencas")
 
     if pico_selecionado:
@@ -504,7 +663,7 @@ def feed_tarefas(request):
 
     eventos_feed = []
     for c in checkins_qs[:15]:
-        autor_label = c.usuario.username if c.usuario else "Comunidade"
+        autor_label = _nome_publico_usuario(c.usuario)
         resumo_txt = c.comentario.strip() or f"Registrou nota {c.avaliacao_pico}/5 em {c.pico.nome}."
         reacoes_lista = list(c.reacoes.all())
         contagem_reacoes = {
@@ -519,6 +678,7 @@ def feed_tarefas(request):
         eventos_feed.append({
             "tipo": "Check-in",
             "checkin_id": c.id,
+            "avatar_url": _avatar_url_usuario(c.usuario),
             "titulo": f"{autor_label} • {c.avaliacao_pico}/5 ({c.get_modalidade_display()})",
             "detalhe": f"{c.pico.nome}{f' ({cidade_uf})' if cidade_uf else ''} — {resumo_txt}",
             "foto_url": c.foto.url if c.foto else "",
@@ -531,10 +691,12 @@ def feed_tarefas(request):
         cidade_uf = ""
         if p.pico.cidade:
             cidade_uf = f"{p.pico.cidade.nome}/{p.pico.cidade.estado.sigla}"
+        autor_label = p.autor_nome or _nome_publico_usuario(p.autor)
         eventos_feed.append({
             "tipo": "Mural Bora?",
             "checkin_id": None,
-            "titulo": f"{p.autor_nome} chamou para {p.get_modalidade_display()}",
+            "avatar_url": _avatar_url_usuario(p.autor),
+            "titulo": f"{autor_label} chamou para {p.get_modalidade_display()}",
             "detalhe": f"{p.pico.nome}{f' ({cidade_uf})' if cidade_uf else ''} ({timezone.localtime(p.horario_alvo).strftime('%d/%m %H:%M')}) — {p.mensagem}",
             "foto_url": "",
             "reacoes": None,
@@ -581,6 +743,7 @@ def feed_tarefas(request):
         "ordem_feed": ordem_feed,
         "eventos_feed": eventos_feed[:25],
         "tarefas_itens": tarefas_itens,
+        "perfil_usuario": perfil_usuario,
     }
     return render(request, "monitor/feed.html", contexto)
 
@@ -621,7 +784,19 @@ def rankings_view(request):
     if not request.user.is_authenticated:
         return _render_bloqueio_comunidade(request, "rankings")
 
-    picos, pico_selecionado, modalidade_ativa = _resolver_pico_e_modalidade(request)
+    picos, _, modalidade_padrao = _resolver_pico_e_modalidade(request)
+    pico_get_raw = (request.GET.get("pico") or "").strip()
+    if pico_get_raw:
+        pico_selecionado = next((p for p in picos if str(p.id) == pico_get_raw), None)
+    else:
+        pico_selecionado = None
+
+    modalidade_get_raw = (request.GET.get("modalidade") or "").strip()
+    modalidade_ativa = (
+        modalidade_get_raw
+        if modalidade_get_raw
+        else (modalidade_padrao if pico_selecionado else "")
+    )
     janela_ativa = _resolver_janela(request)
     pacote = obter_pacote_previsao(pico_selecionado, modalidade_ativa) if pico_selecionado else None
 
@@ -682,14 +857,15 @@ def rankings_view(request):
     )
     ranking_lista = []
 
-    for u in User.objects.filter(id__in=usuarios_ids):
+    for u in User.objects.filter(id__in=usuarios_ids).select_related("perfil"):
         pts = pontos_por_usuario.get(u.id, 0)
         qtd_checkins = checkins_por_usuario.get(u.id, 0)
         qtd_tarefas = tarefas_por_usuario.get(u.id, 0)
-        nome_exibicao = u.get_full_name().strip() or u.username
+        nome_exibicao = _nome_publico_usuario(u)
         ranking_lista.append({
             "usuario": u,
             "nome": nome_exibicao,
+            "avatar_url": _avatar_url_usuario(u),
             "pontos": pts,
             "checkins": qtd_checkins,
             "tarefas": qtd_tarefas,
@@ -718,7 +894,7 @@ def cron_atualizar_previsoes(request):
     token_esperado = os.getenv("CRON_TOKEN", "").strip()
     token_recebido = (request.GET.get("token") or "").strip()
 
-    if not token_esperado or token_recebido != token_esperado:
+    if not token_esperado or not hmac.compare_digest(token_recebido, token_esperado):
         return HttpResponseForbidden("Token inválido.")
 
     try:

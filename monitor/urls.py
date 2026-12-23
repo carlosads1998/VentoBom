@@ -6,6 +6,8 @@ app_name = "monitor"
 
 urlpatterns = [
     path("", views.previsao_view, name="previsao"),
+    path("perfil/", views.editar_perfil, name="perfil"),
+    path("historico/", views.historico_checkins, name="historico"),
     path("checkin/", views.registrar_checkin, name="checkin"),
     path("checkin/<int:checkin_id>/reagir/", views.reagir_checkin, name="reagir_checkin"),
     path("mural/", views.mural_bora, name="mural"),

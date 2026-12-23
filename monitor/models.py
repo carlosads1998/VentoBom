@@ -1,9 +1,22 @@
+import uuid
+
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 from django.utils import timezone
+
+
+def _caminho_avatar_perfil(instance, filename: str) -> str:
+    ext = ".jpg"
+    if filename and "." in filename:
+        ext_cand = "." + filename.rsplit(".", 1)[-1].lower()
+        if ext_cand in (".jpg", ".jpeg", ".png", ".webp"):
+            ext = ".jpg" if ext_cand == ".jpeg" else ext_cand
+    return f"perfis/{instance.usuario_id or 'anon'}/{uuid.uuid4().hex}{ext}"
 
 
 class Estado(models.Model):
@@ -379,3 +392,124 @@ class PresencaMural(models.Model):
 
     def __str__(self) -> str:
         return f"{self.participante_nome} -> {self.postagem_id}"
+
+
+class AnuncioTrip(models.Model):
+    class Categoria(models.TextChoices):
+        SURF_TRIP = "SURF_TRIP", "SurfTrip"
+        KITE_TRIP = "KITE_TRIP", "Kite Trip"
+        DOWNWIND = "DOWNWIND", "Downwind"
+
+    autor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="anuncios_trip",
+    )
+    categoria = models.CharField(
+        max_length=20,
+        choices=Categoria.choices,
+        default=Categoria.SURF_TRIP,
+    )
+    titulo = models.CharField(max_length=120)
+    cidade_origem = models.ForeignKey(
+        Cidade,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="anuncios_origem",
+    )
+    picos_rota = models.ManyToManyField(
+        Pico,
+        blank=True,
+        related_name="anuncios_trip",
+    )
+    data_partida = models.DateField(null=True, blank=True)
+    duracao_dias = models.PositiveSmallIntegerField(default=1)
+    estadia_inclusa = models.BooleanField(default=False)
+    alimentacao_inclusa = models.BooleanField(default=False)
+    transfer_incluso = models.BooleanField(default=False)
+    estadia_resumo = models.CharField(max_length=180, blank=True)
+    vagas_disponiveis = models.PositiveSmallIntegerField(null=True, blank=True)
+    preco_estimado = models.DecimalField(
+        max_digits=8, decimal_places=2, null=True, blank=True
+    )
+    contato_link = models.CharField(max_length=255, blank=True)
+    ativo = models.BooleanField(default=True)
+    destaque = models.BooleanField(default=False)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-destaque", "data_partida", "-criado_em"]
+
+    @property
+    def contato_rotulo(self) -> str:
+        link = (self.contato_link or "").strip()
+        lower = link.lower()
+        if "instagram.com/" in lower:
+            handle = link.rstrip("/").split("/")[-1].split("?")[0]
+            return f"Instagram @{handle}" if handle else "Instagram"
+        if "wa.me/" in lower or "whatsapp.com" in lower:
+            return "WhatsApp"
+        return "Falar com organizador"
+
+    @property
+    def inclusos_lista(self) -> list[str]:
+        itens = []
+        if self.estadia_inclusa:
+            itens.append("Estadia inclusa")
+        if self.alimentacao_inclusa:
+            itens.append("Alimentação inclusa")
+        if self.transfer_incluso:
+            itens.append("Transfer / Van")
+        return itens
+
+    def __str__(self) -> str:
+        return f"{self.get_categoria_display()} - {self.titulo}"
+
+
+class PerfilUsuario(models.Model):
+    usuario = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="perfil",
+    )
+    apelido = models.CharField(max_length=40, blank=True)
+    foto = models.ImageField(upload_to=_caminho_avatar_perfil, null=True, blank=True)
+    cidade_base = models.ForeignKey(
+        Cidade,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="perfis_base",
+    )
+    modalidade_principal = models.CharField(
+        max_length=20,
+        choices=ScoreModalidadeHorario.MODALIDADE_CHOICES,
+        blank=True,
+    )
+    bio = models.CharField(max_length=160, blank=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["usuario_id"]
+
+    def __str__(self) -> str:
+        return self.nome_publico
+
+    @property
+    def nome_publico(self) -> str:
+        apelido = (self.apelido or "").strip()
+        if apelido:
+            return apelido
+        nome_completo = (self.usuario.get_full_name() or "").strip()
+        return nome_completo or self.usuario.get_username()
+
+    @property
+    def perfil_completo(self) -> bool:
+        return bool((self.apelido or "").strip())
+
+
+@receiver(post_save, sender=settings.AUTH_USER_MODEL)
+def garantir_perfil_usuario(sender, instance, created, **kwargs):
+    if created:
+        PerfilUsuario.objects.get_or_create(usuario=instance)

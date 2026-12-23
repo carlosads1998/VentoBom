@@ -1,0 +1,237 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meu Perfil — SwellNow</title>
+<style>
+:root {
+  --bg-grad: radial-gradient(circle at 50% 0%, #0b2942 0%, #061522 48%, #030c14 100%);
+  --card: rgba(8, 26, 42, 0.9);
+  --card-alt: rgba(6, 20, 33, 0.95);
+  --border: rgba(56, 189, 248, 0.24);
+  --border-strong: rgba(56, 189, 248, 0.52);
+  --text: #f0f9ff;
+  --muted: #8cb3cf;
+  --wind: #38bdf8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg-grad);
+  background-attachment: fixed;
+  color: var(--text);
+  min-height: 100vh;
+  padding: 18px;
+}
+.perfil-shell { max-width: 640px; margin: 0 auto; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 1.2rem; }
+.brand img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--border-strong); }
+.btn-voltar { text-decoration: none; color: var(--wind); border: 1px solid var(--border); background: var(--card-alt); border-radius: 10px; padding: 8px 12px; font-size: 0.84rem; font-weight: 700; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+.perfil-header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(147, 176, 198, 0.14); }
+.avatar-preview { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-strong); background: var(--card-alt); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.35rem; color: var(--wind); flex-shrink: 0; }
+.titulo { margin: 0; font-size: 1.15rem; font-weight: 800; }
+.sub { margin: 4px 0 0; font-size: 0.84rem; color: var(--muted); }
+.campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.campo label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+input[type="text"], select, textarea {
+  width: 100%;
+  background: var(--card-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+input[type="text"]:focus, select:focus, textarea:focus { outline: none; border-color: var(--border-strong); }
+.erro-campo { color: #fca5a5; font-size: 0.8rem; }
+.nota-seguranca { background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); color: #dcfce7; border-radius: 12px; padding: 10px 12px; font-size: 0.8rem; margin-bottom: 16px; }
+
+/* Upload estilizado */
+.upload-escondido { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
+.upload-box {
+  position: relative;
+  background: rgba(6, 20, 33, 0.92);
+  border: 1.5px dashed rgba(56, 189, 248, 0.36);
+  border-radius: 14px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.upload-box:hover, .upload-box.dragover { border-color: rgba(56, 189, 248, 0.8); background: rgba(14, 165, 233, 0.12); }
+.upload-conteudo { display: flex; align-items: center; gap: 12px; }
+.upload-icone {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.3);
+  color: var(--wind); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.upload-icone svg { width: 18px; height: 18px; }
+.upload-textos { min-width: 0; flex: 1; }
+.upload-titulo { font-size: 0.88rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.upload-meta { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+.upload-acoes { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.upload-acao {
+  background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #e0f2fe; border-radius: 10px; padding: 7px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+}
+.upload-acao:hover { background: rgba(56, 189, 248, 0.28); }
+.upload-limpar {
+  background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #fda4af; border-radius: 10px; padding: 7px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+}
+.upload-limpar:hover { background: rgba(244, 63, 94, 0.24); }
+
+.btn-salvar {
+  width: 100%;
+  background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+  color: #03101a; border: none; border-radius: 12px; padding: 11px 16px;
+  font-size: 0.92rem; font-weight: 800; cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="perfil-shell">
+  <header class="topbar">
+    <a href="{% url 'monitor:previsao' %}" class="brand">
+      <img src="{% static 'img/logo.jpeg' %}" alt="SwellNow">
+      <span>SwellNow</span>
+    </a>
+    <a href="{% url 'monitor:feed' %}" class="btn-voltar">Voltar ao Feed</a>
+  </header>
+
+  <main class="card">
+    <div class="perfil-header">
+      {% if perfil.foto %}
+        <img src="{{ perfil.foto.url }}" alt="{{ perfil.nome_publico }}" class="avatar-preview" id="avatar-preview">
+      {% else %}
+        <div class="avatar-preview" id="avatar-fallback">{{ perfil.nome_publico|slice:":2"|upper }}</div>
+        <img src="" alt="" class="avatar-preview" id="avatar-preview" style="display:none;">
+      {% endif %}
+      <div>
+        <h1 class="titulo">Meu Perfil</h1>
+        <p class="sub">Exibido como <strong>{{ perfil.nome_publico }}</strong> no Feed, Mural e Rankings.</p>
+      </div>
+    </div>
+
+    <div class="nota-seguranca">
+      Fotos até 3 MB são convertidas para JPEG, redimensionadas e têm metadados EXIF/GPS removidos automaticamente.
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      {% for field in form %}
+        {% if field.name != "foto" %}
+          <div class="campo">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for err in field.errors %}
+              <div class="erro-campo">{{ err }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+
+      <div class="campo">
+        <label for="id_foto">Foto (opcional)</label>
+        <div class="upload-box" id="upload-box">
+          <div class="upload-escondido">
+            {{ form.foto }}
+          </div>
+          <div class="upload-conteudo">
+            <div class="upload-icone" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <div class="upload-textos">
+              <div class="upload-titulo" id="upload-nome-arquivo">
+                {% if perfil.foto %}Trocar foto do perfil{% else %}Escolher foto do perfil{% endif %}
+              </div>
+              <div class="upload-meta">JPG, PNG ou WebP • até 3 MB • arraste ou clique</div>
+            </div>
+            <div class="upload-acoes">
+              <button type="button" class="upload-acao" id="btn-escolher-foto">Escolher</button>
+              <button type="button" class="upload-limpar" id="btn-limpar-foto" style="display:none;">Limpar</button>
+            </div>
+          </div>
+        </div>
+        {% for err in form.foto.errors %}
+          <div class="erro-campo">{{ err }}</div>
+        {% endfor %}
+      </div>
+
+      <button type="submit" class="btn-salvar">Salvar perfil</button>
+    </form>
+  </main>
+</div>
+
+<script>
+(function() {
+  const inputFoto = document.getElementById("id_foto");
+  const box = document.getElementById("upload-box");
+  const btn = document.getElementById("btn-escolher-foto");
+  const btnLimpar = document.getElementById("btn-limpar-foto");
+  const labelNome = document.getElementById("upload-nome-arquivo");
+  const preview = document.getElementById("avatar-preview");
+  const fallback = document.getElementById("avatar-fallback");
+  if (!inputFoto || !box) return;
+
+  const textoInicial = labelNome ? labelNome.textContent : "Escolher foto do perfil";
+
+  function atualizarArquivo(file) {
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) {
+      alert("A imagem deve ter no máximo 3 MB.");
+      inputFoto.value = "";
+      return;
+    }
+    if (labelNome) labelNome.textContent = file.name;
+    if (btnLimpar) btnLimpar.style.display = "inline-flex";
+    if (preview) {
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = "block";
+    }
+    if (fallback) fallback.style.display = "none";
+  }
+
+  if (btn) btn.addEventListener("click", (e) => { e.stopPropagation(); inputFoto.click(); });
+  box.addEventListener("click", () => inputFoto.click());
+
+  if (btnLimpar) {
+    btnLimpar.addEventListener("click", (e) => {
+      e.stopPropagation();
+      inputFoto.value = "";
+      if (labelNome) labelNome.textContent = textoInicial;
+      btnLimpar.style.display = "none";
+    });
+  }
+
+  inputFoto.addEventListener("change", () => {
+    const file = inputFoto.files && inputFoto.files[0];
+    atualizarArquivo(file);
+  });
+
+  ["dragenter", "dragover"].forEach(ev => {
+    box.addEventListener(ev, (e) => { e.preventDefault(); box.classList.add("dragover"); });
+  });
+  ["dragleave", "drop"].forEach(ev => {
+    box.addEventListener(ev, (e) => { e.preventDefault(); box.classList.remove("dragover"); });
+  });
+  box.addEventListener("drop", (e) => {
+    const files = e.dataTransfer && e.dataTransfer.files;
+    if (!files || !files.length) return;
+    inputFoto.files = files;
+    atualizarArquivo(files[0]);
+  });
+})();
+</script>
+</body>
+</html>
