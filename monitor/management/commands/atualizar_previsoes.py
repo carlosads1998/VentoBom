@@ -24,35 +24,36 @@ def _buscar_model_previsao() -> type[models.Model] | None:
     return None
 
 
-def _cobertura_janela_horas(pico: Pico, dias: int) -> tuple[int, bool]:
+def _cobertura_janela_horas(pico: Pico, dias: int) -> tuple[int, bool, str]:
     """
-    Retorna (qtd_horas_futuras, checagem_disponivel).
-    Conta registros futuros dentro de [agora, agora + dias].
+    Retorna (qtd_horas_na_janela, horizonte_ok, motivo).
+    Exige registros suficientes E alcance ate pelo menos (dias - 1) dias a frente.
     """
     modelo = _buscar_model_previsao()
     if modelo is None:
-        return 0, False
+        return 0, False, "model-nao-encontrado"
+
+    nomes_campos = {f.name for f in modelo._meta.get_fields()}
+    campo_data = next(
+        (c for c in ("data_hora", "timestamp", "horario", "data") if c in nomes_campos),
+        None,
+    )
+    if not campo_data:
+        return 0, False, "campo-data-nao-encontrado"
 
     agora = timezone.now()
-    limite = agora + timedelta(days=dias)
+    inicio = agora - timedelta(hours=1)
+    fim = agora + timedelta(days=dias)
+    horizonte_minimo = agora + timedelta(days=max(0, dias - 1))
 
-    campo_data = "data_hora"
-    nomes_campos = {f.name for f in modelo._meta.get_fields()}
-    if "data_hora" not in nomes_campos:
-        for candidato in ("timestamp", "horario", "data"):
-            if candidato in nomes_campos:
-                campo_data = candidato
-                break
-        else:
-            return 0, False
-
-    filtro = {
-        "pico": pico,
-        f"{campo_data}__gte": agora - timedelta(hours=1),
-        f"{campo_data}__lte": limite,
-    }
-    qtd = modelo.objects.filter(**filtro).count()
-    return qtd, True
+    qs = modelo.objects.filter(
+        pico=pico,
+        **{f"{campo_data}__gte": inicio, f"{campo_data}__lte": fim},
+    )
+    qtd = qs.count()
+    max_dt = qs.aggregate(models.Max(campo_data))[f"{campo_data}__max"]
+    horizonte_ok = max_dt is not None and max_dt >= horizonte_minimo
+    return qtd, horizonte_ok, "ok"
 
 
 class Command(BaseCommand):
@@ -127,6 +128,12 @@ class Command(BaseCommand):
             help="Pula picos que ja possuem cobertura horaria suficiente para a janela de --dias.",
         )
         parser.add_argument(
+            "--forcar",
+            action="store_true",
+            default=False,
+            help="Ignora --pular-completos e reprocessa os picos mesmo com janela completa.",
+        )
+        parser.add_argument(
             "--min-horas-cobertura",
             type=int,
             default=None,
@@ -143,8 +150,9 @@ class Command(BaseCommand):
         tentativas: int = options["tentativas"]
         offset: int = options["offset"]
         limite: int | None = options["limite"]
-        usar_cache: bool = not options["sem_cache"]
-        pular_completos: bool = options["pular_completos"]
+        sem_cache: bool = options["sem_cache"]
+        usar_cache: bool = not sem_cache
+        pular_completos: bool = options["pular_completos"] and not options["forcar"]
         min_horas_cobertura: int | None = options["min_horas_cobertura"]
 
         if dias < 1:
@@ -181,6 +189,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.WARNING("Nenhum pico encontrado para atualizar."))
             return
 
+        aviso_skip_emitido = False
         total_geral = 0
         pulados = 0
         falhas = 0
@@ -192,9 +201,16 @@ class Command(BaseCommand):
         for idx, pico in enumerate(picos):
             ultimo_indice = idx
 
-            if pular_completos and usar_cache:
-                horas_cobertas, ok_checagem = _cobertura_janela_horas(pico, dias=dias)
-                if ok_checagem and horas_cobertas >= alvo_horas:
+            if pular_completos:
+                horas_cobertas, horizonte_ok, motivo = _cobertura_janela_horas(pico, dias=dias)
+                if motivo != "ok" and not aviso_skip_emitido:
+                    aviso_skip_emitido = True
+                    self.stderr.write(
+                        self.style.WARNING(
+                            f"Aviso: checagem de cobertura indisponivel ({motivo}); seguindo com atualizacao."
+                        )
+                    )
+                elif horas_cobertas >= alvo_horas and horizonte_ok:
                     pulados += 1
                     self.stdout.write(
                         f"[{pico.ambiente}] {pico.nome} (ID {pico.pk}): "
