@@ -23,7 +23,7 @@
   --bora: #14b8a6;
 }
 
-* {
+*, *::before, *::after {
   box-sizing: border-box;
 }
 
@@ -34,443 +34,101 @@ body {
   background-attachment: fixed;
   color: var(--text);
   min-height: 100vh;
-  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: 92px;
 }
 
 .cockpit-shell {
   width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 14px 18px 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px 14px 24px;
 }
 
-.topbar {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-bottom: 14px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid rgba(147, 176, 198, 0.14);
-}
-
-.topbar-main {
+/* Topo limpo do Mural */
+.mural-topo {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  min-width: 0;
+  margin-bottom: 12px;
 }
 
-.brand-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-  color: var(--text);
-  min-width: 0;
-}
-
-.brand-logo {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid rgba(56, 189, 248, 0.55);
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.28);
-  flex-shrink: 0;
-}
-
-.brand-name {
-  font-size: 1.45rem;
+.mural-topo-titulo h1 {
+  margin: 0;
+  font-size: 1.3rem;
   font-weight: 800;
   letter-spacing: -0.02em;
-  line-height: 1.1;
 }
 
-.brand-tag {
+.mural-localidade-sub {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.82rem;
+  margin-top: 3px;
+  font-size: 0.8rem;
   color: var(--muted);
-  margin-top: 4px;
+  font-weight: 600;
 }
 
-.brand-tag svg {
+.mural-localidade-sub svg {
   width: 14px;
   height: 14px;
   color: var(--wind);
   flex-shrink: 0;
 }
 
-.desktop-nav {
-  display: none;
-}
-
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-@media (min-width: 900px) {
-  .topbar {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .desktop-nav {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--card-alt);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 4px;
-  }
-
-  .desktop-nav a {
-    text-decoration: none;
-    color: var(--muted);
-    font-size: 0.84rem;
-    font-weight: 600;
-    padding: 6px 12px;
-    border-radius: 8px;
-    white-space: nowrap;
-  }
-
-  .desktop-nav a:hover {
-    color: var(--text);
-    background: rgba(147, 176, 198, 0.08);
-  }
-
-  .desktop-nav a.ativo {
-    background: rgba(56, 189, 248, 0.16);
-    color: var(--wind);
-  }
-}
-
-.status-acoes {
+.mural-filtro-localidade {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 
-.pill-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(10, 31, 49, 0.9);
-  border: 1px solid rgba(34, 197, 94, 0.35);
-  color: #dcfce7;
+.mural-filtro-localidade select {
+  width: auto;
+  min-width: 170px;
+  background: rgba(8, 27, 44, 0.94);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 0.76rem;
+  padding: 7px 14px;
+  font-size: 0.8rem;
   font-weight: 600;
-  white-space: nowrap;
-}
-
-.ponto-verde {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ok);
-  box-shadow: 0 0 8px var(--ok);
-}
-
-.btn-refresh {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: rgba(10, 31, 49, 0.9);
-  border: 1px solid var(--border);
-  color: var(--muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   cursor: pointer;
 }
 
-.btn-refresh:hover {
-  border-color: var(--border-strong);
-  color: var(--wind);
-}
-
-.btn-refresh svg {
-  width: 15px;
-  height: 15px;
-}
-
-.pill-nota {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(10, 29, 46, 0.9);
-  color: var(--warn);
-  border: 1px solid rgba(250, 204, 21, 0.35);
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-weight: 600;
-  font-size: 0.82rem;
-  white-space: nowrap;
-}
-
-.user-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(10, 29, 46, 0.9);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 4px 6px 4px 10px;
-  font-size: 0.82rem;
-  color: var(--text);
-  white-space: nowrap;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.user-nome {
-  font-weight: 600;
-  max-width: 130px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.btn-sair {
-  background: rgba(244, 63, 94, 0.16);
-  color: #fda4af;
-  border: 1px solid rgba(244, 63, 94, 0.42);
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-/* Grade Cockpit 3 Colunas */
-.cockpit-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
-  align-items: start;
-}
-
-@media (min-width: 1280px) {
-  .cockpit-grid {
-    grid-template-columns: 260px minmax(0, 1fr) 360px;
-    gap: 16px;
-  }
-
-  .col-esquerda,
-  .col-direita {
-    position: sticky;
-    top: 14px;
-  }
-}
-
-.painel-lateral,
-.card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 14px 16px;
-  box-shadow: var(--glow);
-  min-width: 0;
-}
-
-.painel-titulo {
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  font-weight: 800;
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.filtros-compactos {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.ambiente-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.amb-btn {
-  background: rgba(4, 15, 26, 0.75);
-  border: 1px solid var(--border);
-  color: var(--muted);
-  border-radius: 10px;
-  padding: 6px 4px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.amb-btn.ativo {
-  background: rgba(56, 189, 248, 0.18);
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
-.recentes-wrap {
-  margin-bottom: 10px;
-}
-
-.recentes-titulo {
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  font-weight: 700;
-  margin-bottom: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.recentes-lista {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.recente-chip {
-  text-decoration: none;
-  color: var(--text);
-  background: rgba(14, 165, 233, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.recente-chip:hover {
-  border-color: var(--border-strong);
-  background: rgba(14, 165, 233, 0.24);
-}
-
-.lista-picos {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 460px;
-  overflow-y: auto;
-  padding-right: 2px;
-}
-
-.pico-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  text-decoration: none;
-  color: var(--text);
-  background: var(--card-alt);
-  border: 1px solid rgba(147, 176, 198, 0.12);
-  border-radius: 11px;
-  padding: 9px 10px;
-  font-size: 0.82rem;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.pico-item:hover {
-  border-color: var(--border-strong);
-}
-
-.pico-item.ativo {
-  background: rgba(14, 165, 233, 0.2);
-  border-color: rgba(56, 189, 248, 0.65);
-  font-weight: 700;
-}
-
-.pico-sub {
-  font-size: 0.7rem;
-  color: var(--muted);
-  margin-top: 2px;
-}
-
-.pico-badge {
-  font-size: 0.66rem;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(56, 189, 248, 0.12);
-  color: var(--wind);
-  flex-shrink: 0;
-}
-
-select,
-input,
-textarea {
-  width: 100%;
-  background: rgba(8, 27, 44, 0.92);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  padding: 8px 10px;
-  font-size: 0.84rem;
-  font-family: inherit;
-}
-
-select[multiple] {
-  min-height: 110px;
-}
-
-select:focus,
-input:focus,
-textarea:focus {
-  outline: none;
-  border-color: var(--border-strong);
-}
-
-.col-central {
-  min-width: 0;
-}
-
+/* Segmented Tabs (Bora hoje / Trips & Anúncios) */
 .mural-abas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(4, 15, 26, 0.78);
+  border: 1px solid var(--border);
   margin-bottom: 14px;
 }
 
 .mural-aba {
+  text-align: center;
   text-decoration: none;
   color: var(--muted);
-  background: rgba(4, 15, 26, 0.75);
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  padding: 8px 14px;
-  font-size: 0.84rem;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
   font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .mural-aba:hover {
   color: var(--text);
-  border-color: var(--border-strong);
 }
 
 .mural-aba.ativo {
   color: var(--text);
-  background: rgba(14, 165, 233, 0.22);
-  border-color: rgba(56, 189, 248, 0.62);
+  background: rgba(14, 165, 233, 0.24);
+  border: 1px solid rgba(56, 189, 248, 0.55);
 }
 
 .categorias-bar {
@@ -498,106 +156,54 @@ textarea:focus {
   background: rgba(56, 189, 248, 0.14);
 }
 
-.card-titulo {
-  font-size: 1.02rem;
+/* Grade principal */
+.mural-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (min-width: 1080px) {
+  body {
+    padding-bottom: 28px;
+  }
+
+  .mural-grid {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 18px;
+  }
+
+  .col-form-desktop {
+    position: sticky;
+    top: 74px;
+  }
+}
+
+.secao-label {
+  font-size: 0.86rem;
   font-weight: 700;
-  margin: 0 0 4px;
-}
-
-.card-sub {
-  font-size: 0.82rem;
-  color: var(--muted);
-  margin: 0 0 12px;
-}
-
-.campo-grupo {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  margin-bottom: 11px;
-}
-
-.campo-grupo label {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  font-weight: 700;
-}
-
-.campo-erro {
-  color: #fca5a5;
-  font-size: 0.76rem;
-}
-
-.btn-primario {
-  width: 100%;
-  background: rgba(14, 165, 233, 0.24);
   color: var(--text);
-  border: 1px solid rgba(56, 189, 248, 0.55);
-  border-radius: 12px;
-  padding: 10px 14px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 0 16px rgba(56, 189, 248, 0.2);
-}
-
-.btn-primario:hover {
-  background: rgba(14, 165, 233, 0.36);
-}
-
-.btn-bora {
-  background: rgba(20, 184, 166, 0.18);
-  color: #5eead4;
-  border: 1px solid rgba(20, 184, 166, 0.45);
-  border-radius: 10px;
-  padding: 7px 14px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-}
-
-.btn-bora:hover {
-  background: rgba(20, 184, 166, 0.3);
-}
-
-.erro-box {
-  background: rgba(239, 68, 68, 0.14);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
-  border-radius: 12px;
-  padding: 10px 12px;
-  font-size: 0.84rem;
-  margin-bottom: 12px;
-}
-
-.lista-topo {
+  margin: 0 0 10px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
 }
 
-.filtro-link {
-  font-size: 0.82rem;
-  color: var(--wind);
-  text-decoration: none;
+.secao-label span {
+  font-size: 0.74rem;
+  color: var(--muted);
   font-weight: 600;
 }
 
+/* Cards de Chamadas / Trips */
 .post-item {
   background: linear-gradient(120deg, rgba(8, 27, 45, 0.92) 0%, rgba(11, 41, 66, 0.72) 100%);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 15px 16px;
-  margin-bottom: 12px;
+  padding: 13px 14px;
+  margin-bottom: 10px;
+  box-shadow: var(--glow);
 }
 
 .post-item.destaque {
@@ -605,13 +211,8 @@ textarea:focus {
   box-shadow: 0 0 20px rgba(250, 204, 21, 0.09);
 }
 
-.post-item:last-child {
-  margin-bottom: 0;
-}
-
 .post-topo {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -619,283 +220,23 @@ textarea:focus {
 }
 
 .post-meta {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: var(--muted);
+  min-width: 0;
+  line-height: 1.3;
 }
 
 .post-meta strong {
   color: var(--text);
 }
 
-.badges-grupo {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.tag-mod {
-  display: inline-block;
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  background: rgba(56, 189, 248, 0.16);
-  color: var(--wind);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  border-radius: 999px;
-  padding: 2px 9px;
-}
-
-.tag-destaque {
-  display: inline-block;
-  font-size: 0.68rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  background: rgba(250, 204, 21, 0.16);
-  color: var(--warn);
-  border: 1px solid rgba(250, 204, 21, 0.42);
-  border-radius: 999px;
-  padding: 2px 8px;
-}
-
-.post-msg {
-  font-size: 0.93rem;
-  line-height: 1.48;
-  margin: 0 0 10px;
-}
-
-.trip-titulo {
-  font-size: 1.02rem;
-  font-weight: 800;
-  margin: 0 0 8px;
-}
-
-.trip-meta-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  font-size: 0.82rem;
-  color: var(--muted);
-  margin-bottom: 10px;
-}
-
-.trip-meta-grid strong {
-  color: var(--text);
-}
-
-.trip-preco {
-  color: #86efac;
-  font-weight: 800;
-  font-size: 0.9rem;
-}
-
-.post-rodape {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(147, 176, 198, 0.12);
-}
-
-.presencas-txt {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.bora-form-inline {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-}
-
-.bora-form-inline input {
-  padding: 6px 10px;
-  font-size: 0.8rem;
-  width: 155px;
-}
-
-.hidden {
-  display: none;
-}
-
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: calc(58px + env(safe-area-inset-bottom, 0px));
-  background: rgba(6, 20, 33, 0.97);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid var(--border-strong);
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: center;
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
-  text-align: center;
-  font-size: 0.72rem;
-  z-index: 40;
-}
-
-.bottom-nav a,
-.bottom-nav span {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  text-decoration: none;
-  color: var(--muted);
-  min-width: 0;
-  line-height: 1.1;
-}
-
-.bottom-nav svg {
-  width: 20px !important;
-  height: 20px !important;
-  max-width: 20px !important;
-  max-height: 20px !important;
-  flex-shrink: 0;
-}
-
-.bottom-nav .ativo {
-  color: var(--wind);
-  font-weight: 700;
-}
-
-@media (max-width: 1279px) {
-  .cockpit-shell { padding: 12px 12px 20px; }
-  .col-central { order: -1; }
-  .lista-picos { max-height: 220px; }
-  .topbar-right { width: 100%; justify-content: space-between; }
-  .user-nome { max-width: 96px; }
-}
-
-@media (min-width: 900px) {
-  body { padding-bottom: 24px; }
-  .bottom-nav { display: none; }
-}
-
-/* Menu dropdown de perfil (avatar + seta) */
-.user-menu {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-.user-menu-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(10, 29, 46, 0.9);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 3px 8px 3px 3px;
-  color: var(--text);
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.user-menu-btn:hover,
-.user-menu.aberto .user-menu-btn {
-  border-color: var(--border-strong);
-  background: rgba(14, 41, 66, 0.95);
-}
-
-.user-avatar-mini {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1.5px solid rgba(56, 189, 248, 0.45);
-  background: rgba(6, 20, 33, 0.95);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-  flex-shrink: 0;
-}
-
-.user-avatar-mini svg {
-  width: 18px;
-  height: 18px;
-}
-
-.user-seta {
-  width: 14px;
-  height: 14px;
-  color: var(--muted);
-  transition: transform 0.15s ease;
-}
-
-.user-menu.aberto .user-seta {
-  transform: rotate(180deg);
-  color: var(--wind);
-}
-
-.user-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  min-width: 168px;
-  background: rgba(6, 20, 33, 0.98);
-  border: 1px solid var(--border-strong);
-  border-radius: 12px;
-  padding: 6px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-  display: none;
-  flex-direction: column;
-  gap: 4px;
-  z-index: 80;
-}
-
-.user-menu.aberto .user-dropdown {
-  display: flex;
-}
-
-.user-dropdown a,
-.user-dropdown button {
-  width: 100%;
-  text-align: left;
-  background: transparent;
-  border: none;
-  border-radius: 8px;
-  padding: 9px 10px;
-  font-size: 0.84rem;
-  font-weight: 600;
-  font-family: inherit;
-  color: var(--text);
-  text-decoration: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.user-dropdown a:hover {
-  background: rgba(56, 189, 248, 0.14);
-  color: var(--wind);
-}
-
-.user-dropdown .btn-dropdown-sair {
-  color: #fda4af;
-}
-
-.user-dropdown .btn-dropdown-sair:hover {
-  background: rgba(244, 63, 94, 0.18);
-  color: #fecdd3;
-}
-
-
 .autor-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   vertical-align: middle;
 }
+
 .autor-avatar {
   width: 24px;
   height: 24px;
@@ -909,410 +250,538 @@ textarea:focus {
   justify-content: center;
   flex-shrink: 0;
 }
+
 .autor-avatar svg {
   width: 13px;
   height: 13px;
 }
 
+.badges-grupo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
 
-@media (max-width: 1279px) {
-  .col-esquerda.painel-lateral,
-  .recentes-wrap {
-    display: none !important;
+.tag-mod {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--wind);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.tag-destaque {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: rgba(250, 204, 21, 0.16);
+  color: var(--warn);
+  border: 1px solid rgba(250, 204, 21, 0.42);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.post-msg {
+  font-size: 0.92rem;
+  line-height: 1.44;
+  margin: 0 0 10px;
+  color: #e0f2fe;
+}
+
+.trip-titulo {
+  font-size: 1rem;
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+
+.trip-meta-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.trip-meta-grid strong {
+  color: var(--text);
+}
+
+.trip-preco {
+  color: #86efac;
+  font-weight: 800;
+}
+
+.post-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(147, 176, 198, 0.12);
+}
+
+.presencas-txt {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.presencas-txt strong {
+  color: var(--text);
+  display: block;
+  font-size: 0.8rem;
+}
+
+.bora-form-inline {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.bora-form-inline input {
+  width: 120px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  border-radius: 999px;
+}
+
+.btn-bora {
+  background: var(--bora);
+  color: #031518;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-bora:hover {
+  filter: brightness(1.08);
+}
+
+.estado-vazio {
+  background: var(--card);
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  padding: 26px 18px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+/* Card de formulário (Desktop + Modal Mobile) */
+.card-form {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 15px 16px;
+  box-shadow: var(--glow);
+}
+
+.card-titulo {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.card-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+.campo-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.campo-grupo label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+select,
+input,
+textarea {
+  width: 100%;
+  background: rgba(8, 27, 44, 0.94);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.84rem;
+  font-family: inherit;
+}
+
+select:focus,
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--border-strong);
+}
+
+.campo-erro {
+  color: #fca5a5;
+  font-size: 0.74rem;
+}
+
+.erro-box {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 0.8rem;
+  margin-bottom: 10px;
+}
+
+.btn-primario {
+  width: 100%;
+  background: var(--wind);
+  color: #03101c;
+  border: none;
+  border-radius: 11px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+/* Botão flutuante (+) — apenas mobile/tablet */
+.fab-novo {
+  position: fixed;
+  right: 18px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: none;
+  background: var(--wind);
+  color: #03101c;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.55), 0 8px 20px rgba(0, 0, 0, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.7rem;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 90;
+}
+
+/* Overlay / Modal no mobile */
+.form-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 8, 14, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 140;
+}
+
+.btn-fechar-modal {
+  display: none;
+  background: rgba(147, 176, 198, 0.14);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 1079px) {
+  .col-form-desktop {
+    display: none;
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    max-height: 86vh;
+    overflow-y: auto;
+    z-index: 150;
   }
-  .mural-mob-picos {
-    margin-top: 10px;
+
+  .col-form-desktop.aberto {
+    display: block;
+  }
+
+  .form-backdrop.aberto {
+    display: block;
+  }
+
+  .btn-fechar-modal {
+    display: inline-flex;
   }
 }
 
+@media (min-width: 1080px) {
+  .fab-novo {
+    display: none;
+  }
+}
+
+.modal-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hidden {
+  display: none;
+}
 </style>
 </head>
-<body>
+<body data-tem-erro="{% if erro %}1{% else %}0{% endif %}" data-aba-ativa="{{ aba|default:'bora' }}">
 <div class="cockpit-shell">
-  <header class="topbar">
-    <div class="topbar-main">
-      <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}" class="brand-link">
-        <img src="{% static 'img/logo.jpeg' %}" alt="SwellNow" class="brand-logo">
-        <div>
-          <div class="brand-name">SwellNow</div>
-          <div class="brand-tag">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/>
-              <circle cx="12" cy="9.5" r="2.5"/>
-            </svg>
-            <span>Mural{% if pico_selecionado %} • {{ pico_selecionado.nome }}{% endif %}</span>
-          </div>
-        </div>
-      </a>
+  {% include "monitor/partials/header_pill.html" with aba_ativa="mural" pico_id=pico_selecionado.id modalidade_ativa=modalidade_ativa janela_ativa=janela_ativa %}
 
-      <nav class="desktop-nav" aria-label="Navegação principal">
-        <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}">Previsão</a>
-        <a href="{% url 'monitor:mural' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}" class="ativo">Mural</a>
-        <a href="{% url 'monitor:feed' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}">Feed</a>
-        <a href="{% url 'monitor:rankings' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}">Rankings</a>
-      </nav>
+  <!-- Cabeçalho enxuto com todas as praias + filtro apenas por estado -->
+  <div class="mural-topo">
+    <div class="mural-topo-titulo">
+      <h1>Mural</h1>
+      <div class="mural-localidade-sub">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/>
+          <circle cx="12" cy="9.5" r="2.5"/>
+        </svg>
+        <span id="label-localidade-ativa">Todas as praias</span>
+      </div>
     </div>
 
-    <div class="topbar-right">
-      {% if pacote %}
-        <span class="pill-nota">★ {{ pacote.resumo_avaliacao.media }} ({{ pacote.resumo_avaliacao.total }})</span>
-      {% endif %}
-      <div class="status-acoes">
-        <span class="pill-status"><span class="ponto-verde" aria-hidden="true"></span>Ativo</span>
-        <button type="button" class="btn-refresh" id="btn-atualizar-pagina" title="Atualizar" aria-label="Atualizar">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
-            <polyline points="21 3 21 9 15 9"/>
-          </svg>
-        </button>
-      </div>
-
-      {% if request.user.is_authenticated %}
-        <div class="user-menu" id="user-menu">
-          <button type="button" class="user-menu-btn" id="btn-user-menu" aria-haspopup="true" aria-expanded="false" aria-label="Menu do perfil">
-            {% if request.user.perfil.foto %}
-              <img src="{{ request.user.perfil.foto.url }}" alt="Foto do perfil" class="user-avatar-mini">
-            {% else %}
-              <span class="user-avatar-mini" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 21a8 8 0 0 0-16 0"/>
-                  <circle cx="12" cy="8" r="4"/>
-                </svg>
-              </span>
-            {% endif %}
-            <svg class="user-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 12 15 18 9"/>
-            </svg>
-          </button>
-
-          <div class="user-dropdown" role="menu">
-            <a href="{% url 'monitor:perfil' %}" role="menuitem">Editar perfil</a>
-            <a href="{% url 'monitor:historico' %}" role="menuitem">Histórico</a>
-            <form method="post" action="{% url 'monitor:logout' %}" style="margin:0;">
-              {% csrf_token %}
-              {% if pico_selecionado %}
-                <input type="hidden" name="pico" value="{{ pico_selecionado.id }}">
-                {% if modalidade_ativa %}<input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">{% endif %}
-              {% endif %}
-              <button type="submit" class="btn-dropdown-sair" role="menuitem">Sair</button>
-            </form>
-          </div>
-        </div>
-      {% endif %}
+    <div class="mural-filtro-localidade">
+      <select id="filtro-estado-mural" aria-label="Filtrar por estado">
+        <option value="">Todos os estados</option>
+      </select>
     </div>
-  </header>
+  </div>
 
-  <div class="cockpit-grid">
-    <!-- COLUNA ESQUERDA: FILTROS + RECENTES + PICOS -->
-    <aside class="col-esquerda painel-lateral" aria-label="Filtros e picos">
-      <div class="painel-titulo">
-        <span>Filtrar Picos</span>
-        <span>{{ picos|length }}</span>
+  <!-- Abas segmentadas -->
+  <div class="mural-abas" role="tablist" aria-label="Seções do mural">
+    <a href="{% url 'monitor:mural' %}?aba=bora&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}"
+       class="mural-aba {% if aba != 'trips' %}ativo{% endif %}">
+      Bora hoje ({{ postagens|length }})
+    </a>
+    <a href="{% url 'monitor:mural' %}?aba=trips&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}"
+       class="mural-aba {% if aba == 'trips' %}ativo{% endif %}">
+      Trips &amp; Anúncios ({{ anuncios|length }})
+    </a>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="post-item" style="border-color: rgba(34, 197, 94, 0.45);">
+        <div class="post-msg" style="margin-bottom: 0;">{{ message }}</div>
       </div>
+    {% endfor %}
+  {% endif %}
 
-      <form method="get" id="form-filtro-topo" class="filtros-compactos">
-        {% if janela_ativa %}
-          <input type="hidden" name="janela" value="{{ janela_ativa }}">
-        {% endif %}
-        <input type="hidden" name="aba" value="{{ aba|default:'bora' }}">
-        {% if categoria_filtro %}
-          <input type="hidden" name="categoria" value="{{ categoria_filtro }}">
-        {% endif %}
-        <select name="pico" id="filtro-pico-topo" aria-label="Pico" onchange="this.form.submit()">
-          <option value="" {% if not pico_selecionado %}selected{% endif %}>Todos os picos</option>
-          {% for p in picos %}
-            <option value="{{ p.id }}" {% if pico_selecionado and p.id == pico_selecionado.id %}selected{% endif %}>
-              {{ p.nome }} ({{ p.get_ambiente_display }})
-            </option>
-          {% endfor %}
-        </select>
-        {% if pacote %}
-          <select name="modalidade" aria-label="Modalidade" onchange="this.form.submit()">
-            <option value="" {% if not modalidade_ativa %}selected{% endif %}>Todas as modalidades</option>
-            {% for code, label in pacote.modalidades_disponiveis %}
-              <option value="{{ code }}" {% if code == modalidade_ativa %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-        {% endif %}
-      </form>
-
-      <div class="ambiente-tabs" role="tablist" aria-label="Filtrar picos por ambiente">
-        <button type="button" class="amb-btn ativo" data-amb="TODOS">Todos</button>
-        <button type="button" class="amb-btn" data-amb="MAR">Mar</button>
-        <button type="button" class="amb-btn" data-amb="LAGOA">Lagoa</button>
-      </div>
-
-      <div class="recentes-wrap hidden" id="recentes-wrap">
-        <div class="recentes-titulo">
-          <span>Últimas pesquisas</span>
-          <button type="button" id="btn-limpar-recentes" style="background:none;border:none;color:var(--wind);font-size:0.68rem;font-weight:700;cursor:pointer;padding:0;">Limpar</button>
-        </div>
-        <div class="recentes-lista" id="recentes-lista"></div>
-      </div>
-
-      <div class="lista-picos" id="lista-picos-mural">
-        {% for p in picos %}
-          <a href="{% url 'monitor:mural' %}?pico={{ p.id }}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}&aba={{ aba|default:'bora' }}{% if categoria_filtro %}&categoria={{ categoria_filtro }}{% endif %}"
-             class="pico-item {% if pico_selecionado and p.id == pico_selecionado.id %}ativo{% endif %}"
-             data-ambiente="{{ p.ambiente }}"
-             data-pico-id="{{ p.id }}"
-             data-pico-nome="{{ p.nome|escapejs }}">
-            <div>
-              <div>{{ p.nome }}</div>
-              <div class="pico-sub">{% if p.cidade %}{{ p.cidade.nome }}{% endif %}</div>
-            </div>
-            <span class="pico-badge">{{ p.get_ambiente_display }}</span>
-          </a>
-        {% endfor %}
-      </div>
-    </aside>
-
-    <!-- COLUNA CENTRAL: ABAS BORA HOJE / TRIPS & ANÚNCIOS -->
-    <main class="col-central card" aria-label="Conteúdo do mural">
-      <div class="mural-abas" role="tablist" aria-label="Seções do mural">
-        <a href="{% url 'monitor:mural' %}?aba=bora{% if pico_selecionado %}&pico={{ pico_selecionado.id }}{% endif %}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}"
-           class="mural-aba {% if aba != 'trips' %}ativo{% endif %}">
-          Bora hoje ({{ postagens|length }})
-        </a>
-        <a href="{% url 'monitor:mural' %}?aba=trips{% if pico_selecionado %}&pico={{ pico_selecionado.id }}{% endif %}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}"
-           class="mural-aba {% if aba == 'trips' %}ativo{% endif %}">
-          Trips &amp; Anúncios ({{ anuncios|length }})
-        </a>
-      </div>
-
-      {% if messages %}
-        {% for message in messages %}
-          <div class="post-item" style="margin-bottom: 12px; border-color: rgba(34, 197, 94, 0.45);">
-            <div class="post-msg" style="margin-bottom: 0;">{{ message }}</div>
-          </div>
-        {% endfor %}
-      {% endif %}
-
+  <div class="mural-grid">
+    <!-- LISTAGEM DIRETA DE CARDS -->
+    <main aria-label="Conteúdo do mural">
       {% if aba == 'trips' %}
-        <div class="lista-topo">
-          <div>
-            <h1 class="card-titulo">SurfTrips, Kite Trips &amp; Parceiros</h1>
-            <p class="card-sub" style="margin-bottom: 0;">
-              {% if pico_selecionado %}Roteiros passando por {{ pico_selecionado.nome }}{% else %}Todos os picos do Ceará{% endif %} • Negociação direta com o organizador
-            </p>
-          </div>
+        <div class="secao-label">
+          <span>SurfTrips, Kite Trips &amp; Parceiros</span>
+          <span id="contador-visiveis">{{ anuncios|length }} anúncio(s)</span>
         </div>
 
         {% if categorias_trip %}
           <div class="categorias-bar">
-            <a href="{% url 'monitor:mural' %}?aba=trips{% if pico_selecionado %}&pico={{ pico_selecionado.id }}{% endif %}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}"
-               class="cat-chip {% if not categoria_filtro %}ativo{% endif %}">
-              Todas
-            </a>
+            <a href="{% url 'monitor:mural' %}?aba=trips&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}"
+               class="cat-chip {% if not categoria_filtro %}ativo{% endif %}">Todas</a>
             {% for codigo, rotulo in categorias_trip %}
-              <a href="{% url 'monitor:mural' %}?aba=trips&categoria={{ codigo }}{% if pico_selecionado %}&pico={{ pico_selecionado.id }}{% endif %}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}"
-                 class="cat-chip {% if categoria_filtro == codigo %}ativo{% endif %}">
-                {{ rotulo }}
-              </a>
+              <a href="{% url 'monitor:mural' %}?aba=trips&categoria={{ codigo }}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}"
+                 class="cat-chip {% if categoria_filtro == codigo %}ativo{% endif %}">{{ rotulo }}</a>
             {% endfor %}
           </div>
         {% endif %}
 
-        {% if anuncios %}
-          {% for trip in anuncios %}
-            <article class="post-item {% if trip.destaque %}destaque{% endif %}">
-              <div class="post-topo">
-                <div class="post-meta">
-                  Por <span class="autor-chip">
-                    {% if trip.autor.perfil.foto %}
-                      <img src="{{ trip.autor.perfil.foto.url }}" alt="" class="autor-avatar">
-                    {% else %}
-                      <span class="autor-avatar" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path d="M20 21a8 8 0 0 0-16 0"/>
-                          <circle cx="12" cy="8" r="4"/>
-                        </svg>
-                      </span>
-                    {% endif %}
-                    <strong>{{ trip.autor.perfil.nome_publico|default:trip.autor.username }}</strong>
-                  </span>
-                  {% if trip.cidade_origem %} • Partida: <strong>{{ trip.cidade_origem.nome }}</strong>{% endif %}
-                </div>
-                <div class="badges-grupo">
-                  {% if trip.destaque %}<span class="tag-destaque">Destaque</span>{% endif %}
-                  <span class="tag-mod">{{ trip.get_categoria_display }}</span>
-                </div>
-              </div>
-
-              <h2 class="trip-titulo">{{ trip.titulo }}</h2>
-
-              <div class="trip-meta-grid">
-                {% if trip.data_partida %}
-                  <span>Data: <strong>{{ trip.data_partida|date:"d/m/Y" }}</strong></span>
-                {% endif %}
-                <span>Duração: <strong>{{ trip.duracao_dias }} {% if trip.duracao_dias == 1 %}dia{% else %}dias{% endif %}</strong></span>
-                {% if trip.vagas_disponiveis is not None %}
-                  <span>Vagas: <strong>{{ trip.vagas_disponiveis }}</strong></span>
-                {% endif %}
-                {% if trip.preco_estimado is not None %}
-                  <span class="trip-preco">A partir de R$ {{ trip.preco_estimado }}</span>
-                {% endif %}
-              </div>
-
-              {% if trip.inclusos_lista %}
-                <div class="badges-grupo" style="margin-bottom: 10px;">
-                  {% for item in trip.inclusos_lista %}
-                    <span class="tag-mod">{{ item }}</span>
-                  {% endfor %}
-                </div>
-              {% endif %}
-
-              {% if trip.estadia_resumo %}
-                <p class="post-msg"><strong>Estadia / logística:</strong> {{ trip.estadia_resumo }}</p>
-              {% endif %}
-
-              <div class="post-rodape">
-                <div class="presencas-txt">
-                  {% with rotas=trip.picos_rota.all %}
-                    {% if rotas %}
-                      Rota:
-                      {% for rp in rotas %}
-                        {{ rp.nome }}{% if not forloop.last %} → {% endif %}
-                      {% endfor %}
-                    {% else %}
-                      Rota livre / sob consulta
-                    {% endif %}
-                  {% endwith %}
+        <div id="lista-cards-mural">
+          {% if anuncios %}
+            {% for trip in anuncios %}
+              <article class="post-item {% if trip.destaque %}destaque{% endif %}"
+                       data-estado="{% if trip.cidade_origem and trip.cidade_origem.estado %}{{ trip.cidade_origem.estado.sigla }}{% endif %}">
+                <div class="post-topo">
+                  <div class="post-meta">
+                    <span class="autor-chip">
+                      {% if trip.autor.perfil.foto %}
+                        <img src="{{ trip.autor.perfil.foto.url }}" alt="" class="autor-avatar">
+                      {% else %}
+                        <span class="autor-avatar" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21a8 8 0 0 0-16 0"/>
+                            <circle cx="12" cy="8" r="4"/>
+                          </svg>
+                        </span>
+                      {% endif %}
+                      <strong>{{ trip.autor.perfil.nome_publico|default:trip.autor.username }}</strong>
+                    </span>
+                    {% if trip.cidade_origem %} • {{ trip.cidade_origem.nome }}{% if trip.cidade_origem.estado %} ({{ trip.cidade_origem.estado.sigla }}){% endif %}{% endif %}
+                  </div>
+                  <div class="badges-grupo">
+                    {% if trip.destaque %}<span class="tag-destaque">Destaque</span>{% endif %}
+                    <span class="tag-mod">{{ trip.get_categoria_display }}</span>
+                  </div>
                 </div>
 
-                {% if trip.contato_link %}
-                  <a href="{{ trip.contato_link }}" target="_blank" rel="noopener noreferrer" class="btn-bora">
-                    {{ trip.contato_rotulo }}
-                  </a>
-                {% endif %}
-              </div>
-            </article>
-          {% endfor %}
-        {% else %}
-          <div class="card-sub" style="margin-bottom: 0;">
-            Nenhum anúncio ativo para este filtro ainda. Publique uma trip ou parceiro na coluna ao lado.
-          </div>
-        {% endif %}
-      {% else %}
-        <div class="lista-topo">
-          <div>
-            <h1 class="card-titulo">Chamadas ativas</h1>
-            <p class="card-sub" style="margin-bottom: 0;">
-              {% if pico_selecionado %}{{ pico_selecionado.nome }}{% else %}Todos os picos{% endif %}
-              {% if not filtro_todas_modalidades %} • Modalidade filtrada{% else %} • Todas as modalidades{% endif %}
-            </p>
-          </div>
+                <h2 class="trip-titulo">{{ trip.titulo }}</h2>
 
-          {% if pico_selecionado %}
-            {% if filtro_todas_modalidades %}
-              <a class="filtro-link" href="{% url 'monitor:mural' %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}&aba=bora">
-                Filtrar modalidade ativa
-              </a>
-            {% else %}
-              <a class="filtro-link" href="{% url 'monitor:mural' %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}&todas_modalidades=1{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}&aba=bora">
-                Ver todas as modalidades
-              </a>
-            {% endif %}
+                <div class="trip-meta-grid">
+                  {% if trip.data_partida %}<span>Data: <strong>{{ trip.data_partida|date:"d/m/Y" }}</strong></span>{% endif %}
+                  <span>Duração: <strong>{{ trip.duracao_dias }} {% if trip.duracao_dias == 1 %}dia{% else %}dias{% endif %}</strong></span>
+                  {% if trip.vagas_disponiveis is not None %}<span>Vagas: <strong>{{ trip.vagas_disponiveis }}</strong></span>{% endif %}
+                  {% if trip.preco_estimado is not None %}<span class="trip-preco">R$ {{ trip.preco_estimado }}</span>{% endif %}
+                </div>
+
+                {% if trip.estadia_resumo %}
+                  <p class="post-msg">{{ trip.estadia_resumo }}</p>
+                {% endif %}
+
+                <div class="post-rodape">
+                  <div class="presencas-txt">
+                    {% with rotas=trip.picos_rota.all %}
+                      {% if rotas %}
+                        {% for rp in rotas %}{{ rp.nome }}{% if not forloop.last %} → {% endif %}{% endfor %}
+                      {% else %}
+                        Rota sob consulta
+                      {% endif %}
+                    {% endwith %}
+                  </div>
+                  {% if trip.contato_link %}
+                    <a href="{{ trip.contato_link }}" target="_blank" rel="noopener noreferrer" class="btn-bora">{{ trip.contato_rotulo }}</a>
+                  {% endif %}
+                </div>
+              </article>
+            {% endfor %}
+          {% else %}
+            <div class="estado-vazio">Nenhum anúncio publicado ainda. Toque no <strong>+</strong> para anunciar.</div>
           {% endif %}
         </div>
+      {% else %}
+        <div class="secao-label">
+          <span>Chamadas ativas</span>
+          <span id="contador-visiveis">{{ postagens|length }} chamada(s)</span>
+        </div>
 
-        {% if postagens %}
-          {% for post in postagens %}
-            <article class="post-item">
-              <div class="post-topo">
-                <div class="post-meta">
-                  <span class="autor-chip">
-                    {% if post.autor and post.autor.perfil.foto %}
-                      <img src="{{ post.autor.perfil.foto.url }}" alt="" class="autor-avatar">
-                    {% else %}
-                      <span class="autor-avatar" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path d="M20 21a8 8 0 0 0-16 0"/>
-                          <circle cx="12" cy="8" r="4"/>
-                        </svg>
-                      </span>
-                    {% endif %}
-                    <strong>{{ post.autor_nome }}</strong>
-                  </span> • {{ post.pico.nome }}{% if post.pico.cidade and post.pico.cidade.estado %} ({{ post.pico.cidade.estado.sigla }}){% endif %} • {{ post.horario_alvo|date:"d/m H:i" }}
-                </div>
-                <span class="tag-mod">{{ post.get_modalidade_display }}</span>
-              </div>
-
-              <p class="post-msg">{{ post.mensagem }}</p>
-
-              <div class="post-rodape">
-                <div class="presencas-txt">
-                  <strong>{{ post.total_bora }}</strong> {% if post.total_bora == 1 %}pessoa confirmou{% else %}pessoas confirmaram{% endif %}
-                  {% with presencas_lista=post.presencas.all %}
-                    {% if presencas_lista %}
-                      —
-                      {% for pr in presencas_lista %}
-                        {{ pr.participante_nome }}{% if not forloop.last %}, {% endif %}
-                      {% endfor %}
-                    {% endif %}
-                  {% endwith %}
+        <div id="lista-cards-mural">
+          {% if postagens %}
+            {% for post in postagens %}
+              <article class="post-item"
+                       data-estado="{% if post.pico.cidade and post.pico.cidade.estado %}{{ post.pico.cidade.estado.sigla }}{% endif %}">
+                <div class="post-topo">
+                  <div class="post-meta">
+                    <span class="autor-chip">
+                      {% if post.autor and post.autor.perfil.foto %}
+                        <img src="{{ post.autor.perfil.foto.url }}" alt="" class="autor-avatar">
+                      {% else %}
+                        <span class="autor-avatar" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21a8 8 0 0 0-16 0"/>
+                            <circle cx="12" cy="8" r="4"/>
+                          </svg>
+                        </span>
+                      {% endif %}
+                      <strong>{{ post.autor_nome }}</strong>
+                    </span>
+                    • {{ post.pico.nome }}{% if post.pico.cidade %} ({{ post.pico.cidade.nome }}{% if post.pico.cidade.estado %}, {{ post.pico.cidade.estado.sigla }}{% endif %}){% endif %} • {{ post.horario_alvo|date:"d/m H:i" }}
+                  </div>
+                  <span class="tag-mod">{{ post.get_modalidade_display }}</span>
                 </div>
 
-                <form method="post" action="{% url 'monitor:confirmar_bora' post.id %}" class="bora-form-inline">
-                  {% csrf_token %}
-                  <input type="hidden" name="pico" value="{{ post.pico_id }}">
-                  <input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">
-                  <input type="text" name="participante_nome" maxlength="80" placeholder="Seu nome">
-                  <button type="submit" class="btn-bora">Bora!</button>
-                </form>
-              </div>
-            </article>
-          {% endfor %}
-        {% else %}
-          <div class="card-sub" style="margin-bottom: 0;">
-            Nenhuma chamada publicada para este filtro ainda. Publique a primeira na coluna ao lado.
-          </div>
-        {% endif %}
+                <p class="post-msg">{{ post.mensagem }}</p>
+
+                <div class="post-rodape">
+                  <div class="presencas-txt">
+                    <strong>{{ post.total_bora }} {% if post.total_bora == 1 %}confirmado{% else %}confirmados{% endif %}</strong>
+                    {% with presencas_lista=post.presencas.all %}
+                      {% if presencas_lista %}
+                        {% for pr in presencas_lista %}{{ pr.participante_nome }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                      {% endif %}
+                    {% endwith %}
+                  </div>
+
+                  <form method="post" action="{% url 'monitor:confirmar_bora' post.id %}" class="bora-form-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="pico" value="{{ post.pico_id }}">
+                    <input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">
+                    <input type="text" name="participante_nome" maxlength="80" placeholder="Seu nome">
+                    <button type="submit" class="btn-bora">Bora!</button>
+                  </form>
+                </div>
+              </article>
+            {% endfor %}
+          {% else %}
+            <div class="estado-vazio">Nenhuma chamada publicada ainda. Toque no <strong>+</strong> para chamar a galera.</div>
+          {% endif %}
+        </div>
       {% endif %}
     </main>
 
-    <!-- COLUNA DIREITA: FORMULÁRIO STICKY (BORA OU ANÚNCIO TRIP) -->
-    <aside class="col-direita card" aria-label="Publicar no mural">
+    <!-- FORMULÁRIO (Fixo no desktop / Modal no mobile) -->
+    <div class="form-backdrop" id="form-backdrop"></div>
+    <aside class="col-form-desktop card-form" id="painel-form-mural" aria-label="Publicar no mural">
+      <div class="modal-topo">
+        <div>
+          {% if aba == 'trips' %}
+            <h2 class="card-titulo">Anunciar Trip / Parceiro</h2>
+            <p class="card-sub">Partida, picos no caminho, duração e contato.</p>
+          {% else %}
+            <h2 class="card-titulo">Chamar a galera ("Bora?")</h2>
+            <p class="card-sub">Escolha a praia, modalidade e horário.</p>
+          {% endif %}
+        </div>
+        <button type="button" class="btn-fechar-modal" id="btn-fechar-modal" aria-label="Fechar">✕</button>
+      </div>
+
+      {% if erro %}
+        <div class="erro-box">{{ erro }}</div>
+      {% endif %}
+
       {% if aba == 'trips' %}
-        <h2 class="card-titulo">Anunciar Trip / Parceiro</h2>
-        <p class="card-sub">Informe partida, picos no caminho, duração, estadia e contato.</p>
-
-        {% if erro %}
-          <div class="erro-box">{{ erro }}</div>
-        {% endif %}
-
         <form method="post" id="form-publicar-trip">
           {% csrf_token %}
           <input type="hidden" name="form_tipo" value="anuncio_trip">
           <input type="hidden" name="aba" value="trips">
-          {% if pico_selecionado %}
-            <input type="hidden" name="pico" value="{{ pico_selecionado.id }}">
-          {% endif %}
           <input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">
-          {% if janela_ativa %}
-            <input type="hidden" name="janela" value="{{ janela_ativa }}">
-          {% endif %}
+          {% if janela_ativa %}<input type="hidden" name="janela" value="{{ janela_ativa }}">{% endif %}
 
           {% for field in form_trip %}
             <div class="campo-grupo">
               <label for="{{ field.id_for_label }}">{{ field.label }}</label>
               {{ field }}
-              {% if field.errors %}
-                <span class="campo-erro">{{ field.errors|striptags }}</span>
-              {% endif %}
+              {% if field.errors %}<span class="campo-erro">{{ field.errors|striptags }}</span>{% endif %}
             </div>
           {% endfor %}
 
           <button type="submit" class="btn-primario">Publicar anúncio</button>
         </form>
       {% else %}
-        <h2 class="card-titulo">Chamar a galera ("Bora?")</h2>
-        <p class="card-sub">Escolha estado, pico, modalidade e horário para combinar a sessão.</p>
-
-        {% if erro %}
-          <div class="erro-box">{{ erro }}</div>
-        {% endif %}
-
         <form method="post" id="form-publicar-mural">
           {% csrf_token %}
           <input type="hidden" name="form_tipo" value="bora">
@@ -1326,15 +795,13 @@ textarea:focus {
           </div>
 
           <div class="campo-grupo">
-            <label for="id_pico_mural">Pico</label>
+            <label for="id_pico_mural">Praia / Pico</label>
             <select id="id_pico_mural" name="pico" required>
               {% for p in picos %}
-                <option
-                  value="{{ p.id }}"
-                  data-estado="{% if p.cidade and p.cidade.estado %}{{ p.cidade.estado.sigla }}{% endif %}"
-                  data-ambiente="{{ p.ambiente }}"
-                  {% if pico_selecionado and p.id == pico_selecionado.id %}selected{% endif %}
-                >
+                <option value="{{ p.id }}"
+                        data-estado="{% if p.cidade and p.cidade.estado %}{{ p.cidade.estado.sigla }}{% endif %}"
+                        data-ambiente="{{ p.ambiente }}"
+                        {% if pico_selecionado and p.id == pico_selecionado.id %}selected{% endif %}>
                   {{ p.nome }} ({{ p.get_ambiente_display }}){% if p.cidade and p.cidade.estado %} — {{ p.cidade.estado.sigla }}{% endif %}
                 </option>
               {% endfor %}
@@ -1351,10 +818,15 @@ textarea:focus {
             <select id="id_modalidade" name="modalidade">
               {% if pacote %}
                 {% for code, label in pacote.modalidades_disponiveis %}
-                  <option value="{{ code }}" {% if code == modalidade_ativa %}selected{% endif %}>
-                    {{ label }}
-                  </option>
+                  <option value="{{ code }}" {% if code == modalidade_ativa %}selected{% endif %}>{{ label }}</option>
                 {% endfor %}
+              {% else %}
+                <option value="surf">Surf</option>
+                <option value="bodyboard">Bodyboard</option>
+                <option value="kitesurf">Kitesurf</option>
+                <option value="windsurf">Windsurf</option>
+                <option value="sup">SUP</option>
+                <option value="natacao">Natação</option>
               {% endif %}
             </select>
           </div>
@@ -1366,7 +838,7 @@ textarea:focus {
 
           <div class="campo-grupo">
             <label for="id_mensagem">Recado</label>
-            <textarea id="id_mensagem" name="mensagem" rows="3" maxlength="280" placeholder="Ex.: Maré subindo e boa condição no pico, bora cair?" required></textarea>
+            <textarea id="id_mensagem" name="mensagem" rows="2" maxlength="280" placeholder="Ex.: Maré subindo e boa condição, bora cair?" required></textarea>
           </div>
 
           <button type="submit" class="btn-primario">Publicar "Bora?"</button>
@@ -1376,206 +848,135 @@ textarea:focus {
   </div>
 </div>
 
-<nav class="bottom-nav" aria-label="Navegação mobile">
-  <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-      <rect x="4" y="12" width="3.5" height="8" rx="1"/>
-      <rect x="10.25" y="5" width="3.5" height="15" rx="1"/>
-      <rect x="16.5" y="9" width="3.5" height="11" rx="1"/>
-    </svg>
-    <span>Previsão</span>
-  </a>
-  <a href="{% url 'monitor:mural' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}" class="ativo">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-      <path d="M3 18l5-7 4 4 4-6 5 9H3z"/>
-    </svg>
-    <span>Mural</span>
-  </a>
-  <a href="{% url 'monitor:feed' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-      <path d="M6 4h12v4a6 6 0 0 1-12 0V4z"/>
-      <line x1="12" y1="14" x2="12" y2="19"/>
-      <line x1="8" y1="19" x2="16" y2="19"/>
-    </svg>
-    <span>Feed</span>
-  </a>
-  <a href="{% url 'monitor:rankings' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}&modalidade={{ modalidade_ativa }}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-      <circle cx="12" cy="8" r="5"/>
-      <path d="M8.5 12.5L7 21l5-2.5L17 21l-1.5-8.5"/>
-    </svg>
-    <span>Rankings</span>
-  </a>
-</nav>
+<!-- Botão flutuante (+) no mobile -->
+<button type="button" class="fab-novo" id="fab-novo-mural" aria-label="Nova chamada ou anúncio">+</button>
 
 <script>
 (function() {
-  const btnRefresh = document.getElementById("btn-atualizar-pagina");
-  if (btnRefresh) {
-    btnRefresh.addEventListener("click", () => window.location.reload());
-  }
+  const bodyEl = document.body;
+  const temErro = bodyEl.dataset.temErro === "1";
+  const abaAtiva = bodyEl.dataset.abaAtiva || "bora";
 
-  // Filtro Mar / Lagoa na lista lateral
-  const listaPicos = document.getElementById("lista-picos-mural");
-  document.querySelectorAll(".amb-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".amb-btn").forEach(b => b.classList.remove("ativo"));
-      btn.classList.add("ativo");
-      const amb = btn.dataset.amb;
-      if (!listaPicos) return;
-      listaPicos.querySelectorAll(".pico-item").forEach(item => {
-        item.style.display = (amb === "TODOS" || item.dataset.ambiente === amb) ? "" : "none";
-      });
-    });
+  // Abrir / fechar modal do formulário no mobile
+  const fab = document.getElementById("fab-novo-mural");
+  const painel = document.getElementById("painel-form-mural");
+  const backdrop = document.getElementById("form-backdrop");
+  const btnFechar = document.getElementById("btn-fechar-modal");
+
+  const abrirModal = () => {
+    if (!painel || !backdrop) return;
+    painel.classList.add("aberto");
+    backdrop.classList.add("aberto");
+  };
+  const fecharModal = () => {
+    if (!painel || !backdrop) return;
+    painel.classList.remove("aberto");
+    backdrop.classList.remove("aberto");
+  };
+
+  if (fab) fab.addEventListener("click", abrirModal);
+  if (btnFechar) btnFechar.addEventListener("click", fecharModal);
+  if (backdrop) backdrop.addEventListener("click", fecharModal);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") fecharModal();
   });
 
-  // Últimas pesquisas compartilhadas com a Previsão
-  const STORAGE_KEY_RECENTES = "swellnow_ultimos_picos";
-  const MAX_RECENTES = 4;
-
-  function carregarRecentes() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY_RECENTES);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
-      return [];
-    }
+  // Se houver erro de validação no POST, já abre o modal no mobile
+  if (temErro && window.innerWidth < 1080) {
+    abrirModal();
   }
 
-  function salvarPicoRecente(pico) {
-    if (!pico || !pico.id) return;
-    const lista = carregarRecentes().filter(item => String(item.id) !== String(pico.id));
-    lista.unshift(pico);
-    try {
-      localStorage.setItem(STORAGE_KEY_RECENTES, JSON.stringify(lista.slice(0, MAX_RECENTES)));
-    } catch (e) {}
-  }
-
-  function renderizarRecentes() {
-    const wrap = document.getElementById("recentes-wrap");
-    const box = document.getElementById("recentes-lista");
-    if (!wrap || !box) return;
-    const recentes = carregarRecentes();
-    if (!recentes.length) {
-      wrap.classList.add("hidden");
-      return;
-    }
-    const modAtual = "{{ modalidade_ativa|default:'surf'|escapejs }}";
-    const janelaAtual = "{{ janela_ativa|default:'24h'|escapejs }}";
-    const abaAtual = "{{ aba|default:'bora'|escapejs }}";
-    box.innerHTML = recentes.map(item => {
-      const params = new URLSearchParams({
-        pico: item.id,
-        modalidade: modAtual || item.modalidade || "surf",
-        janela: janelaAtual,
-        aba: abaAtual
-      });
-      return `<a href="{% url 'monitor:mural' %}?${params.toString()}" class="recente-chip">${item.nome}</a>`;
-    }).join("");
-    wrap.classList.remove("hidden");
-  }
-
-  const ativoItem = listaPicos ? listaPicos.querySelector(".pico-item.ativo") : null;
-  if (ativoItem) {
-    salvarPicoRecente({
-      id: ativoItem.dataset.picoId,
-      nome: ativoItem.dataset.picoNome || "Pico",
-      modalidade: "{{ modalidade_ativa|default:'surf'|escapejs }}"
-    });
-  }
-
-  const btnLimpar = document.getElementById("btn-limpar-recentes");
-  if (btnLimpar) {
-    btnLimpar.addEventListener("click", () => {
-      try { localStorage.removeItem(STORAGE_KEY_RECENTES); } catch (e) {}
-      renderizarRecentes();
-    });
-  }
-  renderizarRecentes();
-
-  // Busca rápida no select múltiplo de PICOS ROTA
-  const selectPicosRota = document.getElementById("id_picos_rota");
-  if (selectPicosRota && !document.getElementById("busca-picos-rota")) {
-    const wrapRota = document.createElement("div");
-    wrapRota.style.marginBottom = "6px";
-
-    const inputRota = document.createElement("input");
-    inputRota.type = "search";
-    inputRota.id = "busca-picos-rota";
-    inputRota.placeholder = "Buscar pico ou cidade (ex.: Taíba, Preá)...";
-    inputRota.autocomplete = "off";
-
-    const dicaRota = document.createElement("div");
-    dicaRota.style.fontSize = "0.72rem";
-    dicaRota.style.color = "var(--muted)";
-    dicaRota.style.marginTop = "4px";
-    dicaRota.textContent = "Mantém os picos já selecionados visíveis ao filtrar.";
-
-    wrapRota.appendChild(inputRota);
-    wrapRota.appendChild(dicaRota);
-    selectPicosRota.parentNode.insertBefore(wrapRota, selectPicosRota);
-
-    const norm = (s) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-    inputRota.addEventListener("input", () => {
-      const q = norm(inputRota.value);
-      Array.from(selectPicosRota.options).forEach((opt) => {
-        const ok = !q || norm(opt.textContent).includes(q) || opt.selected;
-        opt.hidden = !ok;
-        opt.style.display = ok ? "" : "none";
-      });
-    });
-  }
-
-  // Cascata Estado -> Pico -> Modalidade no formulário da direita (aba Bora)
+  // Cascata Estado -> Praia/Pico -> Modalidade no formulário (popula estados primeiro)
   const estadoSelect = document.getElementById("id_estado_mural");
   const picoSelect = document.getElementById("id_pico_mural");
   const modalidadeSelect = document.getElementById("id_modalidade");
+
+  const todasOpcoesPico = picoSelect
+    ? Array.from(picoSelect.options).map(opt => ({
+        value: opt.value,
+        text: opt.textContent.trim(),
+        estado: (opt.dataset.estado || "").trim().toUpperCase(),
+        ambiente: (opt.dataset.ambiente || "MAR").trim(),
+      }))
+    : [];
+
+  const estadosSet = new Set(todasOpcoesPico.map(p => p.estado).filter(Boolean));
+
+  // Filtro apenas por estado no topo (sempre exibe os estados cadastrados)
+  const selEstadoTopo = document.getElementById("filtro-estado-mural");
+  const labelLocalidade = document.getElementById("label-localidade-ativa");
+  const listaCards = document.getElementById("lista-cards-mural");
+  const contadorEl = document.getElementById("contador-visiveis");
+
+  if (selEstadoTopo) {
+    const cards = listaCards
+      ? Array.from(listaCards.querySelectorAll(".post-item[data-estado]"))
+      : [];
+    cards.forEach(c => {
+      const uf = (c.dataset.estado || "").trim().toUpperCase();
+      if (uf) estadosSet.add(uf);
+    });
+
+    Array.from(estadosSet)
+      .sort((a, b) => a.localeCompare(b))
+      .forEach(uf => {
+        const opt = document.createElement("option");
+        opt.value = uf;
+        opt.textContent = uf;
+        selEstadoTopo.appendChild(opt);
+      });
+
+    const aplicarEstado = () => {
+      const ufEscolhida = selEstadoTopo.value;
+      let visiveis = 0;
+
+      cards.forEach(c => {
+        const ufCard = (c.dataset.estado || "").trim().toUpperCase();
+        const ok = !ufEscolhida || ufCard === ufEscolhida;
+        c.style.display = ok ? "" : "none";
+        if (ok) visiveis += 1;
+      });
+
+      if (labelLocalidade) {
+        labelLocalidade.textContent = ufEscolhida ? `Estado: ${ufEscolhida}` : "Todas as praias";
+      }
+      if (contadorEl) {
+        const sufixo = abaAtiva === "trips" ? "anúncio(s)" : "chamada(s)";
+        contadorEl.textContent = `${visiveis} ${sufixo}`;
+      }
+    };
+
+    selEstadoTopo.addEventListener("change", aplicarEstado);
+  }
+
   if (!estadoSelect || !picoSelect) return;
 
-  const todasOpcoesPico = Array.from(picoSelect.options).map(opt => ({
-    value: opt.value,
-    text: opt.textContent.trim(),
-    estado: (opt.dataset.estado || "").trim(),
-    ambiente: (opt.dataset.ambiente || "MAR").trim(),
-  }));
+  Array.from(estadosSet)
+    .sort((a, b) => a.localeCompare(b))
+    .forEach(sigla => {
+      const opt = document.createElement("option");
+      opt.value = sigla;
+      opt.textContent = sigla;
+      estadoSelect.appendChild(opt);
+    });
 
-  const estadosUnicos = Array.from(
-    new Set(todasOpcoesPico.map(p => p.estado).filter(Boolean))
-  ).sort();
-
-  estadosUnicos.forEach(sigla => {
-    const opt = document.createElement("option");
-    opt.value = sigla;
-    opt.textContent = sigla;
-    estadoSelect.appendChild(opt);
-  });
-
-  const picoInicial = todasOpcoesPico.find(p => p.value === picoSelect.value);
-  if (picoInicial && picoInicial.estado) {
-    estadoSelect.value = picoInicial.estado;
-  }
-
-  function atualizarModalidadesPorAmbiente(ambiente) {
+  const atualizarModalidadesPorAmbiente = (ambiente) => {
     if (!modalidadeSelect) return;
-    const bloqueadasEmLagoa = ambiente === "LAGOA";
+    const ehLagoa = ambiente === "LAGOA";
     Array.from(modalidadeSelect.options).forEach(opt => {
       const ehOnda = opt.value === "surf" || opt.value === "bodyboard";
-      opt.disabled = bloqueadasEmLagoa && ehOnda;
+      opt.disabled = ehLagoa && ehOnda;
     });
     if (modalidadeSelect.selectedOptions.length && modalidadeSelect.selectedOptions[0].disabled) {
-      const primeiraValida = Array.from(modalidadeSelect.options).find(o => !o.disabled);
-      if (primeiraValida) modalidadeSelect.value = primeiraValida.value;
+      const primeira = Array.from(modalidadeSelect.options).find(o => !o.disabled);
+      if (primeira) modalidadeSelect.value = primeira.value;
     }
-  }
+  };
 
-  function filtrarPicosPorEstado(manterAtualSeValido = true) {
-    const siglaSelecionada = estadoSelect.value;
-    const valorAtual = picoSelect.value;
-
-    const candidatas = todasOpcoesPico.filter(p =>
-      !siglaSelecionada || p.estado === siglaSelecionada
-    );
+  const filtrarPicosPorEstado = (manter = true) => {
+    const uf = estadoSelect.value;
+    const atual = picoSelect.value;
+    const candidatas = todasOpcoesPico.filter(p => !uf || p.estado === uf);
 
     picoSelect.innerHTML = "";
     candidatas.forEach(p => {
@@ -1587,56 +988,21 @@ textarea:focus {
       picoSelect.appendChild(opt);
     });
 
-    if (manterAtualSeValido && candidatas.some(p => p.value === valorAtual)) {
-      picoSelect.value = valorAtual;
-    } else if (candidatas.length > 0) {
-      picoSelect.value = candidatas[0].value;
-    }
+    if (manter && candidatas.some(p => p.value === atual)) picoSelect.value = atual;
+    else if (candidatas.length) picoSelect.value = candidatas[0].value;
 
-    const selecionado = candidatas.find(p => p.value === picoSelect.value) || candidatas[0];
-    if (selecionado) {
-      atualizarModalidadesPorAmbiente(selecionado.ambiente);
-    }
-  }
+    const sel = candidatas.find(p => p.value === picoSelect.value) || candidatas[0];
+    if (sel) atualizarModalidadesPorAmbiente(sel.ambiente);
+  };
 
   estadoSelect.addEventListener("change", () => filtrarPicosPorEstado(false));
   picoSelect.addEventListener("change", () => {
-    const selecionado = todasOpcoesPico.find(p => p.value === picoSelect.value);
-    if (selecionado) atualizarModalidadesPorAmbiente(selecionado.ambiente);
+    const sel = todasOpcoesPico.find(p => p.value === picoSelect.value);
+    if (sel) atualizarModalidadesPorAmbiente(sel.ambiente);
   });
 
   filtrarPicosPorEstado(true);
-
 })();
 </script>
-
-<script>
-(function() {
-  const menu = document.getElementById("user-menu");
-  const btn = document.getElementById("btn-user-menu");
-  if (!menu || !btn) return;
-
-  btn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const aberto = menu.classList.toggle("aberto");
-    btn.setAttribute("aria-expanded", aberto ? "true" : "false");
-  });
-
-  document.addEventListener("click", (e) => {
-    if (!menu.contains(e.target)) {
-      menu.classList.remove("aberto");
-      btn.setAttribute("aria-expanded", "false");
-    }
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      menu.classList.remove("aberto");
-      btn.setAttribute("aria-expanded", "false");
-    }
-  });
-})();
-</script>
-
 </body>
 </html>

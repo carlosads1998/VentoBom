@@ -25,7 +25,7 @@
   --ok: #22c55e;
 }
 
-* {
+*, *::before, *::after {
   box-sizing: border-box;
 }
 
@@ -214,40 +214,6 @@ body {
   white-space: nowrap;
 }
 
-.user-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(10, 29, 46, 0.9);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 4px 6px 4px 10px;
-  font-size: 0.82rem;
-  color: var(--text);
-  white-space: nowrap;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.user-nome {
-  font-weight: 600;
-  max-width: 130px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.btn-sair {
-  background: rgba(244, 63, 94, 0.16);
-  color: #fda4af;
-  border: 1px solid rgba(244, 63, 94, 0.42);
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
 .cockpit-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -334,7 +300,6 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  text-decoration: none;
   color: var(--text);
   background: var(--card-alt);
   border: 1px solid rgba(147, 176, 198, 0.12);
@@ -352,6 +317,13 @@ body {
   font-weight: 700;
 }
 
+.pico-link {
+  text-decoration: none;
+  color: inherit;
+  flex: 1;
+  min-width: 0;
+}
+
 .pico-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
 
 .pico-badge {
@@ -362,6 +334,45 @@ body {
   background: rgba(56, 189, 248, 0.12);
   color: var(--wind);
   flex-shrink: 0;
+}
+
+.btn-fav-pico {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--warn);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 0.82rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-fav-pico:hover,
+.btn-fav-pico.ativo {
+  background: rgba(250, 204, 21, 0.16);
+  border-color: rgba(250, 204, 21, 0.55);
+}
+
+.btn-fav-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(10, 29, 46, 0.9);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-fav-header.ativo {
+  color: var(--warn);
+  background: rgba(250, 204, 21, 0.14);
+  border-color: rgba(250, 204, 21, 0.5);
 }
 
 select, button.btn-toggle {
@@ -380,21 +391,103 @@ button.btn-toggle { width: auto; padding: 9px 14px; }
 
 .col-central { min-width: 0; }
 
-.banner-ambiente {
+.banner-selecionar-pico {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(120deg, rgba(8, 27, 45, 0.94) 0%, rgba(11, 41, 66, 0.85) 100%);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: var(--glow);
+}
+
+.banner-selecionar-pico-texto strong {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.banner-selecionar-pico-texto span {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.banner-selecionar-pico-btn {
+  flex-shrink: 0;
+  background: rgba(14, 165, 233, 0.22);
+  border: 1px solid rgba(56, 189, 248, 0.6);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.favoritos-box {
+  margin-top: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: var(--glow);
+}
+
+.favoritos-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.favoritos-lista {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.favorito-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: rgba(7, 24, 39, 0.88);
-  border: 1px solid var(--border);
-  color: #cfe6f7;
-  border-radius: 14px;
-  padding: 10px 14px;
-  margin-bottom: 12px;
-  font-size: 0.82rem;
+  background: var(--card-alt);
+  border: 1px solid rgba(147, 176, 198, 0.16);
+  border-radius: 11px;
+  padding: 10px 12px;
+  color: var(--text);
 }
 
-.banner-lagoa { border-color: rgba(250, 204, 21, 0.36); color: #fde68a; }
+.favorito-item:hover {
+  border-color: var(--border-strong);
+}
+
+.favorito-link {
+  text-decoration: none;
+  color: inherit;
+  flex: 1;
+  min-width: 0;
+}
+
+.favorito-nome {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.favorito-meta {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
 
 .sync-readout {
   display: flex;
@@ -414,14 +507,11 @@ button.btn-toggle { width: auto; padding: 9px 14px; }
 .sync-readout strong { color: var(--text); }
 
 .cards-atuais {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  align-items: stretch !important;
   margin-bottom: 14px;
-}
-
-@media (min-width: 900px) {
-  .cards-atuais { grid-template-columns: repeat(3, 1fr); }
 }
 
 .card {
@@ -758,18 +848,6 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 .prioridade-4 { order: 4; }
 .prioridade-5 { order: 5; }
 
-.badge-foco {
-  display: inline-block;
-  margin-left: 8px;
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: #04101a;
-  background: var(--wind);
-  border-radius: 999px;
-  padding: 2px 7px;
-}
-
 .recentes-wrap { margin-bottom: 10px; }
 .recentes-titulo { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
 .recentes-lista { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -787,13 +865,6 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 }
 
 .recente-chip:hover { border-color: var(--border-strong); background: rgba(14, 165, 233, 0.24); }
-
-@media (max-width: 1279px) {
-  .cockpit-shell { padding: 12px 12px 20px; }
-  .lista-picos { max-height: 220px; }
-  .topbar-right { width: 100%; justify-content: space-between; }
-  .user-nome { max-width: 96px; }
-}
 
 @media (min-width: 900px) {
   body { padding-bottom: 24px; }
@@ -917,29 +988,21 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   display: none;
 }
 @media (max-width: 1279px) {
-  .cockpit-shell { padding: 10px 12px 20px; }
-  .topbar { gap: 8px; padding-bottom: 10px; margin-bottom: 10px; }
-  .brand-logo { width: 38px; height: 38px; }
-  .brand-name { font-size: 1.2rem; }
-  .brand-tag { display: none; }
-  .topbar-right { width: 100%; justify-content: space-between; }
+  body { padding-bottom: 28px; }
+  .cockpit-shell { padding: 10px 12px 24px; }
+  .topbar,
+  .bottom-nav { display: none !important; }
 
   .mob-pico-selector {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px;
     align-items: center;
     margin-bottom: 10px;
   }
-  .mob-pico-select {
-    width: 100%;
-    background: rgba(8, 27, 44, 0.95);
-    color: var(--text);
-    border: 1px solid var(--border-strong);
-    border-radius: 12px;
-    padding: 10px 12px;
-    font-size: 0.86rem;
-    font-weight: 700;
+  .mob-pico-selector .btn-fav-header {
+    padding: 9px 10px;
+    font-size: 0.78rem;
   }
   .mob-filtros-toggle {
     display: inline-flex;
@@ -948,9 +1011,9 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     background: rgba(14, 165, 233, 0.18);
     border: 1px solid var(--border-strong);
     color: var(--text);
-    border-radius: 12px;
-    padding: 10px 12px;
-    font-size: 0.82rem;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-size: 0.8rem;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
@@ -975,57 +1038,19 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   .ambiente-tabs::-webkit-scrollbar { display: none; }
   .amb-btn { flex: 0 0 auto; padding: 7px 14px; font-size: 0.78rem; }
 
-  .cards-atuais {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .card { padding: 11px 10px; border-radius: 14px; }
-  .card-condicao { flex-direction: column; align-items: flex-start; gap: 6px; }
-  .card-condicao-esq { gap: 8px; }
-  .card-icone-box { width: 32px; height: 32px; font-size: 0.95rem; }
-  .card-valor { font-size: 1.15rem; }
-  .card-detalhe { font-size: 0.7rem; }
-
   .cockpit-grid { display: flex; flex-direction: column; gap: 10px; }
   .col-esquerda { order: 1; width: 100%; }
   .col-central { order: 2; width: 100%; }
   .col-direita { order: 3; width: 100%; position: static; }
 
-  #mapa-pico { height: 175px; }
-}
-
-@media (max-width: 1279px) {
-  .sync-readout:not(.ativo-cursor) {
+  .cockpit-shell.sem-pico .col-direita.painel-lateral {
     display: none;
   }
-}
 
-@media (max-width: 1279px) {
-  .cards-atuais .card-condicao {
-    position: relative;
-    padding-top: 26px;
-  }
-  .cards-atuais .badge-foco {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    margin-left: 0;
-    font-size: 0.58rem;
-    padding: 2px 6px;
-  }
-  .cards-atuais .card-condicao-esq {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    width: 100%;
-  }
-  .cards-atuais .card-valor {
-    font-size: 1.05rem;
-    white-space: nowrap;
-  }
-  .cards-atuais .card-detalhe {
-    font-size: 0.68rem;
-    line-height: 1.25;
+  #mapa-pico { height: 175px; }
+
+  .sync-readout:not(.ativo-cursor) {
+    display: none;
   }
 }
 
@@ -1033,7 +1058,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 .mob-pico-trigger {
   width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   background: rgba(8, 27, 44, 0.95); color: var(--text); border: 1px solid var(--border-strong);
-  border-radius: 12px; padding: 10px 12px; font-size: 0.86rem; font-weight: 700; cursor: pointer; text-align: left;
+  border-radius: 999px; padding: 9px 14px; font-size: 0.84rem; font-weight: 700; cursor: pointer; text-align: left;
 }
 .mob-pico-trigger svg { width: 16px; height: 16px; color: var(--muted); flex-shrink: 0; }
 .mob-pico-submenu {
@@ -1041,45 +1066,107 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   background: rgba(6, 20, 33, 0.99); border: 1px solid var(--border-strong);
   border-radius: 14px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55); position: relative; z-index: 95;
 }
-.mob-pico-submenu.aberto { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.mob-pico-submenu.aberto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+.campo-mob {
+  min-width: 0;
+  max-width: 100%;
+}
+.campo-mob select,
+.campo-mob input {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
 .campo-mob label {
   display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em;
   color: var(--muted); font-weight: 700; margin-bottom: 4px;
 }
+.mob-pico-estrelas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.mob-pico-estrela-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background: rgba(8, 27, 44, 0.92);
+  border: 1px solid rgba(147, 176, 198, 0.18);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 0.8rem;
+  color: var(--text);
+}
+.mob-pico-estrela-nome {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.mob-pico-estrela-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--warn);
+  border-radius: 8px;
+  padding: 3px 8px;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.mob-pico-estrela-btn.ativo {
+  background: rgba(250, 204, 21, 0.18);
+  border-color: rgba(250, 204, 21, 0.6);
+}
 @media (min-width: 1280px) { .mob-pico-wrap { display: none; } }
 
-@media (max-width: 1279px) {
-  .cards-atuais { align-items: stretch; }
-  .cards-atuais .onda-curva-bg { display: none; }
-  .cards-atuais .card {
-    height: 100%; display: flex; flex-direction: column; justify-content: space-between;
-    padding: 12px; border-radius: 14px;
-    background: linear-gradient(180deg, rgba(11, 35, 56, 0.96) 0%, rgba(6, 20, 33, 0.98) 100%);
-    border-color: rgba(56, 189, 248, 0.24);
-  }
-  .cards-atuais .card-condicao { position: relative; padding-top: 12px; gap: 8px; }
-  .cards-atuais .card-condicao-esq { flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; }
-  .cards-atuais .card-icone-box {
-    width: 30px; height: 30px; border-radius: 10px; font-size: 0.9rem;
-    background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.28);
-  }
-  .cards-atuais .card-label { font-size: 0.66rem; letter-spacing: 0.08em; }
-  .cards-atuais .card-valor { font-size: 1.08rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .cards-atuais .card-detalhe { font-size: 0.68rem; line-height: 1.3; color: #9ec3de; }
-  .cards-atuais .badge-foco {
-    position: absolute; top: 10px; right: 10px; margin-left: 0;
-    font-size: 0.56rem; padding: 2px 6px; opacity: 0.92;
-  }
-  .cards-atuais .bussola-box {
-    position: static; width: 100%; height: auto; border-radius: 10px;
-    flex-direction: row; justify-content: space-between; padding: 5px 8px; margin-top: 8px;
-    background: rgba(4, 15, 26, 0.72); border: 1px solid rgba(56, 189, 248, 0.24);
-  }
-  .cards-atuais .bussola-norte { display: none; }
-  .cards-atuais .bussola-seta { width: 14px; height: 14px; }
-  .cards-atuais .bussola-grau { font-size: 0.68rem; font-variant-numeric: tabular-nums; }
-}
 /* SWELLNOW_CARDS_MOCKUP_STYLE */
+.card-atalho-grafico {
+  position: relative;
+  z-index: 3;
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(4, 15, 26, 0.72);
+  border: 1px solid rgba(186, 230, 253, 0.34);
+  color: #e0f2fe;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.card-atalho-grafico:hover {
+  background: rgba(14, 165, 233, 0.25);
+  border-color: rgba(56, 189, 248, 0.75);
+  transform: translateY(-1px);
+}
+.bloco-foco-destaque {
+  outline: 2px solid var(--wind) !important;
+  box-shadow: 0 0 26px rgba(56, 189, 248, 0.38) !important;
+  transition: box-shadow 0.25s ease, outline-color 0.25s ease;
+}
 .cards-atuais .card[data-bloco="ondulacao"] {
   background: linear-gradient(180deg, rgba(8, 42, 86, 0.96) 0%, rgba(4, 20, 44, 0.98) 100%);
   border-color: rgba(56, 189, 248, 0.48);
@@ -1116,86 +1203,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   position: absolute; left: 0; right: 0; bottom: 0; height: 34px;
   pointer-events: none; opacity: 0.55;
 }
-@media (max-width: 1279px) {
-  .cards-atuais { align-items: stretch; }
-  .cards-atuais .onda-curva-bg { display: none; }
-  .cards-atuais .card {
-    height: 100%; display: flex; flex-direction: column; justify-content: space-between;
-    padding: 12px 10px 26px; border-radius: 16px;
-  }
-  .cards-atuais .card-condicao {
-    position: relative; flex-direction: column; align-items: center; text-align: center; gap: 8px;
-  }
-  .cards-atuais .card-condicao-esq { flex-direction: column; align-items: center; gap: 6px; width: 100%; }
-  .cards-atuais .card-icone-box { width: 36px; height: 36px; font-size: 1rem; }
-  .cards-atuais .card-valor { font-size: 1.08rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .cards-atuais .card-detalhe { font-size: 0.66rem; line-height: 1.28; }
-  .cards-atuais .badge-foco { position: absolute; top: -4px; right: 0; margin-left: 0; font-size: 0.56rem; padding: 2px 6px; }
-  .cards-atuais .bussola-box {
-    position: relative; width: 100%; max-width: 96px; height: auto; border-radius: 999px;
-    flex-direction: row; justify-content: center; gap: 6px; padding: 5px 10px; margin-top: 2px;
-    background: rgba(4, 15, 26, 0.72);
-  }
-  .cards-atuais .bussola-norte { display: none; }
-  .cards-atuais .bussola-seta { width: 14px; height: 14px; }
-  .cards-atuais .bussola-grau { font-size: 0.72rem; font-variant-numeric: tabular-nums; }
-}
 
-/* SWELLNOW_LAGOA_CARDS_ALIGN_NO_FOCO */
-.badge-foco { display: none !important; }
-@media (max-width: 1279px) {
-  .cards-atuais.cards-lagoa .card[data-bloco="clima"] {
-    justify-content: flex-start !important;
-    align-items: flex-start !important;
-    gap: 6px;
-    padding: 12px 12px 14px !important;
-  }
-  .cards-atuais.cards-lagoa .card[data-bloco="clima"] .card-label {
-    font-size: 0.66rem;
-    letter-spacing: 0.08em;
-  }
-  .cards-atuais.cards-lagoa .card[data-bloco="clima"] .card-valor {
-    font-size: 1.25rem;
-    line-height: 1.15;
-    font-variant-numeric: tabular-nums;
-  }
-  .cards-atuais.cards-lagoa .card[data-bloco="clima"] .card-detalhe {
-    margin-top: 2px;
-    font-size: 0.72rem;
-  }
-}
-
-
-/* SWELLNOW_LAGOA_CLIMA_TOP_ALIGN */
-@media (max-width: 1279px) {
-  .cards-atuais.cards-lagoa {
-    align-items: stretch !important;
-  }
-  .cards-atuais.cards-lagoa .card:not(.card-condicao):not(.card-lagoa-vento) {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-    align-items: flex-start !important;
-    gap: 6px !important;
-    padding: 12px 12px 14px !important;
-  }
-  .cards-atuais.cards-lagoa .card:not(.card-condicao):not(.card-lagoa-vento) .card-label {
-    font-size: 0.66rem;
-    letter-spacing: 0.08em;
-  }
-  .cards-atuais.cards-lagoa .card:not(.card-condicao):not(.card-lagoa-vento) .card-valor {
-    font-size: 1.25rem;
-    line-height: 1.15;
-    font-variant-numeric: tabular-nums;
-  }
-  .cards-atuais.cards-lagoa .card:not(.card-condicao):not(.card-lagoa-vento) .card-detalhe {
-    margin-top: 2px;
-    font-size: 0.72rem;
-  }
-}
-
-
-/* SWELLNOW_CLIMA_CARDS_STYLE */
 .cards-atuais .card-clima-temp {
   background: linear-gradient(180deg, rgba(8, 42, 86, 0.96) 0%, rgba(4, 20, 44, 0.98) 100%);
   border-color: rgba(56, 189, 248, 0.55);
@@ -1207,7 +1215,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 .clima-topo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   position: relative;
   z-index: 2;
 }
@@ -1248,203 +1256,91 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   position: relative;
   z-index: 2;
 }
-@media (max-width: 1279px) {
-  .cards-atuais.cards-lagoa .card-clima-temp,
-  .cards-atuais.cards-lagoa .card-clima-uv {
-    justify-content: flex-start !important;
-    align-items: center !important;
-    text-align: center;
-    padding: 12px 10px 26px !important;
-    gap: 8px !important;
-  }
-  .cards-atuais.cards-lagoa .clima-topo {
-    flex-direction: column;
-    gap: 5px;
-  }
-  .cards-atuais.cards-lagoa .card-clima-temp .card-valor,
-  .cards-atuais.cards-lagoa .card-clima-uv .card-valor {
-    font-size: 1.35rem !important;
-    margin-top: 2px;
-  }
-}
-
-
-/* SWELLNOW_LAGOA_3_CARDS_ALIGN */
-@media (max-width: 1279px) {
-  .cards-atuais.cards-lagoa {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 8px !important;
-    align-items: stretch !important;
-  }
-  .cards-atuais.cards-lagoa .card {
-    display: grid !important;
-    grid-template-rows: 58px auto 1fr !important;
-    justify-items: center !important;
-    align-content: start !important;
-    text-align: center !important;
-    padding: 12px 8px 24px !important;
-    min-height: 188px;
-  }
-  .cards-atuais.cards-lagoa .card-lagoa-vento .card-condicao-esq,
-  .cards-atuais.cards-lagoa .card-lagoa-vento .card-condicao-esq > div {
-    display: contents;
-  }
-  .cards-atuais.cards-lagoa .card-lagoa-vento .card-icone-box {
-    grid-row: 1;
-    margin: 0 auto;
-  }
-  .cards-atuais.cards-lagoa .clima-topo {
-    grid-row: 1;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 4px !important;
-  }
-  .cards-atuais.cards-lagoa .card-label {
-    font-size: 0.65rem !important;
-    line-height: 1.1;
-    white-space: nowrap;
-  }
-  .cards-atuais.cards-lagoa .card-valor {
-    grid-row: 2;
-    margin-top: 8px;
-    font-size: 1.12rem !important;
-    line-height: 1.15 !important;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .cards-atuais.cards-lagoa .card-detalhe,
-  .cards-atuais.cards-lagoa .clima-nuvens-linha,
-  .cards-atuais.cards-lagoa .clima-rodape-vazio {
-    grid-row: 3;
-    width: 100%;
-    margin-top: 6px;
-    font-size: 0.64rem;
-    line-height: 1.25;
-  }
-  .cards-atuais.cards-lagoa .bussola-box {
-    margin-top: 6px;
-    max-width: 84px;
-  }
-  .cards-atuais.cards-lagoa .clima-divisor {
-    display: none;
-  }
-}
-
-
-/* SWELLNOW_ICONS_TITLES_ALIGN */
-.cards-atuais .card-condicao-esq,
-.cards-atuais .clima-topo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.cards-atuais .card-icone-box,
-.cards-atuais .clima-icone-circ {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.cards-atuais .card-label {
-  line-height: 1.15;
-  margin: 0;
-}
-@media (max-width: 1279px) {
-  .cards-atuais.cards-lagoa .card-lagoa-vento .card-condicao-esq {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 8px !important;
-    width: 100%;
-  }
-  .cards-atuais.cards-lagoa .card-lagoa-vento .card-condicao-esq > div:last-child {
-    display: flex !important;
-    flex-direction: column;
-    align-items: flex-start;
-    min-width: 0;
-  }
-  .cards-atuais.cards-lagoa .clima-topo {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 8px !important;
-    width: 100%;
-  }
-}
-
 
 .cards-atuais .bussola-swell { border-color: rgba(56, 189, 248, 0.65); color: #7dd3fc; }
+
 @media (max-width: 1279px) {
-  .cards-atuais .bussola-swell {
-    width: 100%; max-width: 112px; height: auto; border-radius: 999px;
-    flex-direction: row; justify-content: center; gap: 6px; padding: 5px 10px; margin-top: 4px;
-    background: rgba(4, 15, 26, 0.72);
-  }
-  .cards-atuais .bussola-swell .bussola-norte { display: none; }
-}
-
-
-/* SWELLNOW_VIDEO_GRID_FIX */
-.cards-atuais {
-  display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 12px !important;
-  align-items: stretch !important;
-}
-@media (max-width: 899px) {
   .cards-atuais {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 8px !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
   }
+  .cards-atuais .onda-curva-bg { display: none; }
   .cards-atuais .card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    padding: 12px 10px 22px !important;
+    border-radius: 16px;
     min-width: 0;
-    padding: 10px 8px 22px !important;
   }
   .cards-atuais .card-condicao {
     flex-direction: column !important;
     align-items: center !important;
     text-align: center !important;
     gap: 6px !important;
+    width: 100%;
   }
   .cards-atuais .card-condicao-esq {
     flex-direction: column !important;
     align-items: center !important;
-    gap: 5px !important;
+    gap: 6px !important;
+    width: 100%;
   }
-  .cards-atuais .card-valor {
-    font-size: 1rem !important;
-    white-space: nowrap;
-  }
+  .cards-atuais .card-icone-box { width: 34px; height: 34px; font-size: 0.95rem; }
+  .cards-atuais .card-valor { font-size: 1.08rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .cards-atuais .card-detalhe,
-  .cards-atuais .clima-nuvens-linha {
-    font-size: 0.62rem !important;
-    line-height: 1.2 !important;
-  }
+  .cards-atuais .clima-nuvens-linha { font-size: 0.66rem; line-height: 1.25; }
   .cards-atuais .bussola-box {
     width: 100% !important;
-    max-width: 88px !important;
+    max-width: 96px !important;
     height: auto !important;
     border-radius: 999px !important;
     flex-direction: row !important;
     justify-content: center !important;
-    gap: 4px !important;
-    padding: 4px 8px !important;
+    gap: 6px !important;
+    padding: 5px 10px !important;
+    margin-top: 4px;
+    background: rgba(4, 15, 26, 0.72);
   }
-  .cards-atuais .bussola-norte {
-    display: none !important;
+  .cards-atuais .bussola-norte { display: none !important; }
+  .cards-atuais .bussola-seta { width: 14px; height: 14px; }
+  .cards-atuais .bussola-grau { font-size: 0.7rem; font-variant-numeric: tabular-nums; }
+  .cards-atuais .card-clima-temp,
+  .cards-atuais .card-clima-uv {
+    align-items: center !important;
+    text-align: center !important;
+  }
+  .cards-atuais .clima-topo {
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 4px !important;
+    width: 100%;
+  }
+  .cards-atuais .clima-divisor {
+    width: 100%;
+  }
+  .cards-atuais .clima-nuvens-linha {
+    justify-content: center !important;
+    width: 100%;
+  }
+  .cards-atuais.cards-lagoa .clima-divisor { display: none; }
+
+  .chart-stage,
+  .chart-stage svg {
+    min-height: 190px;
+    height: 190px;
   }
 }
-
 </style>
 </head>
 <body>
-<div class="cockpit-shell">
+<div class="cockpit-shell{% if not pacote or not pacote.pico %} sem-pico{% endif %}">
   {% if picos %}
+    {% include "monitor/partials/header_pill.html" with aba_ativa="previsao" pico_id=pacote.pico.id modalidade_ativa=modalidade_ativa janela_ativa=janela_ativa %}
+
     <header class="topbar">
       <div class="topbar-main">
         <a href="{% url 'monitor:previsao' %}" class="brand-link">
@@ -1473,6 +1369,19 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       </div>
 
       <div class="topbar-right">
+        {% if pacote and pacote.pico %}
+          <button type="button"
+                  class="btn-fav-header"
+                  data-fav-topbar="1"
+                  data-fav-id="{{ pacote.pico.id }}"
+                  data-fav-nome="{{ pacote.pico.nome|escapejs }}"
+                  data-fav-amb="{{ pacote.pico.get_ambiente_display|escapejs }}"
+                  data-fav-cidade="{% if pacote.pico.cidade %}{{ pacote.pico.cidade.nome }}{% if pacote.pico.cidade.estado %}, {{ pacote.pico.cidade.estado.sigla }}{% endif %}{% endif %}"
+                  aria-pressed="false">
+            <span class="fav-icone">☆</span>
+            <span class="fav-texto">Favoritar</span>
+          </button>
+        {% endif %}
         {% if pacote %}
           <span class="pill-nota">★ {{ pacote.resumo_avaliacao.media }} ({{ pacote.resumo_avaliacao.total }})</span>
         {% endif %}
@@ -1488,35 +1397,35 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
         {% if request.user.is_authenticated %}
           <div class="user-menu" id="user-menu">
-          <button type="button" class="user-menu-btn" id="btn-user-menu" aria-haspopup="true" aria-expanded="false" aria-label="Menu do perfil">
-            {% if request.user.perfil.foto %}
-              <img src="{{ request.user.perfil.foto.url }}" alt="Foto do perfil" class="user-avatar-mini">
-            {% else %}
-              <span class="user-avatar-mini" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 21a8 8 0 0 0-16 0"/>
-                  <circle cx="12" cy="8" r="4"/>
-                </svg>
-              </span>
-            {% endif %}
-            <svg class="user-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 12 15 18 9"/>
-            </svg>
-          </button>
-
-          <div class="user-dropdown" role="menu">
-            <a href="{% url 'monitor:perfil' %}" role="menuitem">Editar perfil</a>
-            <a href="{% url 'monitor:historico' %}" role="menuitem">Histórico</a>
-            <form method="post" action="{% url 'monitor:logout' %}" style="margin:0;">
-              {% csrf_token %}
-              {% if pico_selecionado %}
-                <input type="hidden" name="pico" value="{{ pico_selecionado.id }}">
-                {% if modalidade_ativa %}<input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">{% endif %}
+            <button type="button" class="user-menu-btn" id="btn-user-menu" aria-haspopup="true" aria-expanded="false" aria-label="Menu do perfil">
+              {% if request.user.perfil.foto %}
+                <img src="{{ request.user.perfil.foto.url }}" alt="Foto do perfil" class="user-avatar-mini">
+              {% else %}
+                <span class="user-avatar-mini" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21a8 8 0 0 0-16 0"/>
+                    <circle cx="12" cy="8" r="4"/>
+                  </svg>
+                </span>
               {% endif %}
-              <button type="submit" class="btn-dropdown-sair" role="menuitem">Sair</button>
-            </form>
+              <svg class="user-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+
+            <div class="user-dropdown" role="menu">
+              <a href="{% url 'monitor:perfil' %}" role="menuitem">Editar perfil</a>
+              <a href="{% url 'monitor:historico' %}" role="menuitem">Histórico</a>
+              <form method="post" action="{% url 'monitor:logout' %}" style="margin:0;">
+                {% csrf_token %}
+                {% if pico_selecionado %}
+                  <input type="hidden" name="pico" value="{{ pico_selecionado.id }}">
+                  {% if modalidade_ativa %}<input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">{% endif %}
+                {% endif %}
+                <button type="submit" class="btn-dropdown-sair" role="menuitem">Sair</button>
+              </form>
+            </div>
           </div>
-        </div>
         {% endif %}
       </div>
     </header>
@@ -1527,12 +1436,34 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
           <span>{% if pacote and pacote.pico %}{{ pacote.pico.nome }}{% if pacote.pico.cidade %}, {{ pacote.pico.cidade.nome }} • {{ pacote.pico.cidade.estado.sigla }}{% endif %}{% else %}Selecionar pico{% endif %}</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
+        {% if pacote and pacote.pico %}
+          <button type="button"
+                  class="btn-fav-header"
+                  id="btn-fav-header"
+                  data-fav-id="{{ pacote.pico.id }}"
+                  data-fav-nome="{{ pacote.pico.nome|escapejs }}"
+                  data-fav-amb="{{ pacote.pico.get_ambiente_display|escapejs }}"
+                  data-fav-cidade="{% if pacote.pico.cidade %}{{ pacote.pico.cidade.nome }}{% if pacote.pico.cidade.estado %}, {{ pacote.pico.cidade.estado.sigla }}{% endif %}{% endif %}"
+                  aria-pressed="false">
+            <span class="fav-icone">☆</span>
+            <span class="fav-texto">Favoritar</span>
+          </button>
+        {% endif %}
         <button type="button" class="mob-filtros-toggle" id="btn-mob-filtros" aria-expanded="false">Filtros</button>
       </div>
       <div class="mob-pico-submenu" id="mob-pico-submenu" role="region" aria-label="Selecionar estado, cidade e pico">
         <div class="campo-mob"><label for="mob-sel-estado">Estado</label><select id="mob-sel-estado"><option value="">Todos os estados</option></select></div>
         <div class="campo-mob"><label for="mob-sel-cidade">Cidade</label><select id="mob-sel-cidade"><option value="">Todas as cidades</option></select></div>
-        <div class="campo-mob"><label for="mob-sel-pico">Pico</label><select id="mob-sel-pico"><option value="">Selecione o pico</option>{% for p in picos %}<option value="{{ p.id }}" data-estado="{% if p.cidade and p.cidade.estado %}{{ p.cidade.estado.sigla }}{% endif %}" data-cidade="{% if p.cidade %}{{ p.cidade.id }}{% endif %}" data-cidade-nome="{% if p.cidade %}{{ p.cidade.nome }}{% endif %}" {% if pacote and pacote.pico and p.id == pacote.pico.id %}selected{% endif %}>{{ p.nome }} ({{ p.get_ambiente_display }})</option>{% endfor %}</select></div>
+        <div class="campo-mob">
+          <label for="mob-sel-pico">Pico</label>
+          <select id="mob-sel-pico">
+            <option value="">Selecione o pico</option>
+            {% for p in picos %}
+              <option value="{{ p.id }}" data-estado="{% if p.cidade and p.cidade.estado %}{{ p.cidade.estado.sigla }}{% endif %}" data-cidade="{% if p.cidade %}{{ p.cidade.id }}{% endif %}" data-cidade-nome="{% if p.cidade %}{{ p.cidade.nome }}{% endif %}" {% if pacote and pacote.pico and p.id == pacote.pico.id %}selected{% endif %}>{{ p.nome }} ({{ p.get_ambiente_display }})</option>
+            {% endfor %}
+          </select>
+          <div class="mob-pico-estrelas-lista" id="mob-pico-estrelas-lista"></div>
+        </div>
         <div class="recentes-wrap hidden" id="mob-recentes-wrap">
           <div class="recentes-titulo" style="display:flex;align-items:center;justify-content:space-between;">
             <span>Últimos 3 picos</span>
@@ -1558,7 +1489,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
           <select id="filtro-cidade" aria-label="Cidade">
             <option value="">Selecione a cidade</option>
           </select>
-          <select name="pico" id="filtro-pico" aria-label="Pico" onchange="if (this.value) this.form.submit();">
+          <select name="pico" id="filtro-pico" aria-label="Pico" onchange="this.form.submit();">
             <option value="" {% if not pacote or not pacote.pico %}selected{% endif %}>Selecione o pico</option>
             {% for p in picos %}
               <option value="{{ p.id }}"
@@ -1603,15 +1534,22 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
         <div class="lista-picos" id="lista-picos-cockpit">
           {% for p in picos %}
-            <a href="?pico={{ p.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}&janela={{ janela_ativa|default:'24h' }}"
-               class="pico-item {% if pacote and pacote.pico and p.id == pacote.pico.id %}ativo{% endif %}"
-               data-ambiente="{{ p.ambiente }}">
-              <div>
+            <div class="pico-item {% if pacote and pacote.pico and p.id == pacote.pico.id %}ativo{% endif %}"
+                 data-ambiente="{{ p.ambiente }}">
+              <a href="?pico={{ p.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}&janela={{ janela_ativa|default:'24h' }}"
+                 class="pico-link">
                 <div>{{ p.nome }}</div>
-                <div class="pico-sub">{% if p.cidade %}{{ p.cidade.nome }}{% endif %}</div>
-              </div>
+                <div class="pico-sub">{% if p.cidade %}{{ p.cidade.nome }}{% if p.cidade.estado %}, {{ p.cidade.estado.sigla }}{% endif %}{% endif %}</div>
+              </a>
               <span class="pico-badge">{{ p.get_ambiente_display }}</span>
-            </a>
+              <button type="button"
+                      class="btn-fav-pico"
+                      data-fav-id="{{ p.id }}"
+                      data-fav-nome="{{ p.nome|escapejs }}"
+                      data-fav-amb="{{ p.get_ambiente_display|escapejs }}"
+                      data-fav-cidade="{% if p.cidade %}{{ p.cidade.nome }}{% if p.cidade.estado %}, {{ p.cidade.estado.sigla }}{% endif %}{% endif %}"
+                      aria-label="Favoritar {{ p.nome }}">☆</button>
+            </div>
           {% endfor %}
         </div>
       </aside>
@@ -1619,7 +1557,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       <main class="col-central">
         {% if pacote and pacote.pico %}
           {% if pacote.atual %}
-            <section class="cards-atuais" aria-label="Condições atuais">
+            <section class="cards-atuais{% if pacote.ambiente == 'LAGOA' %} cards-lagoa{% endif %}" aria-label="Condições atuais">
               {% if pacote.ambiente == "MAR" %}
                 <div class="card card-condicao" data-bloco="ondulacao">
                   <span style="color:#0ea5e9;display:contents;"><svg class="card-onda-rodape" viewBox="0 0 320 44" fill="none" aria-hidden="true"><path d="M0 28 C50 8, 105 44, 160 22 C215 2, 270 38, 320 18 L320 44 L0 44 Z" fill="currentColor"/></svg></span>
@@ -1639,6 +1577,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
                     <svg class="bussola-seta" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l6 15-6-4-6 4 6-15z"/></svg>
                     <span class="bussola-grau" id="card-swell-rosa">{% if pacote.atual.swell_dir_graus is not None %}{{ pacote.atual.swell_dir_graus }}°{% else %}—{% endif %}</span>
                   </div>
+                  <button type="button" class="card-atalho-grafico" data-alvo-bloco="potencia">Ver gráfico de onda ↓</button>
                 </div>
 
                 <div class="card card-condicao" data-bloco="mare">
@@ -1648,9 +1587,10 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
                     <div>
                       <div class="card-label">MARÉ</div>
                       <div class="card-valor">{% if pacote.atual.mare_m is not None %}{{ pacote.atual.mare_m }} m{% else %}—{% endif %}</div>
-                      <div class="card-detalhe">{{ pacote.atual.mare_tendencia|default:"Sem tendência"|upper }}</div>
+                      <div class="card-detalhe mare-tendencia" data-mare-tendencia="{{ pacote.atual.mare_tendencia|default:'' }}">{{ pacote.atual.mare_tendencia|default:"Sem tendência"|upper }}</div>
                     </div>
                   </div>
+                  <button type="button" class="card-atalho-grafico" data-alvo-bloco="mare">Ver curva de maré ↓</button>
                 </div>
 
                 <div class="card card-condicao" data-bloco="vento">
@@ -1659,7 +1599,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
                     <div>
                       <div class="card-label">VENTO</div>
                       <div class="card-valor">{% if pacote.atual.vento_kmh is not None %}{{ pacote.atual.vento_kmh }} km/h{% elif pacote.atual.vento_kt is not None %}{{ pacote.atual.vento_kt }} kt{% else %}—{% endif %}</div>
-                      <div class="card-detalhe" id="card-vento-detalhe"><div class="card-detalhe">Rajada {% if pacote.atual.rajada_kmh is not None %}{{ pacote.atual.rajada_kmh }} km/h{% elif pacote.atual.rajada_kt is not None %}{{ pacote.atual.rajada_kt }} kt{% else %}—{% endif %} • {{ pacote.atual.vento_dir_graus }}° ({{ pacote.atual.vento_relativa }})<span id="card-vento-pico"></span></div>
+                      <div class="card-detalhe" id="card-vento-detalhe">Rajada {% if pacote.atual.rajada_kmh is not None %}{{ pacote.atual.rajada_kmh }} km/h{% elif pacote.atual.rajada_kt is not None %}{{ pacote.atual.rajada_kt }} kt{% else %}—{% endif %} • {{ pacote.atual.vento_dir_graus }}° ({{ pacote.atual.vento_relativa }})<span id="card-vento-pico"></span></div>
                     </div>
                   </div>
                   <div class="bussola-box" data-vento-dir="{{ pacote.atual.vento_dir_graus|default:'' }}">
@@ -1667,15 +1607,28 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
                     <svg class="bussola-seta" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l6 15-6-4-6 4 6-15z"/></svg>
                     <span class="bussola-grau">{{ pacote.atual.vento_dir_graus|default:"—" }}°</span>
                   </div>
+                  <button type="button" class="card-atalho-grafico" data-alvo-bloco="vento">Ver gráfico de vento ↓</button>
+                </div>
+
+                <div class="card card-clima-temp" data-bloco="clima">
+                  <span style="color:#0ea5e9;display:contents;"><svg class="card-onda-rodape" viewBox="0 0 320 44" fill="none" aria-hidden="true"><path d="M0 28 C50 8, 105 44, 160 22 C215 2, 270 38, 320 18 L320 44 L0 44 Z" fill="currentColor"/></svg></span>
+                  <div class="clima-topo">
+                    <span class="clima-icone-circ">🌡️</span>
+                    <div class="card-label">TEMP. / UV</div>
+                  </div>
+                  <div class="card-valor">{% if pacote.atual.temp_ar is not None %}{{ pacote.atual.temp_ar }}°C{% else %}—{% endif %}</div>
+                  <div class="clima-divisor"></div>
+                  <div class="clima-nuvens-linha">☀️ UV {{ pacote.atual.uv|default:"—" }} • ☁️ {{ pacote.atual.nuvens_pct|default:"—" }}%</div>
+                  <button type="button" class="card-atalho-grafico" data-alvo-bloco="clima">Ver painel de clima ↓</button>
                 </div>
               {% else %}
-                <div class="card card-condicao" data-bloco="vento">
+                <div class="card card-condicao card-lagoa-vento" data-bloco="vento">
                   <div class="card-condicao-esq">
                     <div class="card-icone-box">💨</div>
                     <div>
                       <div class="card-label">Vento</div>
                       <div class="card-valor">{% if pacote.atual.vento_kt is not None %}{{ pacote.atual.vento_kt }} kt{% elif pacote.atual.vento_kmh is not None %}{{ pacote.atual.vento_kmh }} kt{% else %}—{% endif %}</div>
-                      <div class="card-detalhe">Rajada {% if pacote.atual.rajada_kt is not None %}{{ pacote.atual.rajada_kt }} kt{% elif pacote.atual.rajada_kmh is not None %}{{ pacote.atual.rajada_kmh }} kt{% else %}—{% endif %} • {{ pacote.atual.vento_dir_graus }}°</div>
+                      <div class="card-detalhe" id="card-vento-detalhe">Rajada {% if pacote.atual.rajada_kt is not None %}{{ pacote.atual.rajada_kt }} kt{% elif pacote.atual.rajada_kmh is not None %}{{ pacote.atual.rajada_kmh }} kt{% else %}—{% endif %} • {{ pacote.atual.vento_dir_graus }}°<span id="card-vento-pico"></span></div>
                     </div>
                   </div>
                   <div class="bussola-box" data-vento-dir="{{ pacote.atual.vento_dir_graus|default:'' }}">
@@ -1683,6 +1636,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
                     <svg class="bussola-seta" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l6 15-6-4-6 4 6-15z"/></svg>
                     <span class="bussola-grau">{{ pacote.atual.vento_dir_graus|default:"—" }}°</span>
                   </div>
+                  <button type="button" class="card-atalho-grafico" data-alvo-bloco="vento">Ver gráfico de vento ↓</button>
                 </div>
                 <div class="card card-clima-temp" data-bloco="clima">
                   <span style="color:#0ea5e9;display:contents;"><svg class="card-onda-rodape" viewBox="0 0 320 44" fill="none" aria-hidden="true"><path d="M0 28 C50 8, 105 44, 160 22 C215 2, 270 38, 320 18 L320 44 L0 44 Z" fill="currentColor"/></svg></span>
@@ -1691,7 +1645,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
                     <div class="card-label">Temp.</div>
                   </div>
                   <div class="card-valor">{% if pacote.atual.temp_ar is not None %}{{ pacote.atual.temp_ar }}°C{% else %}—{% endif %}</div>
-                  <div class="clima-rodape-vazio" aria-hidden="true"></div>
+                  <button type="button" class="card-atalho-grafico" data-alvo-bloco="clima">Ver painel de clima ↓</button>
                 </div>
                 <div class="card card-clima-uv" data-bloco="clima">
                   <span style="color:#9333ea;display:contents;"><svg class="card-onda-rodape" viewBox="0 0 320 44" fill="none" aria-hidden="true"><path d="M0 28 C50 8, 105 44, 160 22 C215 2, 270 38, 320 18 L320 44 L0 44 Z" fill="currentColor"/></svg></span>
@@ -1702,6 +1656,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
                   <div class="card-valor">{{ pacote.atual.uv|default:"—" }}</div>
                   <div class="clima-divisor"></div>
                   <div class="clima-nuvens-linha">☁️ Nuvens {{ pacote.atual.nuvens_pct|default:"—" }}%</div>
+                  <button type="button" class="card-atalho-grafico" data-alvo-bloco="clima">Ver painel de clima ↓</button>
                 </div>
               {% endif %}
             </section>
@@ -1722,8 +1677,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
             <section class="timeline-box">
               <div class="periodo-legenda-wrap">
-                <div class="legenda-linha">
-                  <span class="legenda-rotulo">Período:</span>
+                <div class="legenda-linha{% if pacote.ambiente == 'LAGOA' %} hidden{% endif %}" id="legenda-periodo-linha"><span class="legenda-rotulo">Período:</span>
                   <div class="periodo-escala">
                     <span style="background:#38bdf8;">2-5s</span>
                     <span style="background:#2dd4bf;">6-8s</span>
@@ -1788,7 +1742,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
                   </div>
                   <div class="legenda">
                     <span class="legenda-item"><span class="swatch" style="background: var(--tide);"></span>Altura (m)</span>
-                    <span class="legenda-item" id="mare-estado-resumo">Estado: —</span>
+                    <span class="legenda-item mare-tendencia" id="mare-estado-resumo">Estado: —</span>
                   </div>
                   <div class="chart-stage" id="chart-mare"></div>
                   <div class="meta-faixa" id="mare-extremos"></div>
@@ -1846,9 +1800,23 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
             <div class="card card-vazio">Nenhuma previsão horária gravada para este pico ainda.</div>
           {% endif %}
         {% else %}
-          <div class="card card-vazio">
-            <strong>Selecione o estado, a cidade e o pico</strong> ao lado — ou clique em um item de <strong>Últimas pesquisas</strong> / na lista de picos para carregar a previsão.
+          <div class="banner-selecionar-pico" role="status">
+            <div class="banner-selecionar-pico-texto">
+              <strong>Selecione um pico para ver a previsão</strong>
+              <span>Escolha estado, cidade e pico no seletor acima ou na lista lateral.</span>
+            </div>
+            <button type="button" class="banner-selecionar-pico-btn" id="btn-banner-selecionar-pico">
+              Escolher pico
+            </button>
           </div>
+
+          <section class="favoritos-box" id="favoritos-box" aria-label="Picos favoritos">
+            <div class="favoritos-header">
+              <span>★ Favoritos</span>
+              <span id="favoritos-count">0</span>
+            </div>
+            <div class="favoritos-lista" id="favoritos-lista"></div>
+          </section>
         {% endif %}
       </main>
 
@@ -1942,6 +1910,21 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 (function() {
+  function normalizarMare(valor) {
+    const txt = String(valor || "").trim();
+    if (!txt) return "Sem tendência";
+    if (/vaz|vas|desc|ebb|baix/i.test(txt)) return "Secando";
+    if (/ench|sub|flood|alt/i.test(txt)) return "Enchendo";
+    return txt;
+  }
+
+  document.querySelectorAll("[data-mare-tendencia]").forEach(el => {
+    const raw = el.dataset.mareTendencia || el.textContent || "";
+    const norm = normalizarMare(raw);
+    el.textContent = el.classList.contains("mare-tendencia") && el.id !== "mare-estado-resumo"
+      ? norm.toUpperCase()
+      : `Tendência: ${norm}`;
+  });
 
   document.querySelectorAll(".bussola-swell[data-swell-dir]").forEach(box => {
     const grau = Number(box.dataset.swellDir);
@@ -1952,6 +1935,24 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     const setores = ["N", "NE", "L", "SE", "S", "SO", "O", "NO"];
     const rosa = setores[Math.round(((grau % 360) / 45)) % 8];
     if (label) label.textContent = `${grau}° ${rosa}`;
+  });
+
+  document.querySelectorAll(".card-atalho-grafico[data-alvo-bloco]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const bloco = btn.dataset.alvoBloco;
+      const grid = document.querySelector(".grid-graficos");
+      const alvo = grid
+        ? (grid.querySelector(`.grafico-card[data-bloco="${bloco}"]`) || grid.querySelector(`[data-bloco="${bloco}"]`))
+        : document.querySelector(`.grafico-card[data-bloco="${bloco}"]`);
+      if (!alvo) return;
+      alvo.scrollIntoView({ behavior: "smooth", block: "center" });
+      alvo.classList.remove("bloco-foco-destaque");
+      void alvo.offsetWidth;
+      alvo.classList.add("bloco-foco-destaque");
+      setTimeout(() => alvo.classList.remove("bloco-foco-destaque"), 1600);
+    });
   });
 
   const btnRefresh = document.getElementById("btn-atualizar-pagina");
@@ -2069,7 +2070,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   });
 
   if (listaPicos) {
-    listaPicos.querySelectorAll(".pico-item").forEach(link => {
+    listaPicos.querySelectorAll(".pico-link").forEach(link => {
       link.addEventListener("click", () => {
         const hiddenJanela = document.getElementById("input-janela-hidden");
         const janelaAtiva = (hiddenJanela && hiddenJanela.value) || "24h";
@@ -2101,68 +2102,182 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   function renderizarRecentes() {
     const wrap = document.getElementById("recentes-wrap");
     const box = document.getElementById("recentes-lista");
-    if (!wrap || !box) return;
+    const mobWrap = document.getElementById("mob-recentes-wrap");
+    const mobBox = document.getElementById("mob-recentes-lista");
 
     const recentes = carregarRecentes();
-    if (!recentes.length) { wrap.classList.add("hidden"); return; }
-
     const hiddenJanela = document.getElementById("input-janela-hidden");
     const janelaAtiva = (hiddenJanela && hiddenJanela.value) || "24h";
     const modAtual = selModalidade ? selModalidade.value : "";
 
-    box.innerHTML = recentes.map(item => {
-      const params = new URLSearchParams({
-        pico: item.id,
-        janela: janelaAtiva
-      });
-      if (modAtual || item.modalidade) {
-        params.set("modalidade", modAtual || item.modalidade);
-      }
+    if (!recentes.length) {
+      if (wrap) wrap.classList.add("hidden");
+      if (mobWrap) mobWrap.classList.add("hidden");
+      return;
+    }
+
+    const html = recentes.map(item => {
+      const params = new URLSearchParams({ pico: item.id, janela: janelaAtiva });
+      if (modAtual || item.modalidade) params.set("modalidade", modAtual || item.modalidade);
       return `<a href="?${params.toString()}" class="recente-chip">${item.nome}</a>`;
     }).join("");
 
-    wrap.classList.remove("hidden");
+    if (wrap && box) {
+      box.innerHTML = html;
+      wrap.classList.remove("hidden");
+    }
+    if (mobWrap && mobBox) {
+      mobBox.innerHTML = html;
+      mobWrap.classList.remove("hidden");
+    }
   }
 
-  const picoAtivoLink = listaPicos ? listaPicos.querySelector(".pico-item.ativo") : null;
-  if (picoAtivoLink) {
-    const urlAtiva = new URL(picoAtivoLink.href, window.location.origin);
-    salvarPicoRecente({
-      id: urlAtiva.searchParams.get("pico"),
-      nome: (picoAtivoLink.querySelector("div > div") || {}).textContent?.trim() || "Pico",
-      modalidade: selModalidade ? selModalidade.value : ""
-    });
+  const picoAtivoItem = listaPicos ? listaPicos.querySelector(".pico-item.ativo") : null;
+  if (picoAtivoItem) {
+    const linkAtivo = picoAtivoItem.querySelector(".pico-link");
+    if (linkAtivo) {
+      const urlAtiva = new URL(linkAtivo.href, window.location.origin);
+      salvarPicoRecente({
+        id: urlAtiva.searchParams.get("pico"),
+        nome: (linkAtivo.querySelector("div") || {}).textContent?.trim() || "Pico",
+        modalidade: selModalidade ? selModalidade.value : ""
+      });
+    }
   }
+
+  const limparRecentes = () => {
+    try { localStorage.removeItem(STORAGE_KEY_RECENTES); } catch (e) {}
+    renderizarRecentes();
+  };
   const btnLimparRecentes = document.getElementById("btn-limpar-recentes");
-  if (btnLimparRecentes) {
-    btnLimparRecentes.addEventListener("click", () => {
-      try { localStorage.removeItem(STORAGE_KEY_RECENTES); } catch (e) {}
-      function renderizarRecentesSync() {
-        renderizarRecentes();
-        const mobWrap = document.getElementById("mob-recentes-wrap");
-        const mobBox = document.getElementById("mob-recentes-lista");
-        const deskBox = document.getElementById("recentes-lista");
-        if (!mobWrap || !mobBox || !deskBox) return;
-        const chips = Array.from(deskBox.querySelectorAll("a")).slice(0, 3);
-        if (!chips.length) {
-          mobWrap.classList.add("hidden");
-          mobBox.innerHTML = "";
-          return;
-        }
-        mobBox.innerHTML = chips.map(a => a.outerHTML).join("");
-        mobWrap.classList.remove("hidden");
-      }
-      const btnMobLimpar = document.getElementById("btn-mob-limpar-recentes");
-      if (btnMobLimpar) {
-        btnMobLimpar.addEventListener("click", () => {
-          try { localStorage.removeItem(STORAGE_KEY_RECENTES); } catch (e) {}
-          renderizarRecentesSync();
-        });
-      }
-      renderizarRecentesSync();
+  const btnMobLimparRecentes = document.getElementById("btn-mob-limpar-recentes");
+  if (btnLimparRecentes) btnLimparRecentes.addEventListener("click", limparRecentes);
+  if (btnMobLimparRecentes) btnMobLimparRecentes.addEventListener("click", limparRecentes);
+  renderizarRecentes();
+
+  function normalizarUf(uf) {
+    const limpa = String(uf || "").trim().toUpperCase();
+    if (!limpa) return "";
+    if (limpa === "CZ") return "CE";
+    return limpa;
+  }
+  window.swellnowNormalizarUf = normalizarUf;
+
+  /* Favoritos (localStorage) */
+  const FAV_KEY = "swellnow_favoritos_picos";
+
+  function lerFavoritos() {
+    try {
+      const raw = localStorage.getItem(FAV_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function salvarFavoritos(lista) {
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(lista)); } catch (e) {}
+  }
+
+  function sincronizarEstadoFavoritoUI(favs) {
+    document.querySelectorAll(".btn-fav-pico").forEach(btn => {
+      const marcado = favs.some(f => String(f.id) === String(btn.dataset.favId));
+      btn.classList.toggle("ativo", marcado);
+      btn.textContent = marcado ? "★" : "☆";
+      btn.setAttribute("aria-pressed", marcado ? "true" : "false");
+    });
+
+    document.querySelectorAll(".btn-fav-header").forEach(btn => {
+      const marcado = favs.some(f => String(f.id) === String(btn.dataset.favId));
+      btn.classList.toggle("ativo", marcado);
+      btn.setAttribute("aria-pressed", marcado ? "true" : "false");
+      const icone = btn.querySelector(".fav-icone");
+      const texto = btn.querySelector(".fav-texto");
+      if (icone) icone.textContent = marcado ? "★" : "☆";
+      if (texto) texto.textContent = marcado ? "Favoritado" : "Favoritar";
     });
   }
-  renderizarRecentes();
+
+  function toggleFavorito(pico) {
+    if (!pico || !pico.id) return;
+    const atual = lerFavoritos();
+    const existe = atual.some(item => String(item.id) === String(pico.id));
+    const proxima = existe
+      ? atual.filter(item => String(item.id) !== String(pico.id))
+      : [{
+          id: String(pico.id),
+          nome: pico.nome || "Pico",
+          ambiente: pico.ambiente || "",
+          cidade: pico.cidade || ""
+        }, ...atual];
+    salvarFavoritos(proxima);
+    renderizarFavoritos();
+    if (typeof window.renderEstrelasMob === "function") window.renderEstrelasMob();
+  }
+
+  function renderizarFavoritos() {
+    const favs = lerFavoritos();
+    sincronizarEstadoFavoritoUI(favs);
+
+    const box = document.getElementById("favoritos-box");
+    const listaEl = document.getElementById("favoritos-lista");
+    const countEl = document.getElementById("favoritos-count");
+    if (!box || !listaEl) return;
+
+    if (countEl) countEl.textContent = String(favs.length);
+
+    if (!favs.length) {
+      listaEl.innerHTML = '<div class="favorito-meta">Nenhum pico favoritado ainda. Toque em ☆ ao escolher um pico para fixar aqui.</div>';
+      return;
+    }
+
+    const modAtual = selModalidade ? selModalidade.value : "";
+    listaEl.innerHTML = favs.map(f => {
+      const params = new URLSearchParams({ pico: f.id, janela: "24h" });
+      if (modAtual) params.set("modalidade", modAtual);
+      const sub = [f.cidade, f.ambiente].filter(Boolean).join(" • ");
+      return `
+        <div class="favorito-item">
+          <a href="?${params.toString()}" class="favorito-link">
+            <div class="favorito-nome">${f.nome}</div>
+            ${sub ? `<div class="favorito-meta">${sub}</div>` : ""}
+          </a>
+          <button type="button" class="btn-fav-pico ativo" data-fav-id="${f.id}" aria-label="Remover ${f.nome} dos favoritos">★</button>
+        </div>
+      `;
+    }).join("");
+
+    listaEl.querySelectorAll(".btn-fav-pico").forEach(btn => {
+      btn.addEventListener("click", () => toggleFavorito({ id: btn.dataset.favId }));
+    });
+  }
+
+  document.querySelectorAll("#lista-picos-cockpit .btn-fav-pico").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleFavorito({
+        id: btn.dataset.favId,
+        nome: btn.dataset.favNome,
+        ambiente: btn.dataset.favAmb,
+        cidade: btn.dataset.favCidade
+      });
+    });
+  });
+
+  document.querySelectorAll(".btn-fav-header").forEach(btn => {
+    btn.addEventListener("click", () => {
+      toggleFavorito({
+        id: btn.dataset.favId,
+        nome: btn.dataset.favNome,
+        ambiente: btn.dataset.favAmb,
+        cidade: btn.dataset.favCidade
+      });
+    });
+  });
+
+  window.swellnowSincronizarFavoritos = renderizarFavoritos;
+  window.swellnowGetModalidade = () => (selModalidade ? selModalidade.value : "");
+  renderizarFavoritos();
 
   const selEstado = document.getElementById("filtro-estado");
   const selCidade = document.getElementById("filtro-cidade");
@@ -2175,7 +2290,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     .map(opt => ({
       el: opt,
       value: opt.value,
-      estado: opt.dataset.estado || "",
+      estado: normalizarUf(opt.dataset.estado || ""),
       cidadeId: opt.dataset.cidade || "",
       cidadeNome: opt.dataset.cidadeNome || ""
     }));
@@ -2189,7 +2304,6 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   });
 
   const picoAtual = temPicoSelecionado ? opcoesPico.find(o => o.value === selPico.value) : null;
-
   selEstado.value = picoAtual && picoAtual.estado ? picoAtual.estado : "";
 
   function popularCidades(estadoFiltro, cidadePreferida) {
@@ -2206,11 +2320,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       o.textContent = nome;
       selCidade.appendChild(o);
     });
-    if (cidadePreferida && cidadesMap.has(cidadePreferida)) {
-      selCidade.value = cidadePreferida;
-    } else {
-      selCidade.value = "";
-    }
+    selCidade.value = (cidadePreferida && cidadesMap.has(cidadePreferida)) ? cidadePreferida : "";
   }
 
   function filtrarPicos(autoSubmitPico) {
@@ -2225,11 +2335,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     }
     visiveis.forEach(o => selPico.appendChild(o.el));
 
-    if (picoAtual && visiveis.some(o => o.value === picoAtual.value)) {
-      selPico.value = picoAtual.value;
-    } else {
-      selPico.value = "";
-    }
+    selPico.value = (picoAtual && visiveis.some(o => o.value === picoAtual.value)) ? picoAtual.value : "";
 
     if (autoSubmitPico && cid && visiveis.length === 1) {
       selPico.value = visiveis[0].value;
@@ -2289,6 +2395,15 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   const todosPontos = JSON.parse(rawEl.textContent);
   const ambiente = "{{ pacote.ambiente|default:'MAR'|escapejs }}";
   const ehLagoa = ambiente === "LAGOA";
+  document.querySelectorAll(".periodo-legenda-wrap .legenda-linha").forEach(linha => {
+    const rotulo = (linha.querySelector(".legenda-rotulo")?.textContent || "").toLowerCase();
+    if (ehLagoa && rotulo.includes("período")) {
+      linha.classList.add("hidden");
+      linha.style.display = "none";
+    }
+  });
+  const legendaPeriodoEl = document.getElementById("legenda-periodo-linha");
+  if (legendaPeriodoEl && ehLagoa) legendaPeriodoEl.classList.add("hidden");
   const unidadeVento = ehLagoa ? "kt" : "km/h";
   const modalidadeAtiva = "{{ pacote.modalidade_ativa|default:'kitesurf'|escapejs }}";
   const focoOndaPrincipal = ambiente === "MAR" && (modalidadeAtiva === "surf" || modalidadeAtiva === "bodyboard");
@@ -2309,6 +2424,14 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     sup:       ["vento", "potencia", "mare", "clima"],
     natacao:   ["vento", "potencia", "mare", "clima"],
   };
+
+  function normalizarMare(valor) {
+    const txt = String(valor || "").trim();
+    if (!txt) return "Sem tendência";
+    if (/vaz|vas|desc|ebb|baix/i.test(txt)) return "Secando";
+    if (/ench|sub|flood|alt/i.test(txt)) return "Enchendo";
+    return txt;
+  }
 
   function ventoValor(p, campoBase) {
     const kt = p[`${campoBase}_kt`];
@@ -2402,7 +2525,10 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       const dirSwell = direcaoSwell(p);
       if (dirSwell !== null) linhas.push(`Swell: <strong>${dirSwell}° ${grauParaRosa(dirSwell)}</strong>`);
       if (typeof pot === "number") linhas.push(`Potência: <strong>${pot.toFixed(1)} kW/m</strong>`);
-      if (typeof p.mare_m === "number") linhas.push(`Maré: <strong>${p.mare_m.toFixed(2)} m</strong>${p.mare_tendencia ? " • " + p.mare_tendencia : ""}`);
+      if (typeof p.mare_m === "number") {
+        const mareTxt = p.mare_tendencia ? ` • ${normalizarMare(p.mare_tendencia)}` : "";
+        linhas.push(`Maré: <strong>${p.mare_m.toFixed(2)} m</strong>${mareTxt}`);
+      }
     }
     const vPrim = ventoValor(p, "vento");
     if (typeof vPrim === "number") {
@@ -2425,8 +2551,9 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       document.querySelectorAll(".ativo-slot").forEach(el => el.classList.remove("ativo-slot"));
       const horaEl = document.getElementById("sync-hora");
       const metEl = document.getElementById("sync-metricas");
+      const syncBox = document.getElementById("sync-readout");
       if (horaEl) horaEl.textContent = "Passe o mouse ou arraste o dedo";
-      const syncBox = document.getElementById("sync-readout"); if (syncBox) syncBox.classList.remove("ativo-cursor");
+      if (syncBox) syncBox.classList.remove("ativo-cursor");
       if (metEl) metEl.textContent = ehLagoa ? "Vento (kt) • Temp. • UV" : "Onda • Maré • Vento • Potência";
       esconderTooltip();
       return;
@@ -2462,7 +2589,8 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     const vPrim = ventoValor(p, "vento");
     const horaEl = document.getElementById("sync-hora");
     const metEl = document.getElementById("sync-metricas");
-    const syncBox = document.getElementById("sync-readout"); if (syncBox) syncBox.classList.add("ativo-cursor");
+    const syncBox = document.getElementById("sync-readout");
+    if (syncBox) syncBox.classList.add("ativo-cursor");
     if (horaEl) horaEl.textContent = `${p.dia_curto ? p.dia_curto + " " : ""}${p.hora}`;
     if (metEl) {
       const partes = [];
@@ -2559,7 +2687,8 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     if (!container) return;
 
     const width = Math.max(300, container.clientWidth || 520);
-    const height = 220, padLeft = 42, padRight = 24, padTop = 24, padBottom = 30;
+    const isMob = window.innerWidth < 1280;
+    const height = isMob ? 190 : 220, padLeft = 42, padRight = 24, padTop = 22, padBottom = 28;
     const plotW = Math.max(60, width - padLeft - padRight);
     const plotH = Math.max(60, height - padTop - padBottom);
 
@@ -2691,7 +2820,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     const ventoDirEl = document.getElementById("vento-dir-resumo");
     if (ventoDirEl) ventoDirEl.textContent = `${primeiro.vento_dir_graus ?? "—"}° (${grauParaRosa(primeiro.vento_dir_graus)} / ref ${orientacaoGraus}°)`;
     const mareEstadoEl = document.getElementById("mare-estado-resumo");
-    if (mareEstadoEl) mareEstadoEl.textContent = primeiro.mare_tendencia ? `Tendência: ${primeiro.mare_tendencia}` : "—";
+    if (mareEstadoEl) mareEstadoEl.textContent = primeiro.mare_tendencia ? `Tendência: ${normalizarMare(primeiro.mare_tendencia)}` : "—";
 
     const mareExtremosEl = document.getElementById("mare-extremos");
     const mareListaEl = document.getElementById("mare-extremos-lista");
@@ -2769,11 +2898,9 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       if (idx !== -1) el.classList.add("prioridade-" + (idx + 1));
       const oldBadge = el.querySelector(".badge-foco");
       if (oldBadge) oldBadge.remove();
-      
     });
   }
 
-  
   function atualizarPicosCards(pontos) {
     if (!Array.isArray(pontos) || !pontos.length) return;
     const ondaPicoEl = document.getElementById("card-onda-pico");
@@ -2903,15 +3030,24 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
 <script>
 (function() {
+  function normalizarUf(uf) {
+    const limpa = String(uf || "").trim().toUpperCase();
+    if (!limpa) return "";
+    if (limpa === "CZ") return "CE";
+    return limpa;
+  }
+
   const btnMenu = document.getElementById("btn-mob-pico-menu");
   const submenu = document.getElementById("mob-pico-submenu");
   const btnFiltros = document.getElementById("btn-mob-filtros");
+  const btnBannerPico = document.getElementById("btn-banner-selecionar-pico");
   const painelEsq = document.querySelector(".col-esquerda.painel-lateral");
   const selEst = document.getElementById("mob-sel-estado");
   const selCid = document.getElementById("mob-sel-cidade");
   const selPicoMob = document.getElementById("mob-sel-pico");
   const formFiltros = document.getElementById("form-filtros");
   const selPicoForm = document.getElementById("filtro-pico");
+  const triggerLabel = btnMenu ? btnMenu.querySelector("span") : null;
 
   if (btnFiltros && painelEsq) {
     btnFiltros.addEventListener("click", (e) => {
@@ -2929,7 +3065,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     .map(o => ({
       value: o.value,
       text: o.textContent.trim(),
-      estado: o.dataset.estado || "",
+      estado: normalizarUf(o.dataset.estado || ""),
       cidadeId: o.dataset.cidade || "",
       cidadeNome: o.dataset.cidadeNome || "",
       selected: o.selected
@@ -2945,6 +3081,100 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
   const ativo = opts.find(o => o.selected);
   if (ativo && ativo.estado) selEst.value = ativo.estado;
+
+  const estrelasListaEl = document.getElementById("mob-pico-estrelas-lista");
+  const FAV_KEY_MOB = "swellnow_favoritos_picos";
+
+  function lerFavsMob() {
+    try {
+      const r = JSON.parse(localStorage.getItem(FAV_KEY_MOB) || "[]");
+      return Array.isArray(r) ? r : [];
+    } catch (e) { return []; }
+  }
+
+  function salvarFavsMob(lista) {
+    try { localStorage.setItem(FAV_KEY_MOB, JSON.stringify(lista)); } catch (e) {}
+  }
+
+  function renderEstrelasMob() {
+    if (!estrelasListaEl) return;
+    const uf = selEst.value;
+    const cid = selCid.value;
+    const favs = lerFavsMob();
+    const filtrados = opts.filter(o => (!uf || o.estado === uf) && (!cid || o.cidadeId === cid));
+
+    estrelasListaEl.innerHTML = filtrados.map(o => {
+      const isFav = favs.some(f => String(f.id) === String(o.value));
+      const loc = o.cidadeNome ? ` • ${o.cidadeNome}` : "";
+      return `
+        <div class="mob-pico-estrela-row" data-pico-id="${o.value}">
+          <span class="mob-pico-estrela-nome" title="${o.text}">${o.text}${loc}</span>
+          <button type="button" class="mob-pico-estrela-btn ${isFav ? "ativo" : ""}" data-fav-id="${o.value}" aria-label="Favoritar ${o.text}">${isFav ? "★" : "☆"}</button>
+        </div>
+      `;
+    }).join("");
+
+    estrelasListaEl.querySelectorAll(".mob-pico-estrela-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = String(btn.dataset.favId);
+        const info = opts.find(x => String(x.value) === id);
+        const atual = lerFavsMob();
+        const existe = atual.some(x => String(x.id) === id);
+        const prox = existe
+          ? atual.filter(x => String(x.id) !== id)
+          : [{ id, nome: info ? info.text : "Pico", ambiente: "", cidade: info ? info.cidadeNome : "" }, ...atual];
+        salvarFavsMob(prox);
+        renderEstrelasMob();
+        if (typeof window.swellnowSincronizarFavoritos === "function") {
+          window.swellnowSincronizarFavoritos();
+        }
+      });
+    });
+
+    estrelasListaEl.querySelectorAll(".mob-pico-estrela-nome").forEach(el => {
+      el.addEventListener("click", () => {
+        const row = el.closest(".mob-pico-estrela-row");
+        if (!row) return;
+        navegarParaPico(row.dataset.picoId);
+      });
+    });
+  }
+
+  window.renderEstrelasMob = renderEstrelasMob;
+
+  function navegarParaPico(picoId) {
+    const url = new URL(window.location.href);
+    const hiddenJanela = document.getElementById("input-janela-hidden");
+    const janela = (hiddenJanela && hiddenJanela.value) || url.searchParams.get("janela") || "24h";
+    const modSelectVal = (typeof window.swellnowGetModalidade === "function" ? window.swellnowGetModalidade() : "");
+    const mod = modSelectVal || "";
+
+    if (picoId) {
+      url.searchParams.set("pico", picoId);
+      url.searchParams.set("janela", janela);
+      if (mod) {
+        url.searchParams.set("modalidade", mod);
+      } else {
+        url.searchParams.delete("modalidade");
+      }
+    } else {
+      url.searchParams.delete("pico");
+    }
+
+    if (triggerLabel) {
+      if (picoId) {
+        const info = opts.find(o => String(o.value) === String(picoId));
+        triggerLabel.textContent = info
+          ? `${info.text.replace(/\s*\([^)]*\)\s*$/, "")}${info.cidadeNome ? `, ${info.cidadeNome}` : ""}${info.estado ? ` • ${info.estado}` : ""}`
+          : "Selecionar pico";
+      } else {
+        triggerLabel.textContent = "Selecionar pico";
+      }
+    }
+
+    window.location.href = url.pathname + url.search;
+  }
 
   function repopular(manterPico) {
     const uf = selEst.value;
@@ -2976,9 +3206,19 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
         if (o.value === picoAtual) op.selected = true;
         selPicoMob.appendChild(op);
       });
+
+    renderEstrelasMob();
   }
 
   repopular(true);
+
+  const abrirSubmenu = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    btnMenu.scrollIntoView({ behavior: "smooth", block: "center" });
+    submenu.classList.add("aberto");
+    btnMenu.setAttribute("aria-expanded", "true");
+  };
 
   btnMenu.addEventListener("click", (e) => {
     e.preventDefault();
@@ -2987,8 +3227,12 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     btnMenu.setAttribute("aria-expanded", aberto ? "true" : "false");
   });
 
+  if (btnBannerPico) {
+    btnBannerPico.addEventListener("click", abrirSubmenu);
+  }
+
   document.addEventListener("click", (e) => {
-    if (!submenu.contains(e.target) && !btnMenu.contains(e.target)) {
+    if (!submenu.contains(e.target) && !btnMenu.contains(e.target) && (!btnBannerPico || !btnBannerPico.contains(e.target))) {
       submenu.classList.remove("aberto");
       btnMenu.setAttribute("aria-expanded", "false");
     }
@@ -2997,9 +3241,8 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   selEst.addEventListener("change", () => repopular(false));
   selCid.addEventListener("change", () => repopular(false));
   selPicoMob.addEventListener("change", () => {
-    if (!selPicoMob.value || !formFiltros || !selPicoForm) return;
-    selPicoForm.value = selPicoMob.value;
-    formFiltros.submit();
+    if (selPicoForm) selPicoForm.value = selPicoMob.value;
+    navegarParaPico(selPicoMob.value);
   });
 })();
 </script>

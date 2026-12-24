@@ -22,7 +22,7 @@
   --warn: #facc15;
 }
 
-* {
+*, *::before, *::after {
   box-sizing: border-box;
 }
 
@@ -33,133 +33,58 @@ body {
   background-attachment: fixed;
   color: var(--text);
   min-height: 100vh;
-  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: 32px;
 }
 
 .cockpit-shell {
   width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 14px 18px 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px 14px 24px;
 }
 
-.topbar {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-bottom: 14px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid rgba(147, 176, 198, 0.14);
-}
-
-.topbar-main {
+/* Topo limpo alinhado ao Mural e Feed */
+.rank-topo {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  min-width: 0;
+  margin-bottom: 12px;
 }
 
-.brand-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-  color: var(--text);
-  min-width: 0;
-}
-
-.brand-logo {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid rgba(56, 189, 248, 0.55);
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.28);
-  flex-shrink: 0;
-}
-
-.brand-name {
-  font-size: 1.45rem;
+.rank-topo-titulo h1 {
+  margin: 0;
+  font-size: 1.3rem;
   font-weight: 800;
   letter-spacing: -0.02em;
-  line-height: 1.1;
 }
 
-.brand-tag {
+.rank-localidade-sub {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.82rem;
+  margin-top: 3px;
+  font-size: 0.8rem;
   color: var(--muted);
-  margin-top: 4px;
+  font-weight: 600;
 }
 
-.brand-tag svg {
+.rank-localidade-sub svg {
   width: 14px;
   height: 14px;
   color: var(--wind);
   flex-shrink: 0;
 }
 
-.desktop-nav {
-  display: none;
-}
-
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-@media (min-width: 900px) {
-  .topbar {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .desktop-nav {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--card-alt);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 4px;
-  }
-
-  .desktop-nav a {
-    text-decoration: none;
-    color: var(--muted);
-    font-size: 0.84rem;
-    font-weight: 600;
-    padding: 6px 12px;
-    border-radius: 8px;
-    white-space: nowrap;
-  }
-
-  .desktop-nav a:hover {
-    color: var(--text);
-    background: rgba(147, 176, 198, 0.08);
-  }
-
-  .desktop-nav a.ativo {
-    background: rgba(56, 189, 248, 0.16);
-    color: var(--wind);
-  }
-}
-
-.status-acoes {
+.rank-topo-acoes {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
-.pill-status {
+.pill-ativos {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -169,7 +94,7 @@ body {
   border-radius: 999px;
   padding: 6px 12px;
   font-size: 0.76rem;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -182,11 +107,11 @@ body {
 }
 
 .btn-refresh {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: rgba(10, 31, 49, 0.9);
-  border: 1px solid var(--border);
+  background: rgba(10, 31, 49, 0.92);
+  border: 1px solid var(--border-strong);
   color: var(--muted);
   display: inline-flex;
   align-items: center;
@@ -195,7 +120,6 @@ body {
 }
 
 .btn-refresh:hover {
-  border-color: var(--border-strong);
   color: var(--wind);
 }
 
@@ -204,87 +128,26 @@ body {
   height: 15px;
 }
 
-.pill-nota {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(10, 29, 46, 0.9);
-  color: var(--warn);
-  border: 1px solid rgba(250, 204, 21, 0.35);
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-weight: 600;
-  font-size: 0.82rem;
-  white-space: nowrap;
-}
-
-.user-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(10, 29, 46, 0.9);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 4px 6px 4px 10px;
-  font-size: 0.82rem;
-  color: var(--text);
-  white-space: nowrap;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.user-icone {
-  width: 14px;
-  height: 14px;
-  color: var(--wind);
-  display: inline-flex;
-}
-
-.user-nome {
-  font-weight: 600;
-  max-width: 130px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.btn-sair {
-  background: rgba(244, 63, 94, 0.16);
-  color: #fda4af;
-  border: 1px solid rgba(244, 63, 94, 0.42);
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.btn-sair:hover {
-  background: rgba(244, 63, 94, 0.28);
-}
-
-/* Grade Cockpit 3 Colunas */
-.cockpit-grid {
+/* Grade principal (Ranking + Regras na lateral no desktop) */
+.rank-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 14px;
   align-items: start;
 }
 
-@media (min-width: 1280px) {
-  .cockpit-grid {
-    grid-template-columns: 260px minmax(0, 1fr) 340px;
-    gap: 16px;
+@media (min-width: 1080px) {
+  .rank-grid {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 18px;
   }
 
-  .col-esquerda,
-  .col-direita {
+  .col-regras-desktop {
     position: sticky;
-    top: 14px;
+    top: 74px;
   }
 }
 
-.painel-lateral,
 .card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -294,177 +157,23 @@ body {
   min-width: 0;
 }
 
-.painel-titulo {
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  font-weight: 800;
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.filtros-compactos {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.ambiente-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.amb-btn {
-  background: rgba(4, 15, 26, 0.75);
-  border: 1px solid var(--border);
-  color: var(--muted);
-  border-radius: 10px;
-  padding: 6px 4px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.amb-btn.ativo {
-  background: rgba(56, 189, 248, 0.18);
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
-.recentes-wrap {
-  margin-bottom: 10px;
-}
-
-.recentes-titulo {
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  font-weight: 700;
-  margin-bottom: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.recentes-lista {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.recente-chip {
-  text-decoration: none;
-  color: var(--text);
-  background: rgba(14, 165, 233, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.recente-chip:hover {
-  border-color: var(--border-strong);
-  background: rgba(14, 165, 233, 0.24);
-}
-
-.lista-picos {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 460px;
-  overflow-y: auto;
-  padding-right: 2px;
-}
-
-.pico-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  text-decoration: none;
-  color: var(--text);
-  background: var(--card-alt);
-  border: 1px solid rgba(147, 176, 198, 0.12);
-  border-radius: 11px;
-  padding: 9px 10px;
-  font-size: 0.82rem;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.pico-item:hover {
-  border-color: var(--border-strong);
-}
-
-.pico-item.ativo {
-  background: rgba(14, 165, 233, 0.2);
-  border-color: rgba(56, 189, 248, 0.65);
-  font-weight: 700;
-}
-
-.pico-sub {
-  font-size: 0.7rem;
-  color: var(--muted);
-  margin-top: 2px;
-}
-
-.pico-badge {
-  font-size: 0.66rem;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(56, 189, 248, 0.12);
-  color: var(--wind);
-  flex-shrink: 0;
-}
-
-select {
-  width: 100%;
-  background: rgba(8, 27, 44, 0.92);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  padding: 8px 10px;
-  font-size: 0.84rem;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-select:hover {
-  border-color: var(--border-strong);
-}
-
-.col-central {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
 .card-titulo {
-  font-size: 1.04rem;
+  font-size: 1rem;
   font-weight: 700;
   margin: 0 0 4px;
 }
 
 .card-sub {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--muted);
-  margin: 0 0 14px;
+  margin: 0 0 12px;
 }
 
+/* Filtros em pílula */
 .filtros-linha {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 10px;
+  gap: 8px;
 }
 
 @media (min-width: 640px) {
@@ -473,6 +182,25 @@ select:hover {
   }
 }
 
+select {
+  width: 100%;
+  background: rgba(8, 27, 44, 0.94);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+select:focus {
+  outline: none;
+  border-color: var(--wind);
+}
+
+/* Lista do ranking */
 .ranking-lista {
   display: flex;
   flex-direction: column;
@@ -487,25 +215,30 @@ select:hover {
   background: linear-gradient(120deg, rgba(8, 27, 45, 0.92) 0%, rgba(11, 41, 66, 0.72) 100%);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 13px 16px;
+  padding: 12px 14px;
+}
+
+.ranking-item.top1 {
+  border-color: rgba(250, 204, 21, 0.52);
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.08);
 }
 
 .ranking-esq {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
 }
 
 .pos-badge {
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 0.88rem;
+  font-size: 0.82rem;
   background: rgba(56, 189, 248, 0.16);
   color: var(--wind);
   border: 1px solid rgba(56, 189, 248, 0.35);
@@ -518,22 +251,70 @@ select:hover {
   border-color: rgba(250, 204, 21, 0.45);
 }
 
+.jogador-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.jogador-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(6, 20, 33, 0.95);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.jogador-avatar svg {
+  width: 14px;
+  height: 14px;
+}
+
 .jogador-nome {
   font-weight: 700;
-  font-size: 0.94rem;
+  font-size: 0.92rem;
 }
 
 .jogador-meta {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--muted);
   margin-top: 2px;
 }
 
 .jogador-pts {
   font-weight: 800;
-  font-size: 0.96rem;
+  font-size: 0.92rem;
   color: #5eead4;
   white-space: nowrap;
+}
+
+.estado-vazio {
+  background: var(--card-alt);
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Regras e atalhos */
+.painel-titulo {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-weight: 800;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .regra-lista {
@@ -559,6 +340,12 @@ select:hover {
   color: #5eead4;
 }
 
+.acoes-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .btn-acao-primaria {
   display: block;
   text-align: center;
@@ -567,326 +354,78 @@ select:hover {
   border: 1px solid rgba(56, 189, 248, 0.55);
   color: var(--text);
   border-radius: 11px;
-  padding: 9px 12px;
-  font-size: 0.82rem;
+  padding: 10px 12px;
+  font-size: 0.84rem;
   font-weight: 700;
-  margin-top: 8px;
 }
 
 .btn-acao-primaria:hover {
   background: rgba(14, 165, 233, 0.34);
 }
 
-.hidden {
-  display: none;
-}
-
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: calc(58px + env(safe-area-inset-bottom, 0px));
-  background: rgba(6, 20, 33, 0.97);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid var(--border-strong);
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: center;
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+.btn-acao-bora {
+  display: block;
   text-align: center;
-  font-size: 0.72rem;
-  z-index: 40;
-}
-
-.bottom-nav a,
-.bottom-nav span {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
   text-decoration: none;
-  color: var(--muted);
-  min-width: 0;
-  line-height: 1.1;
-}
-
-.bottom-nav svg {
-  width: 20px !important;
-  height: 20px !important;
-  max-width: 20px !important;
-  max-height: 20px !important;
-  flex-shrink: 0;
-}
-
-.bottom-nav .ativo {
-  color: var(--wind);
-  font-weight: 700;
-}
-
-@media (max-width: 1279px) {
-  .cockpit-shell { padding: 12px 12px 20px; }
-  .col-central { order: -1; }
-  .lista-picos { max-height: 220px; }
-  .topbar-right { width: 100%; justify-content: space-between; }
-  .user-nome { max-width: 96px; }
-}
-
-@media (min-width: 900px) {
-  body { padding-bottom: 24px; }
-  .bottom-nav { display: none; }
-}
-
-/* Menu dropdown de perfil (avatar + seta) */
-.user-menu {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-.user-menu-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(10, 29, 46, 0.9);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 3px 8px 3px 3px;
-  color: var(--text);
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.user-menu-btn:hover,
-.user-menu.aberto .user-menu-btn {
-  border-color: var(--border-strong);
-  background: rgba(14, 41, 66, 0.95);
-}
-
-.user-avatar-mini {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1.5px solid rgba(56, 189, 248, 0.45);
-  background: rgba(6, 20, 33, 0.95);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-  flex-shrink: 0;
-}
-
-.user-avatar-mini svg {
-  width: 18px;
-  height: 18px;
-}
-
-.user-seta {
-  width: 14px;
-  height: 14px;
-  color: var(--muted);
-  transition: transform 0.15s ease;
-}
-
-.user-menu.aberto .user-seta {
-  transform: rotate(180deg);
-  color: var(--wind);
-}
-
-.user-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  min-width: 168px;
-  background: rgba(6, 20, 33, 0.98);
-  border: 1px solid var(--border-strong);
-  border-radius: 12px;
-  padding: 6px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-  display: none;
-  flex-direction: column;
-  gap: 4px;
-  z-index: 80;
-}
-
-.user-menu.aberto .user-dropdown {
-  display: flex;
-}
-
-.user-dropdown a,
-.user-dropdown button {
-  width: 100%;
-  text-align: left;
-  background: transparent;
-  border: none;
-  border-radius: 8px;
-  padding: 9px 10px;
+  background: var(--teal);
+  color: #031518;
+  border-radius: 11px;
+  padding: 10px 12px;
   font-size: 0.84rem;
-  font-weight: 600;
-  font-family: inherit;
-  color: var(--text);
-  text-decoration: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  font-weight: 800;
 }
 
-.user-dropdown a:hover {
-  background: rgba(56, 189, 248, 0.14);
-  color: var(--wind);
+.btn-acao-bora:hover {
+  filter: brightness(1.08);
 }
-
-.user-dropdown .btn-dropdown-sair {
-  color: #fda4af;
-}
-
-.user-dropdown .btn-dropdown-sair:hover {
-  background: rgba(244, 63, 94, 0.18);
-  color: #fecdd3;
-}
-
-
-.jogador-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.jogador-avatar {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  background: rgba(6, 20, 33, 0.95);
-  color: var(--muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.jogador-avatar svg {
-  width: 14px;
-  height: 14px;
-}
-
-
-.lista-picos,
-.ambiente-tabs,
-.recentes-wrap,
-#filtro-pico,
-#filtro-pico-topo {
-  display: none !important;
-}
-
-
-@media (min-width: 1280px) {
-  .col-esquerda.painel-lateral {
-    display: none !important;
-  }
-  .cockpit-grid {
-    grid-template-columns: minmax(0, 1fr) 340px;
-  }
-}
-
 </style>
 </head>
 <body>
 <div class="cockpit-shell">
-  <header class="topbar">
-    <div class="topbar-main">
-      <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}" class="brand-link">
-        <img src="{% static 'img/logo.jpeg' %}" alt="SwellNow" class="brand-logo">
-        <div>
-          <div class="brand-name">SwellNow</div>
-          <div class="brand-tag">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/>
-              <circle cx="12" cy="9.5" r="2.5"/>
-            </svg>
-            <span>Rankings{% if pico_selecionado %} • {{ pico_selecionado.nome }}{% else %} • Todos os picos{% endif %}</span>
-          </div>
-        </div>
-      </a>
+  {% include "monitor/partials/header_pill.html" with aba_ativa="rankings" pico_id=pico_selecionado.id modalidade_ativa=modalidade_ativa janela_ativa=janela_ativa %}
 
-      <nav class="desktop-nav" aria-label="Navegação principal">
-        <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}">Previsão</a>
-        <a href="{% url 'monitor:mural' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}">Mural</a>
-        <a href="{% url 'monitor:feed' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}">Feed</a>
-        <a href="{% url 'monitor:rankings' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}" class="ativo">Rankings</a>
-      </nav>
-    </div>
-
-    <div class="topbar-right">
-      {% if pacote %}
-        <span class="pill-nota">★ {{ pacote.resumo_avaliacao.media }} ({{ pacote.resumo_avaliacao.total }})</span>
-      {% endif %}
-      <div class="status-acoes">
-        <span class="pill-status"><span class="ponto-verde" aria-hidden="true"></span>Ativo</span>
-        <button type="button" class="btn-refresh" id="btn-atualizar-pagina" title="Atualizar" aria-label="Atualizar">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
-            <polyline points="21 3 21 9 15 9"/>
-          </svg>
-        </button>
+  <!-- Cabeçalho enxuto alinhado ao Mural e Feed -->
+  <div class="rank-topo">
+    <div class="rank-topo-titulo">
+      <h1>Rankings</h1>
+      <div class="rank-localidade-sub">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/>
+          <circle cx="12" cy="9.5" r="2.5"/>
+        </svg>
+        <span>{% if pico_selecionado %}{{ pico_selecionado.nome }}{% else %}Todos os picos{% endif %}</span>
       </div>
-
-      {% if request.user.is_authenticated %}
-        <div class="user-menu" id="user-menu">
-          <button type="button" class="user-menu-btn" id="btn-user-menu" aria-haspopup="true" aria-expanded="false" aria-label="Menu do perfil">
-            {% if request.user.perfil.foto %}
-              <img src="{{ request.user.perfil.foto.url }}" alt="Foto do perfil" class="user-avatar-mini">
-            {% else %}
-              <span class="user-avatar-mini" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 21a8 8 0 0 0-16 0"/>
-                  <circle cx="12" cy="8" r="4"/>
-                </svg>
-              </span>
-            {% endif %}
-            <svg class="user-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 12 15 18 9"/>
-            </svg>
-          </button>
-
-          <div class="user-dropdown" role="menu">
-            <a href="{% url 'monitor:perfil' %}" role="menuitem">Editar perfil</a>
-            <a href="{% url 'monitor:historico' %}" role="menuitem">Histórico</a>
-            <form method="post" action="{% url 'monitor:logout' %}" style="margin:0;">
-              {% csrf_token %}
-              {% if pico_selecionado %}
-                <input type="hidden" name="pico" value="{{ pico_selecionado.id }}">
-                {% if modalidade_ativa %}<input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">{% endif %}
-              {% endif %}
-              <button type="submit" class="btn-dropdown-sair" role="menuitem">Sair</button>
-</form>
-          </div>
-        </div>
-      {% endif %}
     </div>
-  </header>
 
-  <div class="cockpit-grid">
-    <!-- COLUNA ESQUERDA: FILTROS + RECENTES + PICOS -->
-<!-- COLUNA CENTRAL: FILTROS + RANKING -->
-    <main class="col-central" aria-label="Ranking da galera">
-      <section class="card">
-        <h1 class="card-titulo">Ranking da Galera</h1>
+    <div class="rank-topo-acoes">
+      <span class="pill-ativos"><span class="ponto-verde" aria-hidden="true"></span>{{ ranking|length }} ativos</span>
+      <button type="button" class="btn-refresh" id="btn-atualizar-pagina" title="Atualizar" aria-label="Atualizar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <polyline points="21 3 21 9 15 9"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="rank-grid">
+    <!-- RANKING -->
+    <main aria-label="Ranking da galera">
+      <section class="card" style="margin-bottom: 12px;">
+        <h2 class="card-titulo">Ranking da Galera</h2>
         <p class="card-sub">Pontuação acumulada em check-ins, mural, reações e tarefas concluídas.</p>
 
         <form method="get" class="filtros-linha">
           {% if pico_selecionado %}<input type="hidden" name="pico" value="{{ pico_selecionado.id }}">{% endif %}
           {% if modalidade_ativa %}<input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">{% endif %}
 
-          <select name="periodo" onchange="this.form.submit()">
+          <select name="periodo" aria-label="Período" onchange="this.form.submit()">
             <option value="geral" {% if periodo_ativo == 'geral' %}selected{% endif %}>Todo o período</option>
             <option value="mes" {% if periodo_ativo == 'mes' %}selected{% endif %}>Este mês</option>
             <option value="quinzenal" {% if periodo_ativo == 'quinzenal' %}selected{% endif %}>Últimos 15 dias (Quinzenal)</option>
           </select>
 
-          <select name="filtro_modalidade" onchange="this.form.submit()">
+          <select name="filtro_modalidade" aria-label="Modalidade" onchange="this.form.submit()">
             <option value="todas" {% if filtro_modalidade_ativa == 'todas' %}selected{% endif %}>Todas as modalidades</option>
             {% for code, label in modalidades_opcoes %}
               <option value="{{ code }}" {% if filtro_modalidade_ativa == code %}selected{% endif %}>{{ label }}</option>
@@ -899,7 +438,7 @@ select:hover {
         {% if ranking %}
           <div class="ranking-lista">
             {% for item in ranking %}
-              <article class="ranking-item">
+              <article class="ranking-item {% if item.posicao == 1 %}top1{% endif %}">
                 <div class="ranking-esq">
                   <span class="pos-badge {% if item.posicao == 1 %}top1{% endif %}">#{{ item.posicao }}</span>
                   <div>
@@ -926,15 +465,15 @@ select:hover {
             {% endfor %}
           </div>
         {% else %}
-          <div class="card-sub" style="margin-bottom: 0;">
+          <div class="estado-vazio">
             Ainda não há pontuação registrada para o filtro selecionado. Conclua tarefas no Feed ou faça check-ins para pontuar.
           </div>
         {% endif %}
       </section>
     </main>
 
-    <!-- COLUNA DIREITA: RESUMO E ATALHOS -->
-    <aside class="col-direita card" aria-label="Pontuação e atalhos">
+    <!-- COMO PONTUAR / ATALHOS -->
+    <aside class="col-regras-desktop card" aria-label="Pontuação e atalhos">
       <div class="painel-titulo">
         <span>Como pontuar</span>
         <span>{{ ranking|length }} ativos</span>
@@ -959,272 +498,27 @@ select:hover {
         </div>
       </div>
 
-      <a href="{% url 'monitor:feed' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}"
-         class="btn-acao-primaria">
-        + Fazer Check-in / Ver Feed
-      </a>
-      <a href="{% url 'monitor:mural' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}"
-         class="btn-acao-primaria">
-        Chamar a galera no Mural
-      </a>
+      <div class="acoes-stack">
+        <a href="{% url 'monitor:feed' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}"
+           class="btn-acao-primaria">
+          + Fazer Check-in / Ver Feed
+        </a>
+        <a href="{% url 'monitor:mural' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}"
+           class="btn-acao-bora">
+          Chamar a galera no Mural
+        </a>
+      </div>
     </aside>
   </div>
 </div>
 
-<nav class="bottom-nav" aria-label="Navegação mobile">
-  <a href="{% url 'monitor:previsao' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-      <rect x="4" y="12" width="3.5" height="8" rx="1"/>
-      <rect x="10.25" y="5" width="3.5" height="15" rx="1"/>
-      <rect x="16.5" y="9" width="3.5" height="11" rx="1"/>
-    </svg>
-    <span>Previsão</span>
-  </a>
-  <a href="{% url 'monitor:mural' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-      <path d="M3 18l5-7 4 4 4-6 5 9H3z"/>
-    </svg>
-    <span>Mural</span>
-  </a>
-  <a href="{% url 'monitor:feed' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-      <path d="M6 4h12v4a6 6 0 0 1-12 0V4z"/>
-      <line x1="12" y1="14" x2="12" y2="19"/>
-      <line x1="8" y1="19" x2="16" y2="19"/>
-    </svg>
-    <span>Feed</span>
-  </a>
-  <a href="{% url 'monitor:rankings' %}{% if pico_selecionado %}?pico={{ pico_selecionado.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}" class="ativo">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-      <circle cx="12" cy="8" r="5"/>
-      <path d="M8.5 12.5L7 21l5-2.5L17 21l-1.5-8.5"/>
-    </svg>
-    <span>Rankings</span>
-  </a>
-</nav>
-
 <script>
 (function() {
   const btnRefresh = document.getElementById("btn-atualizar-pagina");
-  if (btnRefresh) btnRefresh.addEventListener("click", () => window.location.reload());
-
-  // Filtro Mar / Lagoa na lista lateral
-  const listaPicos = document.getElementById("lista-picos-rankings");
-  document.querySelectorAll(".amb-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".amb-btn").forEach(b => b.classList.remove("ativo"));
-      btn.classList.add("ativo");
-      const amb = btn.dataset.amb;
-      if (!listaPicos) return;
-      listaPicos.querySelectorAll(".pico-item").forEach(item => {
-        item.style.display = (amb === "TODOS" || item.dataset.ambiente === amb) ? "" : "none";
-      });
-    });
-  });
-
-  // Últimas pesquisas compartilhadas com Previsão, Mural e Feed
-  const STORAGE_KEY_RECENTES = "swellnow_ultimos_picos";
-  const MAX_RECENTES = 4;
-
-  function carregarRecentes() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY_RECENTES);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
-      return [];
-    }
+  if (btnRefresh) {
+    btnRefresh.addEventListener("click", () => window.location.reload());
   }
-
-  function salvarPicoRecente(pico) {
-    if (!pico || !pico.id) return;
-    const lista = carregarRecentes().filter(item => String(item.id) !== String(pico.id));
-    lista.unshift(pico);
-    try {
-      localStorage.setItem(STORAGE_KEY_RECENTES, JSON.stringify(lista.slice(0, MAX_RECENTES)));
-    } catch (e) {}
-  }
-
-  function renderizarRecentes() {
-    const wrap = document.getElementById("recentes-wrap");
-    const box = document.getElementById("recentes-lista");
-    if (!wrap || !box) return;
-    const recentes = carregarRecentes();
-    if (!recentes.length) {
-      wrap.classList.add("hidden");
-      return;
-    }
-    const modAtual = "{{ modalidade_ativa|escapejs }}";
-    const janelaAtual = "{{ janela_ativa|default:'24h'|escapejs }}";
-    box.innerHTML = recentes.map(item => {
-      const params = new URLSearchParams({
-        pico: item.id,
-        janela: janelaAtual
-      });
-      if (modAtual || item.modalidade) {
-        params.set("modalidade", modAtual || item.modalidade);
-      }
-      return `<a href="{% url 'monitor:rankings' %}?${params.toString()}" class="recente-chip">${item.nome}</a>`;
-    }).join("");
-    wrap.classList.remove("hidden");
-  }
-
-  const ativoItem = listaPicos ? listaPicos.querySelector(".pico-item.ativo") : null;
-  if (ativoItem) {
-    salvarPicoRecente({
-      id: ativoItem.dataset.picoId,
-      nome: ativoItem.dataset.picoNome || "Pico",
-      modalidade: "{{ modalidade_ativa|escapejs }}"
-    });
-  }
-
-  const btnLimpar = document.getElementById("btn-limpar-recentes");
-  if (btnLimpar) {
-    btnLimpar.addEventListener("click", () => {
-      try { localStorage.removeItem(STORAGE_KEY_RECENTES); } catch (e) {}
-      renderizarRecentes();
-    });
-  }
-  renderizarRecentes();
-
-  // Filtros Estado / Cidade / Pico no cockpit (neutro quando não há pico selecionado)
-  const selEstado = document.getElementById("filtro-estado-cockpit");
-  const selCidade = document.getElementById("filtro-cidade-cockpit");
-  const selPico = document.getElementById("filtro-pico-cockpit");
-  if (!selEstado || !selCidade || !selPico) return;
-
-  const placeholderPico = selPico.querySelector('option[value=""]');
-  const opcoesPico = Array.from(selPico.options)
-    .filter(opt => opt.value !== "")
-    .map(opt => ({
-      el: opt,
-      value: opt.value,
-      estado: opt.dataset.estado || "",
-      cidadeId: opt.dataset.cidade || "",
-      cidadeNome: opt.dataset.cidadeNome || ""
-    }));
-
-  const estadosSet = new Set(opcoesPico.map(o => o.estado).filter(Boolean));
-  Array.from(estadosSet).sort().forEach(uf => {
-    const o = document.createElement("option");
-    o.value = uf;
-    o.textContent = uf;
-    selEstado.appendChild(o);
-  });
-
-  const temPicoAtivo = "{{ pico_selecionado.id|default:'' }}" !== "";
-  const picoAtual = temPicoAtivo ? opcoesPico.find(o => o.value === selPico.value) : null;
-  selEstado.value = picoAtual && picoAtual.estado ? picoAtual.estado : "";
-
-  function popularCidades(estadoFiltro, cidadePreferida) {
-    const cidadesMap = new Map();
-    opcoesPico.forEach(o => {
-      if (!o.cidadeId) return;
-      if (estadoFiltro && o.estado !== estadoFiltro) return;
-      if (!cidadesMap.has(o.cidadeId)) cidadesMap.set(o.cidadeId, o.cidadeNome);
-    });
-    selCidade.innerHTML = '<option value="">Selecione a cidade</option>';
-    Array.from(cidadesMap.entries()).sort((a, b) => a[1].localeCompare(b[1])).forEach(([cid, nome]) => {
-      const o = document.createElement("option");
-      o.value = cid;
-      o.textContent = nome;
-      selCidade.appendChild(o);
-    });
-    if (cidadePreferida && cidadesMap.has(cidadePreferida)) {
-      selCidade.value = cidadePreferida;
-    } else {
-      selCidade.value = "";
-    }
-  }
-
-  function filtrarPicos(autoSubmit) {
-    const uf = selEstado.value;
-    const cid = selCidade.value;
-    const visiveis = opcoesPico.filter(o => (!uf || o.estado === uf) && (!cid || o.cidadeId === cid));
-
-    selPico.innerHTML = "";
-    if (placeholderPico) {
-      placeholderPico.selected = !picoAtual;
-      selPico.appendChild(placeholderPico);
-    }
-    visiveis.forEach(o => selPico.appendChild(o.el));
-
-    if (picoAtual && visiveis.some(o => o.value === picoAtual.value)) {
-      selPico.value = picoAtual.value;
-    } else {
-      selPico.value = "";
-    }
-
-    if (autoSubmit && cid && visiveis.length === 1) {
-      selPico.value = visiveis[0].value;
-      selPico.form.submit();
-    }
-  }
-
-  popularCidades(selEstado.value, picoAtual ? picoAtual.cidadeId : "");
-  filtrarPicos(false);
-
-  selEstado.addEventListener("change", () => {
-    if (selEstado.form) selEstado.form.submit();
-    popularCidades(selEstado.value, "");
-    filtrarPicos(false);
-  });
-  selCidade.addEventListener("change", () => { if (selCidade.form) selCidade.form.submit(); });
 })();
 </script>
-
-<script>
-(function() {
-  const menu = document.getElementById("user-menu");
-  const btn = document.getElementById("btn-user-menu");
-  if (!menu || !btn) return;
-
-  btn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const aberto = menu.classList.toggle("aberto");
-    btn.setAttribute("aria-expanded", aberto ? "true" : "false");
-  });
-
-  document.addEventListener("click", (e) => {
-    if (!menu.contains(e.target)) {
-      menu.classList.remove("aberto");
-      btn.setAttribute("aria-expanded", "false");
-    }
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      menu.classList.remove("aberto");
-      btn.setAttribute("aria-expanded", "false");
-    }
-  });
-})();
-</script>
-
-
-<script>
-(function() {
-  const selEst = document.getElementById("filtro-estado-ranking");
-  const selCid = document.getElementById("filtro-cidade-ranking");
-  if (!selEst || !selCid) return;
-  const todasCid = Array.from(selCid.options).filter(o => o.value).map(o => ({
-    value: o.value, text: o.textContent.trim(), estado: (o.dataset.estado || "").trim(), selected: o.selected
-  }));
-  function syncCid() {
-    const uf = selEst.value;
-    const atual = selCid.value;
-    selCid.innerHTML = '<option value="">Todas as cidades</option>';
-    todasCid.filter(c => !uf || c.estado === uf).forEach(c => {
-      const op = document.createElement("option");
-      op.value = c.value; op.textContent = c.text;
-      if (c.value === atual) op.selected = true;
-      selCid.appendChild(op);
-    });
-  }
-  selEst.addEventListener("change", () => { selCid.value = ""; syncCid(); });
-  syncCid();
-})();
-</script>
-
 </body>
 </html>

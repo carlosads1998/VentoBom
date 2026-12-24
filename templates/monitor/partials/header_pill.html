@@ -1,0 +1,303 @@
+{% load static %}
+
+<style>
+  .sn-header-pill {
+    position: sticky;
+    top: 8px;
+    z-index: 100;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 10px;
+    padding: 6px 10px;
+    margin: 0 auto 12px;
+    border-radius: 18px;
+    background: rgba(6, 20, 33, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  }
+
+  .sn-pill-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #f0f9ff;
+    flex-shrink: 0;
+  }
+
+  .sn-pill-logo {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid rgba(56, 189, 248, 0.72);
+    flex-shrink: 0;
+  }
+
+  .sn-pill-name {
+    font-size: 0.98rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .sn-pill-nav {
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgba(4, 15, 26, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.18);
+  }
+
+  .sn-pill-nav a {
+    text-align: center;
+    text-decoration: none;
+    color: #8cb3cf;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 5px 4px;
+    border-radius: 999px;
+    white-space: nowrap;
+    line-height: 1.1;
+  }
+
+  .sn-pill-nav a:hover {
+    color: #f0f9ff;
+    background: rgba(56, 189, 248, 0.1);
+  }
+
+  .sn-pill-nav a.ativo {
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.2);
+  }
+
+  /* Avatar + seta sem borda dupla */
+  .sn-user-menu {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .sn-user-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(10, 29, 46, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    border-radius: 999px;
+    padding: 2px 7px 2px 2px;
+    color: #f0f9ff;
+    cursor: pointer;
+  }
+
+  .sn-user-btn:hover,
+  .sn-user-menu.aberto .sn-user-btn {
+    border-color: #38bdf8;
+    background: rgba(14, 41, 66, 0.95);
+  }
+
+  .sn-user-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #8cb3cf;
+    flex-shrink: 0;
+  }
+
+  .sn-user-avatar svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .sn-user-seta {
+    width: 12px;
+    height: 12px;
+    color: #8cb3cf;
+    transition: transform 0.15s ease;
+  }
+
+  .sn-user-menu.aberto .sn-user-seta {
+    transform: rotate(180deg);
+    color: #38bdf8;
+  }
+
+  .sn-user-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 168px;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    padding: 5px;
+    border-radius: 13px;
+    background: rgba(6, 20, 33, 0.98);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(56, 189, 248, 0.48);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    z-index: 120;
+  }
+
+  .sn-user-menu.aberto .sn-user-dropdown {
+    display: flex;
+  }
+
+  .sn-user-dropdown a,
+  .sn-user-dropdown button {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-family: inherit;
+    color: #f0f9ff;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .sn-user-dropdown a:hover {
+    background: rgba(56, 189, 248, 0.14);
+    color: #38bdf8;
+  }
+
+  .sn-user-dropdown form {
+    margin: 0;
+  }
+
+  .sn-user-dropdown .sn-btn-sair {
+    color: #fda4af;
+  }
+
+  .sn-user-dropdown .sn-btn-sair:hover {
+    background: rgba(244, 63, 94, 0.18);
+    color: #fecdd3;
+  }
+
+  /* Desktop: linha única alinhada */
+  @media (min-width: 900px) {
+    .sn-header-pill {
+      flex-wrap: nowrap;
+      border-radius: 999px;
+      padding: 5px 8px 5px 7px;
+    }
+
+    .sn-pill-nav {
+      order: 2;
+      width: auto;
+      display: inline-flex;
+      margin-right: auto;
+      margin-left: 10px;
+      gap: 4px;
+    }
+
+    .sn-pill-nav a {
+      font-size: 0.8rem;
+      padding: 5px 12px;
+    }
+
+    .sn-user-menu {
+      order: 3;
+    }
+  }
+</style>
+
+<header class="sn-header-pill" id="sn-header-pill">
+  <a href="{% url 'monitor:previsao' %}" class="sn-pill-brand">
+    <img src="{% static 'img/logo.jpeg' %}" alt="SwellNow" class="sn-pill-logo">
+    <span class="sn-pill-name">SwellNow</span>
+  </a>
+
+  <nav class="sn-pill-nav" aria-label="Navegação principal">
+    <a href="{% url 'monitor:previsao' %}{% if pico_id %}?pico={{ pico_id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}"
+       class="{% if aba_ativa == 'previsao' %}ativo{% endif %}">Previsão</a>
+    <a href="{% url 'monitor:mural' %}{% if pico_id %}?pico={{ pico_id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}"
+       class="{% if aba_ativa == 'mural' %}ativo{% endif %}">Mural</a>
+    <a href="{% url 'monitor:feed' %}{% if pico_id %}?pico={{ pico_id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}"
+       class="{% if aba_ativa == 'feed' %}ativo{% endif %}">Feed</a>
+    <a href="{% url 'monitor:rankings' %}{% if pico_id %}?pico={{ pico_id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}{% if janela_ativa %}&janela={{ janela_ativa }}{% endif %}{% endif %}"
+       class="{% if aba_ativa == 'rankings' %}ativo{% endif %}">Rankings</a>
+  </nav>
+
+  {% if request.user.is_authenticated %}
+    <div class="sn-user-menu" id="sn-user-menu">
+      <button type="button"
+              class="sn-user-btn"
+              id="sn-user-btn"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="sn-user-dropdown"
+              aria-label="Menu do perfil">
+        {% if request.user.perfil.foto %}
+          <img src="{{ request.user.perfil.foto.url }}" alt="Foto do perfil" class="sn-user-avatar">
+        {% else %}
+          <span class="sn-user-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21a8 8 0 0 0-16 0"/>
+              <circle cx="12" cy="8" r="4"/>
+            </svg>
+          </span>
+        {% endif %}
+        <svg class="sn-user-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+
+      <div class="sn-user-dropdown" id="sn-user-dropdown" role="menu">
+        <a href="{% url 'monitor:perfil' %}" role="menuitem">Editar perfil</a>
+        <a href="{% url 'monitor:historico' %}" role="menuitem">Histórico</a>
+        <form method="post" action="{% url 'monitor:logout' %}">
+          {% csrf_token %}
+          {% if pico_id %}<input type="hidden" name="pico" value="{{ pico_id }}">{% endif %}
+          {% if modalidade_ativa %}<input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">{% endif %}
+          <button type="submit" class="sn-btn-sair" role="menuitem">Sair</button>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+</header>
+
+<script>
+(function() {
+  const menu = document.getElementById("sn-user-menu");
+  const btn = document.getElementById("sn-user-btn");
+  if (!menu || !btn || btn.dataset.bound === "1") return;
+  btn.dataset.bound = "1";
+
+  const fechar = () => {
+    menu.classList.remove("aberto");
+    btn.setAttribute("aria-expanded", "false");
+  };
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const aberto = menu.classList.toggle("aberto");
+    btn.setAttribute("aria-expanded", aberto ? "true" : "false");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!menu.contains(e.target)) fechar();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") fechar();
+  });
+})();
+</script>
