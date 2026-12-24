@@ -1,5 +1,6 @@
 import hmac
 import io
+import json
 import logging
 import os
 import threading
@@ -245,6 +246,118 @@ def _avaliar_e_concluir_tarefas(usuario, metricas: tuple[int, int, int] | None =
                 )
 
 
+def _ler_campo_pacote(obj, *nomes):
+    if not obj:
+        return None
+    if isinstance(obj, dict):
+        for nome in nomes:
+            if nome in obj and obj[nome] not in (None, ""):
+                return obj[nome]
+        return None
+    for nome in nomes:
+        valor = getattr(obj, nome, None)
+        if valor not in (None, ""):
+            return valor
+    return None
+
+
+def _extrair_resumo_pacote_seo(pico, cidade_nome: str, estado_sigla: str, pacote) -> str:
+    fallback = (
+        f"Acompanhe vento, rajadas, swell e maré em {pico.nome} "
+        f"({cidade_nome}/{estado_sigla}) no SwellNow."
+    )
+    if not pacote:
+        return fallback
+
+    resumo = _ler_campo_pacote(pacote, "resumo") or pacote
+    partes = []
+
+    altura_onda = _ler_campo_pacote(resumo, "altura_onda_m", "onda_m", "altura_m")
+    periodo = _ler_campo_pacote(resumo, "periodo_s", "periodo")
+    vento_kt = _ler_campo_pacote(resumo, "vento_kt", "vento_nos")
+    vento_kmh = _ler_campo_pacote(resumo, "vento_kmh")
+    mare = _ler_campo_pacote(resumo, "mare_status", "mare")
+
+    if altura_onda:
+        txt_onda = f"ondas de {altura_onda} m"
+        if periodo:
+            txt_onda += f" ({periodo} s)"
+        partes.append(txt_onda)
+
+    if vento_kt or vento_kmh:
+        if vento_kt and vento_kmh:
+            partes.append(f"vento de {vento_kt} kt ({vento_kmh} km/h)")
+        elif vento_kt:
+            partes.append(f"vento de {vento_kt} kt")
+        else:
+            partes.append(f"vento de {vento_kmh} km/h")
+
+    if mare:
+        partes.append(f"maré {mare}")
+
+    if not partes:
+        return fallback
+
+    return (
+        f"Em {pico.nome} ({cidade_nome}/{estado_sigla}), a leitura atual aponta "
+        + ", ".join(partes)
+        + "."
+    )
+
+
+def _montar_json_ld_pico(
+    pico, cidade_nome: str, estado_sigla: str, canonical_url: str, description: str
+) -> str:
+    breadcrumbs = {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "SwellNow",
+                "item": f"{SITE_BASE_URL}/",
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": pico.nome,
+                "item": canonical_url,
+            },
+        ],
+    }
+
+    place = {
+        "@type": "Place",
+        "name": pico.nome,
+        "description": description,
+        "url": canonical_url,
+        "address": {
+            "@type": "PostalAddress",
+            "addressLocality": cidade_nome,
+            "addressRegion": estado_sigla,
+            "addressCountry": "BR",
+        },
+    }
+
+    lat = getattr(pico, "latitude", None)
+    lng = getattr(pico, "longitude", None)
+    if lat is not None and lng is not None:
+        try:
+            place["geo"] = {
+                "@type": "GeoCoordinates",
+                "latitude": float(lat),
+                "longitude": float(lng),
+            }
+        except (TypeError, ValueError):
+            pass
+
+    payload = {
+        "@context": "https://schema.org",
+        "@graph": [breadcrumbs, place],
+    }
+    return json.dumps(payload, ensure_ascii=False)
+
+
 def _montar_contexto_previsao(request, pico_selecionado, picos=None):
     if picos is None:
         picos = list(Pico.objects.select_related("cidade", "cidade__estado").order_by("nome"))
@@ -274,6 +387,10 @@ def _montar_contexto_previsao(request, pico_selecionado, picos=None):
         else []
     )
 
+    picos_relacionados = []
+    seo_resumo_pico = ""
+    seo_json_ld = ""
+
     if pico_selecionado and pico_selecionado.slug:
         cidade_nome = pico_selecionado.cidade.nome if pico_selecionado.cidade else "Ceará"
         estado_sigla = (
@@ -287,6 +404,27 @@ def _montar_contexto_previsao(request, pico_selecionado, picos=None):
             f"{cidade_nome}/{estado_sigla}, atualizada no SwellNow."
         )
         canonical_url = f"{SITE_BASE_URL}{pico_selecionado.get_absolute_url()}"
+
+        estado_id = (
+            pico_selecionado.cidade.estado_id
+            if (pico_selecionado.cidade and pico_selecionado.cidade.estado_id)
+            else None
+        )
+        relacionados_qs = [p for p in picos if p.id != pico_selecionado.id and p.slug]
+        if estado_id is not None:
+            mesmo_estado = [
+                p for p in relacionados_qs if p.cidade and p.cidade.estado_id == estado_id
+            ]
+            picos_relacionados = (mesmo_estado or relacionados_qs)[:6]
+        else:
+            picos_relacionados = relacionados_qs[:6]
+
+        seo_resumo_pico = _extrair_resumo_pacote_seo(
+            pico_selecionado, cidade_nome, estado_sigla, pacote
+        )
+        seo_json_ld = _montar_json_ld_pico(
+            pico_selecionado, cidade_nome, estado_sigla, canonical_url, seo_description
+        )
     else:
         seo_title = "SwellNow — Previsão de Vento, Swell e Maré"
         seo_description = (
@@ -310,6 +448,9 @@ def _montar_contexto_previsao(request, pico_selecionado, picos=None):
         "seo_title": seo_title,
         "seo_description": seo_description,
         "canonical_url": canonical_url,
+        "seo_resumo_pico": seo_resumo_pico,
+        "seo_json_ld": seo_json_ld,
+        "picos_relacionados": picos_relacionados,
     }
 
 

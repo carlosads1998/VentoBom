@@ -12,6 +12,9 @@
 <meta property="og:title" content="{{ seo_title|default:'SwellNow — Previsão de Vento, Swell e Maré' }}">
 <meta property="og:description" content="{{ seo_description|default:'Previsão oceânica e de vento para kitesurf e surfe no Ceará e no Brasil.' }}">
 <meta property="og:url" content="{{ canonical_url|default:'https://swellnow.com.br/' }}">
+{% if seo_json_ld %}
+<script type="application/ld+json">{{ seo_json_ld|safe }}</script>
+{% endif %}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
 :root {
@@ -104,6 +107,13 @@ body {
   font-size: 0.82rem;
   color: var(--muted);
   margin-top: 4px;
+}
+
+.brand-tag h1 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
 }
 
 .desktop-nav {
@@ -397,6 +407,50 @@ select, button.btn-toggle {
 button.btn-toggle { width: auto; padding: 9px 14px; }
 
 .col-central { min-width: 0; }
+
+.seo-resumo-box {
+  background: rgba(6, 22, 36, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 14px;
+  padding: 11px 15px;
+  margin-bottom: 12px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #cfe6f7;
+}
+
+.seo-relacionados-lista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.seo-relacionados-rotulo {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  font-weight: 700;
+  margin-right: 2px;
+}
+
+.seo-pico-chip {
+  text-decoration: none;
+  color: #bae6fd;
+  background: rgba(14, 165, 233, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.seo-pico-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
 
 .banner-selecionar-pico {
   display: flex;
@@ -1543,7 +1597,12 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
           {% for p in picos %}
             <div class="pico-item {% if pacote and pacote.pico and p.id == pacote.pico.id %}ativo{% endif %}"
                  data-ambiente="{{ p.ambiente }}">
-              <a href="{% if p.slug %}{% url 'monitor:pico_detalhe' slug=p.slug %}{% else %}{% url 'monitor:previsao' %}?pico={{ p.id }}{% endif %}{% if modalidade_ativa %}?modalidade={{ modalidade_ativa }}&janela={{ janela_ativa|default:'24h' }}{% else %}?janela={{ janela_ativa|default:'24h' }}{% endif %}"
+              {% if p.slug %}
+                {% url 'monitor:pico_detalhe' slug=p.slug as pico_href %}
+              {% else %}
+                {% url 'monitor:previsao' as pico_href %}
+              {% endif %}
+              <a href="{{ pico_href }}{% if not p.slug %}?pico={{ p.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}&janela={{ janela_ativa|default:'24h' }}{% else %}{% if modalidade_ativa %}?modalidade={{ modalidade_ativa }}&janela={{ janela_ativa|default:'24h' }}{% else %}?janela={{ janela_ativa|default:'24h' }}{% endif %}{% endif %}"
                  data-pico-id="{{ p.id }}"
                  data-pico-slug="{{ p.slug|default:'' }}"
                  class="pico-link">
@@ -1565,6 +1624,22 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       </aside>
 
       <main class="col-central">
+        {% if seo_resumo_pico or picos_relacionados %}
+          <section class="seo-resumo-box" aria-label="Resumo do pico">
+            {% if seo_resumo_pico %}
+              <div>{{ seo_resumo_pico }}</div>
+            {% endif %}
+            {% if picos_relacionados %}
+              <div class="seo-relacionados-lista">
+                <span class="seo-relacionados-rotulo">Picos próximos:</span>
+                {% for rel in picos_relacionados %}
+                  <a href="{{ rel.get_absolute_url }}" class="seo-pico-chip">{{ rel.nome }}</a>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </section>
+        {% endif %}
+
         {% if pacote and pacote.pico %}
           {% if pacote.atual %}
             <section class="cards-atuais{% if pacote.ambiente == 'LAGOA' %} cards-lagoa{% endif %}" aria-label="Condições atuais">
