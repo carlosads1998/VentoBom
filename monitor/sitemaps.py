@@ -30,3 +30,10 @@ class PicoSitemap(Sitemap):
 
     def location(self, obj):
         return obj.get_absolute_url()
+
+    def lastmod(self, obj):
+        for campo in ("atualizado_em", "ultima_atualizacao", "modificado_em"):
+            valor = getattr(obj, campo, None)
+            if valor:
+                return valor
+        return None
