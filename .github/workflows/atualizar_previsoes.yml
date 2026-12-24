@@ -9,7 +9,7 @@ on:
       dias:
         description: "Quantidade de dias de previsao"
         required: false
-        default: "5"
+        default: "7"
       ambiente:
         description: "Filtrar por ambiente (MAR, LAGOA ou vazio para todos)"
         required: false
@@ -26,7 +26,7 @@ on:
 jobs:
   atualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - name: Checkout do codigo
@@ -51,7 +51,7 @@ jobs:
         run: |
           python manage.py migrate --noinput
 
-          DIAS="${{ github.event.inputs.dias || '5' }}"
+          DIAS="${{ github.event.inputs.dias || '7' }}"
           AMBIENTE="${{ github.event.inputs.ambiente || '' }}"
           PICO_ID="${{ github.event.inputs.pico_id || '' }}"
           SEM_CACHE="${{ github.event.inputs.sem_cache || 'true' }}"
@@ -70,7 +70,7 @@ jobs:
             echo "Executando: $BASE_CMD --ambiente $AMBIENTE"
             $BASE_CMD --ambiente "$AMBIENTE"
           else
-            for OFFSET in 0 10 20 30; do
+            for OFFSET in 0 10 20 30 40 50 60 70; do
               echo "Executando lote: $BASE_CMD --offset $OFFSET --limite 10"
               $BASE_CMD --offset "$OFFSET" --limite 10
             done
