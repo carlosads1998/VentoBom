@@ -48,6 +48,7 @@ _CRON_CACHE_TTL_S = 1800  # 30 minutos de segurança caso um worker reinicie
 JANELAS_VALIDAS = ("24h", "48h", "7d")
 JANELA_PADRAO = "24h"
 DIAS_ATUALIZACAO_PADRAO = 5
+SITE_BASE_URL = "https://swellnow.com.br"
 
 
 def _liberar_lock_cron() -> None:
@@ -79,6 +80,15 @@ def _montar_query_navegacao(
         params["janela"] = janela
     if aba in ("bora", "trips"):
         params["aba"] = aba
+    return urlencode(params)
+
+
+def _montar_query_filtros(modalidade: str = "", janela: str = "") -> str:
+    params = {}
+    if modalidade:
+        params["modalidade"] = modalidade
+    if janela in JANELAS_VALIDAS:
+        params["janela"] = janela
     return urlencode(params)
 
 
@@ -235,6 +245,74 @@ def _avaliar_e_concluir_tarefas(usuario, metricas: tuple[int, int, int] | None =
                 )
 
 
+def _montar_contexto_previsao(request, pico_selecionado, picos=None):
+    if picos is None:
+        picos = list(Pico.objects.select_related("cidade", "cidade__estado").order_by("nome"))
+
+    disponiveis = modalidades_disponiveis_para_pico(pico_selecionado) if pico_selecionado else ["surf"]
+    modalidade_raw = (request.GET.get("modalidade") or "").strip()
+    modalidade_ativa = (
+        modalidade_raw
+        if modalidade_raw in disponiveis
+        else (disponiveis[0] if pico_selecionado else "")
+    )
+
+    janela_ativa = _resolver_janela(request)
+    pacote = (
+        obter_pacote_previsao(pico_selecionado, modalidade_ativa)
+        if (pico_selecionado and modalidade_ativa)
+        else None
+    )
+
+    checkins_recentes = (
+        list(
+            CheckIn.objects.filter(pico=pico_selecionado)
+            .select_related("usuario", "usuario__perfil")
+            .order_by("-criado_em")[:4]
+        )
+        if pico_selecionado
+        else []
+    )
+
+    if pico_selecionado and pico_selecionado.slug:
+        cidade_nome = pico_selecionado.cidade.nome if pico_selecionado.cidade else "Ceará"
+        estado_sigla = (
+            pico_selecionado.cidade.estado.sigla
+            if (pico_selecionado.cidade and pico_selecionado.cidade.estado)
+            else "CE"
+        )
+        seo_title = f"Previsão de vento e swell em {pico_selecionado.nome} ({estado_sigla}) | SwellNow"
+        seo_description = (
+            f"Veja a previsão de vento, rajadas, ondulação e maré em {pico_selecionado.nome}, "
+            f"{cidade_nome}/{estado_sigla}, atualizada no SwellNow."
+        )
+        canonical_url = f"{SITE_BASE_URL}{pico_selecionado.get_absolute_url()}"
+    else:
+        seo_title = "SwellNow — Previsão de Vento, Swell e Maré"
+        seo_description = (
+            "Previsão oceânica e de vento para kitesurf e surfe no Ceará e no Brasil."
+        )
+        canonical_url = f"{SITE_BASE_URL}/"
+
+    return {
+        "picos": picos,
+        "pacote": pacote,
+        "pico_selecionado": pico_selecionado,
+        "pico": pico_selecionado,
+        "modalidade_ativa": modalidade_ativa,
+        "janela_ativa": janela_ativa,
+        "checkins_recentes": checkins_recentes,
+        "query_nav": _montar_query_navegacao(
+            pico_id=pico_selecionado.id if pico_selecionado else None,
+            modalidade=modalidade_ativa,
+            janela=janela_ativa,
+        ),
+        "seo_title": seo_title,
+        "seo_description": seo_description,
+        "canonical_url": canonical_url,
+    }
+
+
 @never_cache
 def logout_view(request):
     if request.method == "POST":
@@ -293,50 +371,33 @@ def historico_checkins(request):
 
 @never_cache
 def previsao_view(request):
-    picos, _, modalidade_padrao = _resolver_pico_e_modalidade(request)
+    picos = list(Pico.objects.select_related("cidade", "cidade__estado").order_by("nome"))
     pico_get_raw = (request.GET.get("pico") or "").strip()
+
     if pico_get_raw:
-        pico_selecionado = next((p for p in picos if str(p.id) == pico_get_raw), None)
-    else:
-        pico_selecionado = None
-
-    modalidade_get_raw = (request.GET.get("modalidade") or "").strip()
-    modalidade_ativa = (
-        modalidade_get_raw
-        if modalidade_get_raw
-        else (modalidade_padrao if pico_selecionado else "")
-    )
-
-    janela_ativa = _resolver_janela(request)
-    pacote = (
-        obter_pacote_previsao(pico_selecionado, modalidade_ativa)
-        if (pico_selecionado and modalidade_ativa)
-        else None
-    )
-
-    checkins_recentes = (
-        list(
-            CheckIn.objects.filter(pico=pico_selecionado)
-            .select_related("usuario", "usuario__perfil")
-            .order_by("-criado_em")[:4]
+        pico_alvo = next((p for p in picos if str(p.id) == pico_get_raw), None)
+        if pico_alvo is None:
+            pico_alvo = get_object_or_404(Pico, pk=pico_get_raw)
+        if not pico_alvo.slug:
+            pico_alvo.save()
+        query = _montar_query_filtros(
+            modalidade=(request.GET.get("modalidade") or "").strip(),
+            janela=(request.GET.get("janela") or "").strip().lower(),
         )
-        if pico_selecionado
-        else []
-    )
+        destino = reverse("monitor:pico_detalhe", kwargs={"slug": pico_alvo.slug})
+        return redirect(f"{destino}?{query}" if query else destino, permanent=True)
 
-    contexto = {
-        "picos": picos,
-        "pacote": pacote,
-        "pico_selecionado": pico_selecionado,
-        "modalidade_ativa": modalidade_ativa,
-        "janela_ativa": janela_ativa,
-        "checkins_recentes": checkins_recentes,
-        "query_nav": _montar_query_navegacao(
-            pico_id=pico_selecionado.id if pico_selecionado else None,
-            modalidade=modalidade_ativa,
-            janela=janela_ativa,
-        ),
-    }
+    contexto = _montar_contexto_previsao(request, pico_selecionado=None, picos=picos)
+    return render(request, "monitor/previsao.html", contexto)
+
+
+@never_cache
+def pico_detalhe(request, slug: str):
+    pico = get_object_or_404(
+        Pico.objects.select_related("cidade", "cidade__estado"),
+        slug=slug,
+    )
+    contexto = _montar_contexto_previsao(request, pico_selecionado=pico)
     return render(request, "monitor/previsao.html", contexto)
 
 

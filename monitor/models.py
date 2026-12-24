@@ -7,7 +7,9 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.text import slugify
 
 
 def _caminho_avatar_perfil(instance, filename: str) -> str:
@@ -92,6 +94,7 @@ class Pico(models.Model):
 
     cidade = models.ForeignKey(Cidade, on_delete=models.CASCADE, related_name="picos")
     nome = models.CharField(max_length=120)
+    slug = models.SlugField(max_length=160, unique=True, null=True, blank=True, db_index=True)
     ambiente = models.CharField(max_length=10, choices=AMBIENTE_CHOICES, default="MAR")
     latitude = models.DecimalField(max_digits=9, decimal_places=6)
     longitude = models.DecimalField(max_digits=9, decimal_places=6)
@@ -112,6 +115,20 @@ class Pico(models.Model):
 
     class Meta:
         ordering = ["nome"]
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base_slug = slugify(self.nome) or "pico"
+            slug = base_slug
+            contador = 2
+            while Pico.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base_slug}-{contador}"
+                contador += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse("monitor:pico_detalhe", kwargs={"slug": self.slug})
 
     def resumo_avaliacao(self):
         agregado = self.checkins.aggregate(

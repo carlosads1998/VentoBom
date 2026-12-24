@@ -1,10 +1,17 @@
-{% load static l10n %}
+﻿{% load static l10n %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{% if pacote %}{{ pacote.pico.nome }} — SwellNow{% else %}SwellNow{% endif %}</title>
+<title>{{ seo_title|default:"SwellNow — Previsão de Vento, Swell e Maré" }}</title>
+<meta name="description" content="{{ seo_description|default:'Previsão oceânica e de vento para kitesurf e surfe no Ceará e no Brasil.' }}">
+<link rel="canonical" href="{{ canonical_url|default:'https://swellnow.com.br/' }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SwellNow">
+<meta property="og:title" content="{{ seo_title|default:'SwellNow — Previsão de Vento, Swell e Maré' }}">
+<meta property="og:description" content="{{ seo_description|default:'Previsão oceânica e de vento para kitesurf e surfe no Ceará e no Brasil.' }}">
+<meta property="og:url" content="{{ canonical_url|default:'https://swellnow.com.br/' }}">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
 :root {
@@ -871,7 +878,6 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   .bottom-nav { display: none; }
 }
 
-/* Menu dropdown de perfil (avatar + seta) */
 .user-menu {
   position: relative;
   display: inline-flex;
@@ -1350,10 +1356,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
             <div class="brand-name">SwellNow</div>
             <div class="brand-tag">
               {% if pacote and pacote.pico %}
-                <span>
-                  {{ pacote.pico.nome }} • {{ pacote.pico.get_ambiente_display }}
-                  {% if pacote.pico.cidade %}({{ pacote.pico.cidade.nome }}, {{ pacote.pico.cidade.estado.sigla }}){% endif %}
-                </span>
+                <h1>{{ pacote.pico.nome }} • {{ pacote.pico.get_ambiente_display }} {% if pacote.pico.cidade %}({{ pacote.pico.cidade.nome }}, {{ pacote.pico.cidade.estado.sigla }}){% endif %}</h1>
               {% else %}
                 <span>Selecione estado, cidade e pico</span>
               {% endif %}
@@ -1375,6 +1378,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
                   class="btn-fav-header"
                   data-fav-topbar="1"
                   data-fav-id="{{ pacote.pico.id }}"
+                  data-fav-slug="{{ pacote.pico.slug|default:'' }}"
                   data-fav-nome="{{ pacote.pico.nome|escapejs }}"
                   data-fav-amb="{{ pacote.pico.get_ambiente_display|escapejs }}"
                   data-fav-cidade="{% if pacote.pico.cidade %}{{ pacote.pico.cidade.nome }}{% if pacote.pico.cidade.estado %}, {{ pacote.pico.cidade.estado.sigla }}{% endif %}{% endif %}"
@@ -1442,6 +1446,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
                   class="btn-fav-header"
                   id="btn-fav-header"
                   data-fav-id="{{ pacote.pico.id }}"
+                  data-fav-slug="{{ pacote.pico.slug|default:'' }}"
                   data-fav-nome="{{ pacote.pico.nome|escapejs }}"
                   data-fav-amb="{{ pacote.pico.get_ambiente_display|escapejs }}"
                   data-fav-cidade="{% if pacote.pico.cidade %}{{ pacote.pico.cidade.nome }}{% if pacote.pico.cidade.estado %}, {{ pacote.pico.cidade.estado.sigla }}{% endif %}{% endif %}"
@@ -1460,7 +1465,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
           <select id="mob-sel-pico">
             <option value="">Selecione o pico</option>
             {% for p in picos %}
-              <option value="{{ p.id }}" data-estado="{% if p.cidade and p.cidade.estado %}{{ p.cidade.estado.sigla }}{% endif %}" data-cidade="{% if p.cidade %}{{ p.cidade.id }}{% endif %}" data-cidade-nome="{% if p.cidade %}{{ p.cidade.nome }}{% endif %}" {% if pacote and pacote.pico and p.id == pacote.pico.id %}selected{% endif %}>{{ p.nome }} ({{ p.get_ambiente_display }})</option>
+              <option value="{{ p.id }}" data-slug="{{ p.slug|default:'' }}" data-estado="{% if p.cidade and p.cidade.estado %}{{ p.cidade.estado.sigla }}{% endif %}" data-cidade="{% if p.cidade %}{{ p.cidade.id }}{% endif %}" data-cidade-nome="{% if p.cidade %}{{ p.cidade.nome }}{% endif %}" {% if pacote and pacote.pico and p.id == pacote.pico.id %}selected{% endif %}>{{ p.nome }} ({{ p.get_ambiente_display }})</option>
             {% endfor %}
           </select>
           <div class="mob-pico-estrelas-lista" id="mob-pico-estrelas-lista"></div>
@@ -1490,10 +1495,11 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
           <select id="filtro-cidade" aria-label="Cidade">
             <option value="">Selecione a cidade</option>
           </select>
-          <select name="pico" id="filtro-pico" aria-label="Pico" onchange="this.form.submit();">
+          <select name="pico" id="filtro-pico" aria-label="Pico">
             <option value="" {% if not pacote or not pacote.pico %}selected{% endif %}>Selecione o pico</option>
             {% for p in picos %}
               <option value="{{ p.id }}"
+                data-slug="{{ p.slug|default:'' }}"
                 data-estado="{% if p.cidade and p.cidade.estado %}{{ p.cidade.estado.sigla }}{% endif %}"
                 data-cidade="{% if p.cidade %}{{ p.cidade.id }}{% endif %}"
                 data-cidade-nome="{% if p.cidade %}{{ p.cidade.nome }}{% endif %}"
@@ -1537,7 +1543,9 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
           {% for p in picos %}
             <div class="pico-item {% if pacote and pacote.pico and p.id == pacote.pico.id %}ativo{% endif %}"
                  data-ambiente="{{ p.ambiente }}">
-              <a href="?pico={{ p.id }}{% if modalidade_ativa %}&modalidade={{ modalidade_ativa }}{% endif %}&janela={{ janela_ativa|default:'24h' }}"
+              <a href="{% if p.slug %}{% url 'monitor:pico_detalhe' slug=p.slug %}{% else %}{% url 'monitor:previsao' %}?pico={{ p.id }}{% endif %}{% if modalidade_ativa %}?modalidade={{ modalidade_ativa }}&janela={{ janela_ativa|default:'24h' }}{% else %}?janela={{ janela_ativa|default:'24h' }}{% endif %}"
+                 data-pico-id="{{ p.id }}"
+                 data-pico-slug="{{ p.slug|default:'' }}"
                  class="pico-link">
                 <div>{{ p.nome }}</div>
                 <div class="pico-sub">{% if p.cidade %}{{ p.cidade.nome }}{% if p.cidade.estado %}, {{ p.cidade.estado.sigla }}{% endif %}{% endif %}</div>
@@ -1546,6 +1554,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
               <button type="button"
                       class="btn-fav-pico"
                       data-fav-id="{{ p.id }}"
+                      data-fav-slug="{{ p.slug|default:'' }}"
                       data-fav-nome="{{ p.nome|escapejs }}"
                       data-fav-amb="{{ p.get_ambiente_display|escapejs }}"
                       data-fav-cidade="{% if p.cidade %}{{ p.cidade.nome }}{% if p.cidade.estado %}, {{ p.cidade.estado.sigla }}{% endif %}{% endif %}"
@@ -1911,6 +1920,17 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 (function() {
+  function montarUrlPico(picoId, slug, modalidade, janela) {
+    const base = slug ? `/pico/${encodeURIComponent(slug)}/` : "/";
+    const params = new URLSearchParams();
+    if (!slug && picoId) params.set("pico", String(picoId));
+    if (modalidade) params.set("modalidade", modalidade);
+    if (janela) params.set("janela", janela);
+    const qs = params.toString();
+    return qs ? `${base}?${qs}` : base;
+  }
+  window.swellnowMontarUrlPico = montarUrlPico;
+
   function normalizarMare(valor) {
     const txt = String(valor || "").trim();
     if (!txt) return "Sem tendência";
@@ -2072,12 +2092,16 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
   if (listaPicos) {
     listaPicos.querySelectorAll(".pico-link").forEach(link => {
-      link.addEventListener("click", () => {
+      link.addEventListener("click", (e) => {
+        const slug = link.dataset.picoSlug || "";
+        const picoId = link.dataset.picoId || "";
         const hiddenJanela = document.getElementById("input-janela-hidden");
         const janelaAtiva = (hiddenJanela && hiddenJanela.value) || "24h";
-        const url = new URL(link.href, window.location.origin);
-        url.searchParams.set("janela", janelaAtiva);
-        link.href = url.pathname + url.search;
+        const modAtual = selModalidade ? selModalidade.value : "";
+        if (slug) {
+          e.preventDefault();
+          window.location.href = montarUrlPico(picoId, slug, modAtual, janelaAtiva);
+        }
       });
     });
   }
@@ -2094,7 +2118,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   }
 
   function salvarPicoRecente(pico) {
-    if (!pico || !pico.id) return;
+    if (!pico || (!pico.id && !pico.slug)) return;
     const lista = carregarRecentes().filter(item => String(item.id) !== String(pico.id));
     lista.unshift(pico);
     try { localStorage.setItem(STORAGE_KEY_RECENTES, JSON.stringify(lista.slice(0, MAX_RECENTES))); } catch (e) {}
@@ -2118,9 +2142,8 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     }
 
     const html = recentes.map(item => {
-      const params = new URLSearchParams({ pico: item.id, janela: janelaAtiva });
-      if (modAtual || item.modalidade) params.set("modalidade", modAtual || item.modalidade);
-      return `<a href="?${params.toString()}" class="recente-chip">${item.nome}</a>`;
+      const href = montarUrlPico(item.id, item.slug, modAtual || item.modalidade, janelaAtiva);
+      return `<a href="${href}" class="recente-chip">${item.nome}</a>`;
     }).join("");
 
     if (wrap && box) {
@@ -2137,9 +2160,9 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   if (picoAtivoItem) {
     const linkAtivo = picoAtivoItem.querySelector(".pico-link");
     if (linkAtivo) {
-      const urlAtiva = new URL(linkAtivo.href, window.location.origin);
       salvarPicoRecente({
-        id: urlAtiva.searchParams.get("pico"),
+        id: linkAtivo.dataset.picoId || "",
+        slug: linkAtivo.dataset.picoSlug || "",
         nome: (linkAtivo.querySelector("div") || {}).textContent?.trim() || "Pico",
         modalidade: selModalidade ? selModalidade.value : ""
       });
@@ -2164,7 +2187,6 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   }
   window.swellnowNormalizarUf = normalizarUf;
 
-  /* Favoritos (localStorage) */
   const FAV_KEY = "swellnow_favoritos_picos";
 
   function lerFavoritos() {
@@ -2206,6 +2228,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       ? atual.filter(item => String(item.id) !== String(pico.id))
       : [{
           id: String(pico.id),
+          slug: pico.slug || "",
           nome: pico.nome || "Pico",
           ambiente: pico.ambiente || "",
           cidade: pico.cidade || ""
@@ -2233,12 +2256,11 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
     const modAtual = selModalidade ? selModalidade.value : "";
     listaEl.innerHTML = favs.map(f => {
-      const params = new URLSearchParams({ pico: f.id, janela: "24h" });
-      if (modAtual) params.set("modalidade", modAtual);
+      const href = montarUrlPico(f.id, f.slug, modAtual, "24h");
       const sub = [f.cidade, f.ambiente].filter(Boolean).join(" • ");
       return `
         <div class="favorito-item">
-          <a href="?${params.toString()}" class="favorito-link">
+          <a href="${href}" class="favorito-link">
             <div class="favorito-nome">${f.nome}</div>
             ${sub ? `<div class="favorito-meta">${sub}</div>` : ""}
           </a>
@@ -2258,6 +2280,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       e.stopPropagation();
       toggleFavorito({
         id: btn.dataset.favId,
+        slug: btn.dataset.favSlug,
         nome: btn.dataset.favNome,
         ambiente: btn.dataset.favAmb,
         cidade: btn.dataset.favCidade
@@ -2269,6 +2292,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     btn.addEventListener("click", () => {
       toggleFavorito({
         id: btn.dataset.favId,
+        slug: btn.dataset.favSlug,
         nome: btn.dataset.favNome,
         ambiente: btn.dataset.favAmb,
         cidade: btn.dataset.favCidade
@@ -2291,6 +2315,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     .map(opt => ({
       el: opt,
       value: opt.value,
+      slug: opt.dataset.slug || "",
       estado: normalizarUf(opt.dataset.estado || ""),
       cidadeId: opt.dataset.cidade || "",
       cidadeNome: opt.dataset.cidadeNome || ""
@@ -2339,8 +2364,11 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     selPico.value = (picoAtual && visiveis.some(o => o.value === picoAtual.value)) ? picoAtual.value : "";
 
     if (autoSubmitPico && cid && visiveis.length === 1) {
-      selPico.value = visiveis[0].value;
-      selPico.form.submit();
+      const escolhido = visiveis[0];
+      const hiddenJanela = document.getElementById("input-janela-hidden");
+      const janela = (hiddenJanela && hiddenJanela.value) || "24h";
+      const mod = selModalidade ? selModalidade.value : "";
+      window.location.href = montarUrlPico(escolhido.value, escolhido.slug, mod, janela);
     }
   }
 
@@ -2354,6 +2382,18 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
   selCidade.addEventListener("change", () => {
     filtrarPicos(false);
+  });
+
+  selPico.addEventListener("change", () => {
+    const escolhido = opcoesPico.find(o => o.value === selPico.value);
+    const hiddenJanela = document.getElementById("input-janela-hidden");
+    const janela = (hiddenJanela && hiddenJanela.value) || "24h";
+    const mod = selModalidade ? selModalidade.value : "";
+    if (escolhido) {
+      window.location.href = montarUrlPico(escolhido.value, escolhido.slug, mod, janela);
+    } else {
+      window.location.href = "/";
+    }
   });
 })();
 </script>
@@ -3046,7 +3086,6 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   const selEst = document.getElementById("mob-sel-estado");
   const selCid = document.getElementById("mob-sel-cidade");
   const selPicoMob = document.getElementById("mob-sel-pico");
-  const formFiltros = document.getElementById("form-filtros");
   const selPicoForm = document.getElementById("filtro-pico");
   const triggerLabel = btnMenu ? btnMenu.querySelector("span") : null;
 
@@ -3065,6 +3104,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     .filter(o => o.value !== "")
     .map(o => ({
       value: o.value,
+      slug: o.dataset.slug || "",
       text: o.textContent.trim(),
       estado: normalizarUf(o.dataset.estado || ""),
       cidadeId: o.dataset.cidade || "",
@@ -3112,7 +3152,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       const isFav = favs.some(f => String(f.id) === String(o.value));
       const loc = o.cidadeNome ? ` • ${o.cidadeNome}` : "";
       return `
-        <div class="mob-pico-estrela-row" data-pico-id="${o.value}">
+        <div class="mob-pico-estrela-row" data-pico-id="${o.value}" data-pico-slug="${o.slug}">
           <span class="mob-pico-estrela-nome" title="${o.text}">${o.text}${loc}</span>
           <button type="button" class="mob-pico-estrela-btn ${isFav ? "ativo" : ""}" data-fav-id="${o.value}" aria-label="Favoritar ${o.text}">${isFav ? "★" : "☆"}</button>
         </div>
@@ -3128,7 +3168,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
         const existe = atual.some(x => String(x.id) === id);
         const prox = existe
           ? atual.filter(x => String(x.id) !== id)
-          : [{ id, nome: info ? info.text : "Pico", ambiente: "", cidade: info ? info.cidadeNome : "" }, ...atual];
+          : [{ id, slug: info ? info.slug : "", nome: info ? info.text : "Pico", ambiente: "", cidade: info ? info.cidadeNome : "" }, ...atual];
         salvarFavsMob(prox);
         renderEstrelasMob();
         if (typeof window.swellnowSincronizarFavoritos === "function") {
@@ -3152,33 +3192,28 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     const url = new URL(window.location.href);
     const hiddenJanela = document.getElementById("input-janela-hidden");
     const janela = (hiddenJanela && hiddenJanela.value) || url.searchParams.get("janela") || "24h";
-    const modSelectVal = (typeof window.swellnowGetModalidade === "function" ? window.swellnowGetModalidade() : "");
-    const mod = modSelectVal || "";
+    const mod = (typeof window.swellnowGetModalidade === "function" ? window.swellnowGetModalidade() : "") || "";
 
-    if (picoId) {
+    if (!picoId) {
+      window.location.href = "/";
+      return;
+    }
+
+    const info = opts.find(o => String(o.value) === String(picoId));
+    if (triggerLabel) {
+      triggerLabel.textContent = info
+        ? `${info.text.replace(/\s*\([^)]*\)\s*$/, "")}${info.cidadeNome ? `, ${info.cidadeNome}` : ""}${info.estado ? ` • ${info.estado}` : ""}`
+        : "Selecionar pico";
+    }
+
+    if (typeof window.swellnowMontarUrlPico === "function") {
+      window.location.href = window.swellnowMontarUrlPico(picoId, info ? info.slug : "", mod, janela);
+    } else {
       url.searchParams.set("pico", picoId);
       url.searchParams.set("janela", janela);
-      if (mod) {
-        url.searchParams.set("modalidade", mod);
-      } else {
-        url.searchParams.delete("modalidade");
-      }
-    } else {
-      url.searchParams.delete("pico");
+      if (mod) url.searchParams.set("modalidade", mod);
+      window.location.href = url.pathname + url.search;
     }
-
-    if (triggerLabel) {
-      if (picoId) {
-        const info = opts.find(o => String(o.value) === String(picoId));
-        triggerLabel.textContent = info
-          ? `${info.text.replace(/\s*\([^)]*\)\s*$/, "")}${info.cidadeNome ? `, ${info.cidadeNome}` : ""}${info.estado ? ` • ${info.estado}` : ""}`
-          : "Selecionar pico";
-      } else {
-        triggerLabel.textContent = "Selecionar pico";
-      }
-    }
-
-    window.location.href = url.pathname + url.search;
   }
 
   function repopular(manterPico) {

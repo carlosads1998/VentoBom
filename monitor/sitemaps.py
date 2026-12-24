@@ -4,22 +4,29 @@ from .models import Pico
 
 
 class StaticViewSitemap(Sitemap):
-    priority = 0.8
     changefreq = "daily"
+    priority = 0.8
+    protocol = "https"
 
     def items(self):
-        return ["monitor:previsao", "monitor:rankings", "monitor:mural", "monitor:feed"]
+        return [
+            "monitor:previsao",
+            "monitor:rankings",
+            "monitor:mural",
+            "monitor:feed",
+        ]
 
     def location(self, item):
         return reverse(item)
 
 
 class PicoSitemap(Sitemap):
-    priority = 0.9
     changefreq = "hourly"
+    priority = 0.9
+    protocol = "https"
 
     def items(self):
-        return Pico.objects.all().order_by("id")
+        return Pico.objects.exclude(slug__isnull=True).exclude(slug="").order_by("id")
 
     def location(self, obj):
-        return f"{reverse('monitor:previsao')}?pico={obj.id}"
+        return obj.get_absolute_url()

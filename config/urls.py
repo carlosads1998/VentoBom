@@ -3,8 +3,7 @@ from django.contrib.sitemaps.views import sitemap
 from django.http import HttpResponse
 from django.urls import include, path
 
-# vamos criar este arquivo no passo 2
-from monitor.sitemaps import StaticViewSitemap, PicoSitemap
+from monitor.sitemaps import PicoSitemap, StaticViewSitemap
 
 sitemaps = {
     "static": StaticViewSitemap,
@@ -24,7 +23,7 @@ def robots_txt(request):
         "User-agent: *",
         "Allow: /",
         "Disallow: /admin/",
-        f"Sitemap: {request.scheme}://{request.get_host()}/sitemap.xml",
+        "Sitemap: https://swellnow.com.br/sitemap.xml",
     ]
     return HttpResponse("\n".join(lines), content_type="text/plain")
 
