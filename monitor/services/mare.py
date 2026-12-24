@@ -18,6 +18,13 @@ PERIODO_M2_HORAS = 12.4206
 TOLERANCIA_EXTREMO_MINUTOS = 12
 # Fator multiplicador opcional de amplitude por nome de pico (ex.: {"cumbuco": 1.0})
 FATOR_AMPLITUDE_MARE_POR_PICO: dict[str, float] = {}
+# Margem base para buscar extremos ao redor do instante deslocado
+MARGEM_EXTREMOS_HORAS = 24
+# Limite simples de entradas em memória para evitar crescimento indefinido em lotes longos
+_MAX_CACHE_EXTREMOS = 512
+
+# Cache local por (porto_id, defasagem_minutos, tz_nome, bloco_utc_12h)
+_CACHE_EXTREMOS: dict[tuple[int, int, str, str], list[tuple[datetime, float]]] = {}
 
 
 @dataclass(frozen=True)
@@ -25,6 +32,11 @@ class LeituraMare:
     altura_m: Decimal
     tendencia: TendenciaMare
     fonte: str  # "CHM_COSSENO" ou "HARMONICO_M2"
+
+
+def limpar_cache_mare() -> None:
+    """Limpa o cache local de extremos de maré (útil entre rodadas longas ou testes)."""
+    _CACHE_EXTREMOS.clear()
 
 
 def _arredondar_2(valor: float | Decimal) -> Decimal:
@@ -37,6 +49,16 @@ def _garantir_aware(dt: datetime, tz) -> datetime:
     if timezone.is_naive(dt):
         return timezone.make_aware(dt, tz)
     return dt.astimezone(tz)
+
+
+def _resolver_timezone_chave(tz) -> str:
+    chave = getattr(tz, "key", None)
+    if isinstance(chave, str) and chave.strip():
+        return chave.strip()
+    zone = getattr(tz, "zone", None)
+    if isinstance(zone, str) and zone.strip():
+        return zone.strip()
+    return str(tz)
 
 
 def _fator_amplitude_pico(pico: Pico) -> float:
@@ -147,6 +169,46 @@ def _calcular_fallback_harmonico(
     )
 
 
+def _obter_extremos_deslocados(
+    porto_id: int,
+    defasagem_minutos: int,
+    dt_local: datetime,
+    tz,
+) -> list[tuple[datetime, float]]:
+    deslocamento = timedelta(minutes=defasagem_minutos)
+    dt_utc = dt_local.astimezone(dt_timezone.utc)
+    bloco_12h = f"{dt_utc:%Y-%m-%d}-{dt_utc.hour // 12}"
+    chave = (porto_id, defasagem_minutos, _resolver_timezone_chave(tz), bloco_12h)
+
+    if chave in _CACHE_EXTREMOS:
+        return _CACHE_EXTREMOS[chave]
+
+    # Compensamos a defasagem do pico e ampliamos a margem para não cortar extremos nas bordas
+    dt_porto = dt_local - deslocamento
+    margem = timedelta(hours=MARGEM_EXTREMOS_HORAS) + abs(deslocamento)
+    janela_inicio = dt_porto - margem
+    janela_fim = dt_porto + margem
+
+    extremos_raw = ExtremoMare.objects.filter(
+        porto_id=porto_id,
+        data_hora__gte=janela_inicio,
+        data_hora__lte=janela_fim,
+    ).order_by("data_hora")
+
+    # Deduplica por timestamp deslocado e garante ordenação cronológica
+    extremos_por_instante: dict[datetime, float] = {}
+    for ext in extremos_raw:
+        ext_local = _garantir_aware(ext.data_hora, tz) + deslocamento
+        extremos_por_instante[ext_local] = float(ext.altura_metros)
+
+    ordenados = sorted(extremos_por_instante.items(), key=lambda item: item[0])
+
+    if len(_CACHE_EXTREMOS) >= _MAX_CACHE_EXTREMOS:
+        _CACHE_EXTREMOS.clear()
+    _CACHE_EXTREMOS[chave] = ordenados
+    return ordenados
+
+
 def calcular_mare_para_pico(pico: Pico, data_hora: datetime) -> LeituraMare | None:
     """
     Calcula altura e tendência da maré para um pico em `data_hora`.
@@ -160,26 +222,12 @@ def calcular_mare_para_pico(pico: Pico, data_hora: datetime) -> LeituraMare | No
     fator_amplitude = _fator_amplitude_pico(pico)
 
     if pico.porto_referencia_id:
-        deslocamento = timedelta(minutes=pico.defasagem_minutos or 0)
-        # Compensamos a defasagem do pico e ampliamos a margem para não cortar extremos nas bordas
-        dt_porto = dt_local - deslocamento
-        margem = timedelta(hours=18) + abs(deslocamento)
-        janela_inicio = dt_porto - margem
-        janela_fim = dt_porto + margem
-
-        extremos_raw = ExtremoMare.objects.filter(
+        extremos_ordenados = _obter_extremos_deslocados(
             porto_id=pico.porto_referencia_id,
-            data_hora__gte=janela_inicio,
-            data_hora__lte=janela_fim,
-        ).order_by("data_hora")
-
-        # Deduplica por timestamp deslocado e garante ordenação cronológica
-        extremos_por_instante: dict[datetime, float] = {}
-        for ext in extremos_raw:
-            ext_local = _garantir_aware(ext.data_hora, tz) + deslocamento
-            extremos_por_instante[ext_local] = float(ext.altura_metros)
-
-        extremos_ordenados = sorted(extremos_por_instante.items(), key=lambda item: item[0])
+            defasagem_minutos=int(pico.defasagem_minutos or 0),
+            dt_local=dt_local,
+            tz=tz,
+        )
 
         ext_anterior = None
         ext_proximo = None

@@ -8,6 +8,7 @@ import time
 from typing import Any
 
 from django.core.cache import cache
+from django.db import transaction
 from django.utils import timezone
 import requests
 from requests.adapters import HTTPAdapter
@@ -44,9 +45,9 @@ HOURLY_MARINE_VARS = ",".join([
     "sea_surface_temperature",
 ])
 
-INTERVALO_ENTRE_REQUISICOES_S = 2.0
+INTERVALO_ENTRE_REQUISICOES_S = 0.75
 REQUEST_TIMEOUT: tuple[float, float] = (10.0, 35.0)
-CACHE_TTL_SEGUNDOS = 1800
+CACHE_TTL_SEGUNDOS = 3600
 FATOR_ALTURA_SURF_POR_PICO: dict[str, float] = {}
 
 # Calibração suave para aproximar o GFS do Windguru (WG) em lagoas
@@ -348,12 +349,18 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3, usar_cache: bool = True) 
         marine_data = _buscar_json_com_retry(MARINE_URL, marine_params, usar_cache=usar_cache)
         m_hourly = marine_data.get("hourly", {})
 
+    if not tempos:
+        return 0
+
     modalidades_ativas = MODALIDADES_MAR if pico.ambiente == "MAR" else MODALIDADES_LAGOA
     fator_surf = _fator_surf_pico(pico)
     fator_vento = FATOR_VENTO_POR_AMBIENTE.get(pico.ambiente, 1.0)
-    total_atualizados = 0
     fontes_mare_vistas: set[str] = set()
     rajadas_ausentes = 0
+
+    horarios_locais: list[datetime] = []
+    previsoes_objs: list[PrevisaoHoraria] = []
+    scores_pendentes: list[tuple[datetime, str, int, str]] = []
 
     for idx, iso_hora in enumerate(tempos):
         dt_naive = datetime.fromisoformat(iso_hora)
@@ -362,6 +369,7 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3, usar_cache: bool = True) 
             if timezone.is_naive(dt_naive)
             else dt_naive.astimezone(tz)
         )
+        horarios_locais.append(dt_local)
 
         vento_med = _mediana_ou_none(
             [_extrair_serie_modelo(w_hourly, "wind_speed_10m", m, idx) for m in MODELOS_VENTO]
@@ -427,32 +435,28 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3, usar_cache: bool = True) 
             onda_s_dec = None
             temp_agua_dec = None
 
-        previsao, _ = PrevisaoHoraria.objects.update_or_create(
-            pico=pico,
-            data_hora=dt_local,
-            defaults={
-                "temperatura_ar": _dec(temp_med, "0.1"),
-                "vento_velocidade_knots": vento_dec,
-                "vento_rajada_knots": rajada_dec,
-                "vento_direcao_graus": vento_dir,
-                "direcao_vento_relativa": dir_relativa,
-                "precipitacao_mm": _dec(chuva_med if chuva_med is not None else 0.0, "0.01") or Decimal("0.00"),
-                "cobertura_nuvens_pct": _int_ou_none(nuvens_med) or 0,
-                "indice_uv": _dec(uv_med if uv_med is not None else 0.0, "0.1") or Decimal("0.0"),
-                "swell_altura_m": swell_m_dec,
-                "swell_periodo_s": swell_s_dec,
-                "swell_direcao_graus": swell_dir_val,
-                "onda_total_altura_m": onda_m_dec,
-                "onda_total_periodo_s": onda_s_dec,
-                "temperatura_agua": temp_agua_dec,
-                "mare_altura_m": mare_altura,
-                "mare_tendencia": mare_tend,
-            },
+        previsoes_objs.append(
+            PrevisaoHoraria(
+                pico=pico,
+                data_hora=dt_local,
+                temperatura_ar=_dec(temp_med, "0.1"),
+                vento_velocidade_knots=vento_dec,
+                vento_rajada_knots=rajada_dec,
+                vento_direcao_graus=vento_dir,
+                direcao_vento_relativa=dir_relativa,
+                precipitacao_mm=_dec(chuva_med if chuva_med is not None else 0.0, "0.01") or Decimal("0.00"),
+                cobertura_nuvens_pct=_int_ou_none(nuvens_med) or 0,
+                indice_uv=_dec(uv_med if uv_med is not None else 0.0, "0.1") or Decimal("0.0"),
+                swell_altura_m=swell_m_dec,
+                swell_periodo_s=swell_s_dec,
+                swell_direcao_graus=swell_dir_val,
+                onda_total_altura_m=onda_m_dec,
+                onda_total_periodo_s=onda_s_dec,
+                temperatura_agua=temp_agua_dec,
+                mare_altura_m=mare_altura,
+                mare_tendencia=mare_tend,
+            )
         )
-
-        ScoreModalidadeHorario.objects.filter(previsao=previsao).exclude(
-            modalidade__in=modalidades_ativas
-        ).delete()
 
         swell_float = float(swell_m_dec) if swell_m_dec is not None else None
         swell_s_float = float(swell_s_dec) if swell_s_dec is not None else None
@@ -473,16 +477,70 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3, usar_cache: bool = True) 
                 mare_tendencia=mare_tend,
                 fator_surf=fator_surf,
             )
-            ScoreModalidadeHorario.objects.update_or_create(
-                previsao=previsao,
-                modalidade=mod,
-                defaults={
-                    "score_numerico": score_num,
-                    "classificacao": classe,
-                },
+            scores_pendentes.append((dt_local, mod, score_num, classe))
+
+    campos_previsao = [
+        "temperatura_ar",
+        "vento_velocidade_knots",
+        "vento_rajada_knots",
+        "vento_direcao_graus",
+        "direcao_vento_relativa",
+        "precipitacao_mm",
+        "cobertura_nuvens_pct",
+        "indice_uv",
+        "swell_altura_m",
+        "swell_periodo_s",
+        "swell_direcao_graus",
+        "onda_total_altura_m",
+        "onda_total_periodo_s",
+        "temperatura_agua",
+        "mare_altura_m",
+        "mare_tendencia",
+    ]
+
+    with transaction.atomic():
+        PrevisaoHoraria.objects.bulk_create(
+            previsoes_objs,
+            update_conflicts=True,
+            unique_fields=["pico", "data_hora"],
+            update_fields=campos_previsao,
+        )
+
+        previsoes_map = {
+            p.data_hora: p.id
+            for p in PrevisaoHoraria.objects.filter(
+                pico=pico,
+                data_hora__in=horarios_locais,
+            ).only("id", "data_hora")
+        }
+
+        prev_ids = list(previsoes_map.values())
+        if prev_ids:
+            ScoreModalidadeHorario.objects.filter(previsao_id__in=prev_ids).exclude(
+                modalidade__in=modalidades_ativas
+            ).delete()
+
+        scores_objs: list[ScoreModalidadeHorario] = []
+        for dt_local, mod, score_num, classe in scores_pendentes:
+            prev_id = previsoes_map.get(dt_local)
+            if prev_id is None:
+                continue
+            scores_objs.append(
+                ScoreModalidadeHorario(
+                    previsao_id=prev_id,
+                    modalidade=mod,
+                    score_numerico=score_num,
+                    classificacao=classe,
+                )
             )
 
-        total_atualizados += 1
+        if scores_objs:
+            ScoreModalidadeHorario.objects.bulk_create(
+                scores_objs,
+                update_conflicts=True,
+                unique_fields=["previsao", "modalidade"],
+                update_fields=["score_numerico", "classificacao"],
+            )
 
     if rajadas_ausentes:
         logger.warning(
@@ -502,4 +560,4 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3, usar_cache: bool = True) 
             ", ".join(sorted(fontes_mare_vistas)),
         )
 
-    return total_atualizados
+    return len(previsoes_objs)

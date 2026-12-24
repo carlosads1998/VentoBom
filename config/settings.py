@@ -27,6 +27,23 @@ def _split_csv_env(var_name):
     return [item.strip() for item in raw.split(',') if item.strip()]
 
 
+def _env_bool(var_name, default=False):
+    raw = os.getenv(var_name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def _env_int(var_name, default):
+    raw = os.getenv(var_name, '').strip()
+    if not raw:
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        return default
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
@@ -37,7 +54,7 @@ SECRET_KEY = os.getenv(
 )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv('DEBUG', 'True').lower() in ('1', 'true', 'yes')
+DEBUG = _env_bool('DEBUG', True)
 
 ALLOWED_HOSTS = _split_csv_env('ALLOWED_HOSTS')
 if not ALLOWED_HOSTS:
@@ -69,9 +86,7 @@ USE_X_FORWARDED_HOST = True
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_SSL_REDIRECT = (
-        os.getenv('SECURE_SSL_REDIRECT', 'True').lower() in ('1', 'true', 'yes')
-    )
+    SECURE_SSL_REDIRECT = _env_bool('SECURE_SSL_REDIRECT', True)
 
 
 # Application definition
@@ -132,6 +147,8 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 _database_url = os.getenv('DATABASE_URL', '').strip()
+_conn_max_age = _env_int('CONN_MAX_AGE', 60)
+
 if _database_url:
     # Remove channel_binding caso cause incompatibilidade em algum driver/libpq
     parsed = urlparse(_database_url)
@@ -144,7 +161,7 @@ if _database_url:
     DATABASES = {
         'default': dj_database_url.parse(
             _database_url_limpa,
-            conn_max_age=60,
+            conn_max_age=_conn_max_age,
             ssl_require=True,
         )
     }
@@ -155,6 +172,18 @@ else:
             'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
+
+
+# Cache
+# https://docs.djangoproject.com/en/6.1/ref/settings/#caches
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'swellnow-cache',
+        'TIMEOUT': 3600,
+    }
+}
 
 
 # Authentication (Django + django-allauth Google)
@@ -243,9 +272,32 @@ STORAGES = {
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+
+# Logging
+# https://docs.djangoproject.com/en/6.1/topics/logging/
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'padrao': {
+            'format': '%(asctime)s [%(levelname)s] %(name)s: %(message)s',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'padrao',
+        },
+    },
+    'loggers': {
+        'monitor.services.previsao': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
     },
 }
 

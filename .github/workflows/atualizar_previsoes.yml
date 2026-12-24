@@ -19,7 +19,11 @@ on:
         required: false
         default: ""
       sem_cache:
-        description: "Forcar coleta sem cache (true/false)"
+        description: "Forcar coleta sem cache HTTP (true/false)"
+        required: false
+        default: "false"
+      forcar:
+        description: "Ignorar --pular-completos e reprocessar (true/false)"
         required: false
         default: "false"
 
@@ -35,13 +39,16 @@ jobs:
       fail-fast: false
       matrix:
         lote:
-          - { offset: 0, limite: 12 }
-          - { offset: 12, limite: 12 }
-          - { offset: 24, limite: 12 }
-          - { offset: 36, limite: 12 }
-          - { offset: 48, limite: 12 }
-          - { offset: 60, limite: 12 }
-      max-parallel: 3
+          - { offset: 0, limite: 8 }
+          - { offset: 8, limite: 8 }
+          - { offset: 16, limite: 8 }
+          - { offset: 24, limite: 8 }
+          - { offset: 32, limite: 8 }
+          - { offset: 40, limite: 8 }
+          - { offset: 48, limite: 8 }
+          - { offset: 56, limite: 8 }
+          - { offset: 64, limite: 8 }
+      max-parallel: 2
 
     steps:
       - name: Checkout do codigo
@@ -62,6 +69,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           SECRET_KEY: ${{ secrets.SECRET_KEY }}
           DEBUG: "False"
+          CONN_MAX_AGE: "0"
           PYTHONUNBUFFERED: "1"
         run: |
           if [ "${{ matrix.lote.offset }}" -eq 0 ]; then
@@ -72,10 +80,14 @@ jobs:
           AMBIENTE="${{ inputs.ambiente || '' }}"
           PICO_ID="${{ inputs.pico_id || '' }}"
           SEM_CACHE="${{ inputs.sem_cache || 'false' }}"
+          FORCAR="${{ inputs.forcar || 'false' }}"
 
           EXTRA_FLAGS="--pular-completos"
+          if [ "$FORCAR" = "true" ]; then
+            EXTRA_FLAGS="--pular-completos --forcar"
+          fi
           if [ "$SEM_CACHE" = "true" ]; then
-            EXTRA_FLAGS="--sem-cache"
+            EXTRA_FLAGS="$EXTRA_FLAGS --sem-cache"
           fi
 
           BASE_CMD="python manage.py atualizar_previsoes --dias $DIAS --pausa 1.0 --tentativas 2 --max-falhas-seguidas 0 $EXTRA_FLAGS"
