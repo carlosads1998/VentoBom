@@ -1,4 +1,4 @@
-﻿{% load static l10n %}
+{% load static l10n %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -1089,6 +1089,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em;
   color: var(--muted); font-weight: 700; margin-bottom: 4px;
 }
+.mob-pico-estrelas-lista:empty { display: none; }
 .mob-pico-estrelas-lista {
   display: flex;
   flex-direction: column;
@@ -3101,6 +3102,10 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     const uf = selEst.value;
     const cid = selCid.value;
     const favs = lerFavsMob();
+    if (!uf && !cid) {
+      estrelasListaEl.innerHTML = "";
+      return;
+    }
     const filtrados = opts.filter(o => (!uf || o.estado === uf) && (!cid || o.cidadeId === cid));
 
     estrelasListaEl.innerHTML = filtrados.map(o => {

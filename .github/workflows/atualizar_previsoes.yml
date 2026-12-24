@@ -73,7 +73,7 @@ jobs:
           PICO_ID="${{ inputs.pico_id || '' }}"
           SEM_CACHE="${{ inputs.sem_cache || 'false' }}"
 
-          EXTRA_FLAGS=""
+          EXTRA_FLAGS="--pular-completos"
           if [ "$SEM_CACHE" = "true" ]; then
             EXTRA_FLAGS="--sem-cache"
           fi

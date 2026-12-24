@@ -1,11 +1,58 @@
 from __future__ import annotations
 
+from datetime import timedelta
 import time
 
 from django.core.management.base import BaseCommand, CommandError
+from django.db import models
+from django.utils import timezone
 
 from monitor.models import Pico
 from monitor.services.previsao import OpenMeteoRateLimitError, atualizar_previsao_pico
+
+
+def _buscar_model_previsao() -> type[models.Model] | None:
+    try:
+        from monitor import models as monitor_models
+    except Exception:
+        return None
+
+    for nome in ("PrevisaoHoraria", "PrevisaoHora", "Previsao"):
+        modelo = getattr(monitor_models, nome, None)
+        if modelo is not None:
+            return modelo
+    return None
+
+
+def _cobertura_janela_horas(pico: Pico, dias: int) -> tuple[int, bool]:
+    """
+    Retorna (qtd_horas_futuras, checagem_disponivel).
+    Conta registros futuros dentro de [agora, agora + dias].
+    """
+    modelo = _buscar_model_previsao()
+    if modelo is None:
+        return 0, False
+
+    agora = timezone.now()
+    limite = agora + timedelta(days=dias)
+
+    campo_data = "data_hora"
+    nomes_campos = {f.name for f in modelo._meta.get_fields()}
+    if "data_hora" not in nomes_campos:
+        for candidato in ("timestamp", "horario", "data"):
+            if candidato in nomes_campos:
+                campo_data = candidato
+                break
+        else:
+            return 0, False
+
+    filtro = {
+        "pico": pico,
+        f"{campo_data}__gte": agora - timedelta(hours=1),
+        f"{campo_data}__lte": limite,
+    }
+    qtd = modelo.objects.filter(**filtro).count()
+    return qtd, True
 
 
 class Command(BaseCommand):
@@ -73,6 +120,18 @@ class Command(BaseCommand):
             default=False,
             help="Ignora o cache do Open-Meteo e forca nova consulta na API.",
         )
+        parser.add_argument(
+            "--pular-completos",
+            action="store_true",
+            default=False,
+            help="Pula picos que ja possuem cobertura horaria suficiente para a janela de --dias.",
+        )
+        parser.add_argument(
+            "--min-horas-cobertura",
+            type=int,
+            default=None,
+            help="Minimo de horas futuras no banco para considerar o pico completo (padrao: dias*24 - 8).",
+        )
 
     def handle(self, *args, **options) -> None:
         dias: int = options["dias"]
@@ -85,6 +144,8 @@ class Command(BaseCommand):
         offset: int = options["offset"]
         limite: int | None = options["limite"]
         usar_cache: bool = not options["sem_cache"]
+        pular_completos: bool = options["pular_completos"]
+        min_horas_cobertura: int | None = options["min_horas_cobertura"]
 
         if dias < 1:
             raise CommandError("O parametro --dias deve ser maior ou igual a 1.")
@@ -100,6 +161,14 @@ class Command(BaseCommand):
             raise CommandError("O parametro --offset deve ser maior ou igual a 0.")
         if limite is not None and limite < 1:
             raise CommandError("O parametro --limite deve ser maior ou igual a 1.")
+        if min_horas_cobertura is not None and min_horas_cobertura < 1:
+            raise CommandError("O parametro --min-horas-cobertura deve ser maior ou igual a 1.")
+
+        alvo_horas = (
+            min_horas_cobertura
+            if min_horas_cobertura is not None
+            else max(1, dias * 24 - 8)
+        )
 
         qs = Pico.objects.all().order_by("id")
         if pico_id is not None:
@@ -113,6 +182,7 @@ class Command(BaseCommand):
             return
 
         total_geral = 0
+        pulados = 0
         falhas = 0
         falhas_seguidas = 0
         pausa_atual = pausa
@@ -121,6 +191,17 @@ class Command(BaseCommand):
 
         for idx, pico in enumerate(picos):
             ultimo_indice = idx
+
+            if pular_completos and usar_cache:
+                horas_cobertas, ok_checagem = _cobertura_janela_horas(pico, dias=dias)
+                if ok_checagem and horas_cobertas >= alvo_horas:
+                    pulados += 1
+                    self.stdout.write(
+                        f"[{pico.ambiente}] {pico.nome} (ID {pico.pk}): "
+                        f"ja possui {horas_cobertas}h na janela de {dias}d (alvo {alvo_horas}h), pulando."
+                    )
+                    continue
+
             if idx > 0 and pausa_atual > 0:
                 time.sleep(pausa_atual)
 
@@ -144,7 +225,7 @@ class Command(BaseCommand):
                 except OpenMeteoRateLimitError as exc:
                     erro_final = exc
                     eh_rate_limit = True
-                    break  # Nao insiste imediatamente em 429; pula para o proximo pico
+                    break
                 except Exception as exc:
                     erro_final = exc
                     if tentativa < tentativas:
@@ -168,7 +249,6 @@ class Command(BaseCommand):
                         )
                     )
                 else:
-                    # Timeout/erro de rede nao dobra a pausa global e avanca para o proximo pico
                     pausa_atual = pausa
                     self.stderr.write(
                         self.style.ERROR(
@@ -189,12 +269,12 @@ class Command(BaseCommand):
                 break
 
         tentados = (ultimo_indice + 1) if cancelado else len(picos)
-        atualizados = max(0, tentados - falhas)
+        atualizados = max(0, tentados - falhas - pulados)
         status_extra = " [CANCELADO POR FALHAS CONSECUTIVAS]" if cancelado else ""
         self.stdout.write(
-            f"Resumo{status_extra}: {atualizados}/{len(picos)} "
-            f"picos atualizados, {total_geral} registros horarios processados, {falhas} falha(s)."
+            f"Resumo{status_extra}: {atualizados} atualizados, {pulados} pulados, "
+            f"{falhas} falha(s) (de {len(picos)} no lote), {total_geral} registros horarios processados."
         )
 
-        if falhas and falhas == tentados:
+        if falhas and falhas == (tentados - pulados):
             raise CommandError("Falha ao atualizar os picos executados na rodada.")
