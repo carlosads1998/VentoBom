@@ -1,4 +1,5 @@
 from django.contrib.sitemaps import Sitemap
+from django.db.models import Max
 from django.urls import reverse
 from .models import Pico
 
@@ -26,14 +27,15 @@ class PicoSitemap(Sitemap):
     protocol = "https"
 
     def items(self):
-        return Pico.objects.exclude(slug__isnull=True).exclude(slug="").order_by("id")
+        return (
+            Pico.objects.exclude(slug__isnull=True)
+            .exclude(slug="")
+            .annotate(ultima_previsao=Max("previsoes__data_hora"))
+            .order_by("id")
+        )
 
     def location(self, obj):
         return obj.get_absolute_url()
 
     def lastmod(self, obj):
-        for campo in ("atualizado_em", "ultima_atualizacao", "modificado_em"):
-            valor = getattr(obj, campo, None)
-            if valor:
-                return valor
-        return None
+        return obj.ultima_previsao
