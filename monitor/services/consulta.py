@@ -111,14 +111,21 @@ def obter_pacote_previsao(pico: Pico, modalidade: str | None = None) -> dict:
         potencia_onda_total_kwm = calcular_potencia_onda_kwm(onda_total_m, onda_total_s)
 
         if foco_swell:
-            altura_principal_m = swell_m if swell_m is not None else onda_total_m
-            periodo_principal_s = swell_s if swell_s is not None else onda_total_s
-            potencia_principal_kwm = (
-                potencia_swell_kwm
-                if potencia_swell_kwm is not None
-                else calcular_potencia_onda_kwm(altura_principal_m, periodo_principal_s)
-            )
-            fonte_ondulacao = "swell" if swell_m is not None else "onda_total_fallback"
+            if swell_m is not None and swell_s is not None:
+                altura_principal_m = swell_m
+                periodo_principal_s = swell_s
+                potencia_principal_kwm = potencia_swell_kwm
+                fonte_ondulacao = "swell"
+            elif swell_m is not None:
+                altura_principal_m = swell_m
+                periodo_principal_s = None
+                potencia_principal_kwm = None
+                fonte_ondulacao = "swell_sem_periodo"
+            else:
+                altura_principal_m = onda_total_m
+                periodo_principal_s = None
+                potencia_principal_kwm = None
+                fonte_ondulacao = "onda_total_fallback"
         else:
             altura_principal_m = onda_total_m if onda_total_m is not None else swell_m
             periodo_principal_s = onda_total_s if onda_total_s is not None else swell_s

@@ -4,6 +4,7 @@ from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 import logging
 from statistics import median
+import threading
 import time
 from typing import Any
 
@@ -56,7 +57,7 @@ FATOR_VENTO_POR_AMBIENTE: dict[str, float] = {
     "MAR": 1.00,
 }
 
-_SESSION: requests.Session | None = None
+_THREAD_LOCAL = threading.local()
 
 
 class OpenMeteoRateLimitError(RuntimeError):
@@ -64,14 +65,14 @@ class OpenMeteoRateLimitError(RuntimeError):
 
 
 def _obter_sessao() -> requests.Session:
-    global _SESSION
-    if _SESSION is None:
+    sessao = getattr(_THREAD_LOCAL, "session", None)
+    if sessao is None:
         sessao = requests.Session()
         adapter = HTTPAdapter(pool_connections=4, pool_maxsize=4)
         sessao.mount("https://", adapter)
         sessao.mount("http://", adapter)
-        _SESSION = sessao
-    return _SESSION
+        _THREAD_LOCAL.session = sessao
+    return sessao
 
 
 def _resolver_timezone_nome(tz) -> str:
@@ -211,7 +212,8 @@ def _calcular_score_modalidade(
         if ambiente != "MAR":
             return 0, "RUIM"
 
-        base_altura = swell_m if swell_m is not None else (onda_total_m or 0.0)
+        sem_swell_primario = swell_m is None
+        base_altura = swell_m if swell_m is not None else 0.0
         altura = base_altura * fator_surf
         periodo = swell_s if swell_s is not None else 6.0
 
@@ -224,7 +226,10 @@ def _calcular_score_modalidade(
         else:
             nota = max(20.0, 58.0 - (altura - 2.8) * 14.0)
 
-        nota += max(-8.0, min(22.0, (periodo - 6.0) * 2.8))
+        if sem_swell_primario:
+            nota = min(nota, 25.0)
+        else:
+            nota += max(-8.0, min(22.0, (periodo - 6.0) * 2.8))
 
         if direcao_relativa == "Terral":
             nota += 14.0 if vento_kt <= 14 else 6.0
@@ -260,9 +265,10 @@ def _montar_chave_cache(url: str, params: dict[str, Any]) -> str:
     dias = params.get("forecast_days", 3)
     modelos = str(params.get("models", "default")).replace(",", "-")
     unidade = str(params.get("wind_speed_unit", "default"))
+    tz_nome = str(params.get("timezone", "utc")).replace("/", "_")
     janela = timezone.localtime(timezone.now()).strftime("%Y%m%d%H")
     tipo = "marine" if "marine" in url else "weather"
-    return f"openmeteo:{tipo}:{lat}:{lon}:d{dias}:m{modelos}:u{unidade}:{janela}"
+    return f"openmeteo:{tipo}:{lat}:{lon}:d{dias}:m{modelos}:u{unidade}:tz{tz_nome}:{janela}"
 
 
 def _buscar_json_com_retry(

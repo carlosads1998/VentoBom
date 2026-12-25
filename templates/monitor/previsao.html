@@ -12,6 +12,7 @@
 <meta property="og:title" content="{{ seo_title|default:'SwellNow — Previsão de Vento, Swell e Maré' }}">
 <meta property="og:description" content="{{ seo_description|default:'Previsão oceânica e de vento para kitesurf e surfe no Ceará e no Brasil.' }}">
 <meta property="og:url" content="{{ canonical_url|default:'https://swellnow.com.br/' }}">
+<meta property="og:image" content="https://swellnow.com.br{% static 'img/logo.jpeg' %}">
 {% if seo_json_ld %}
 <script type="application/ld+json">{{ seo_json_ld|safe }}</script>
 {% endif %}
@@ -1395,12 +1396,15 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     height: 190px;
   }
 }
+@media (min-width: 1280px) {
+  .header-pill-mobile-only { display: none !important; }
+}
 </style>
 </head>
 <body>
 <div class="cockpit-shell{% if not pacote or not pacote.pico %} sem-pico{% endif %}">
   {% if picos %}
-    {% include "monitor/partials/header_pill.html" with aba_ativa="previsao" pico_id=pacote.pico.id modalidade_ativa=modalidade_ativa janela_ativa=janela_ativa %}
+    <div class="header-pill-mobile-only">{% include "monitor/partials/header_pill.html" with aba_ativa="previsao" pico_id=pacote.pico.id modalidade_ativa=modalidade_ativa janela_ativa=janela_ativa %}</div>
 
     <header class="topbar">
       <div class="topbar-main">
@@ -1433,7 +1437,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
                   data-fav-topbar="1"
                   data-fav-id="{{ pacote.pico.id }}"
                   data-fav-slug="{{ pacote.pico.slug|default:'' }}"
-                  data-fav-nome="{{ pacote.pico.nome|escapejs }}"
+                  data-fav-nome="{{ pacote.pico.nome|escape }}"
                   data-fav-amb="{{ pacote.pico.get_ambiente_display|escapejs }}"
                   data-fav-cidade="{% if pacote.pico.cidade %}{{ pacote.pico.cidade.nome }}{% if pacote.pico.cidade.estado %}, {{ pacote.pico.cidade.estado.sigla }}{% endif %}{% endif %}"
                   aria-pressed="false">
@@ -1501,7 +1505,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
                   id="btn-fav-header"
                   data-fav-id="{{ pacote.pico.id }}"
                   data-fav-slug="{{ pacote.pico.slug|default:'' }}"
-                  data-fav-nome="{{ pacote.pico.nome|escapejs }}"
+                  data-fav-nome="{{ pacote.pico.nome|escape }}"
                   data-fav-amb="{{ pacote.pico.get_ambiente_display|escapejs }}"
                   data-fav-cidade="{% if pacote.pico.cidade %}{{ pacote.pico.cidade.nome }}{% if pacote.pico.cidade.estado %}, {{ pacote.pico.cidade.estado.sigla }}{% endif %}{% endif %}"
                   aria-pressed="false">
@@ -1562,22 +1566,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
               </option>
             {% endfor %}
           </select>
-          <select name="modalidade" id="filtro-modalidade" aria-label="Modalidade" onchange="if (document.getElementById('filtro-pico').value) this.form.submit();">
-            <option value="" {% if not modalidade_ativa %}selected{% endif %}>Selecione a modalidade</option>
-            {% if pacote and pacote.modalidades_disponiveis %}
-              {% for code, label in pacote.modalidades_disponiveis %}
-                <option value="{{ code }}" {% if code == modalidade_ativa %}selected{% endif %}>{{ label }}</option>
-              {% endfor %}
-            {% else %}
-              <option value="surf" {% if modalidade_ativa == 'surf' %}selected{% endif %}>Surf</option>
-              <option value="bodyboard" {% if modalidade_ativa == 'bodyboard' %}selected{% endif %}>Bodyboard</option>
-              <option value="kitesurf" {% if modalidade_ativa == 'kitesurf' %}selected{% endif %}>Kitesurf</option>
-              <option value="windsurf" {% if modalidade_ativa == 'windsurf' %}selected{% endif %}>Windsurf</option>
-              <option value="sup" {% if modalidade_ativa == 'sup' %}selected{% endif %}>SUP</option>
-              <option value="natacao" {% if modalidade_ativa == 'natacao' %}selected{% endif %}>Natação</option>
-            {% endif %}
-          </select>
-        </form>
+</form>
 
         <div class="ambiente-tabs" role="tablist" aria-label="Filtrar picos por ambiente">
           <button type="button" class="amb-btn ativo" data-amb="TODOS">Todos</button>
@@ -2494,6 +2483,9 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       "swell_s": {% if h.swell_s is not None %}{{ h.swell_s }}{% else %}null{% endif %},
       "onda_total_m": {% if h.onda_total_m is not None %}{{ h.onda_total_m }}{% else %}null{% endif %},
       "onda_total_s": {% if h.onda_total_s is not None %}{{ h.onda_total_s }}{% else %}null{% endif %},
+      "ondulacao_principal_m": {% if h.ondulacao_principal_m is not None %}{{ h.ondulacao_principal_m }}{% else %}null{% endif %},
+      "ondulacao_principal_s": {% if h.ondulacao_principal_s is not None %}{{ h.ondulacao_principal_s }}{% else %}null{% endif %},
+      "fonte_ondulacao": "{{ h.fonte_ondulacao|default:''|escapejs }}",
       "swell_dir_graus": {% if h.swell_dir_graus is not None %}{{ h.swell_dir_graus }}{% else %}null{% endif %},
       "temp_ar": {% if h.temp_ar is not None %}{{ h.temp_ar }}{% else %}null{% endif %},
       "uv": {% if h.uv is not None %}{{ h.uv }}{% else %}null{% endif %},
@@ -2563,15 +2555,23 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   }
 
   function alturaOnda(p) {
-    return focoOndaPrincipal
-      ? (typeof p.swell_m === "number" ? p.swell_m : p.onda_total_m)
-      : (typeof p.onda_total_m === "number" ? p.onda_total_m : p.swell_m);
+    if (focoOndaPrincipal) {
+      if (typeof p.ondulacao_principal_m === "number") return p.ondulacao_principal_m;
+      if (typeof p.swell_m === "number") return p.swell_m;
+      return p.onda_total_m;
+    }
+    return typeof p.onda_total_m === "number" ? p.onda_total_m : p.swell_m;
   }
 
   function periodoOnda(p) {
-    return focoOndaPrincipal
-      ? (typeof p.swell_s === "number" ? p.swell_s : p.onda_total_s)
-      : (typeof p.onda_total_s === "number" ? p.onda_total_s : p.swell_s);
+    if (focoOndaPrincipal) {
+      if (p.fonte_ondulacao === "swell_sem_periodo" || p.fonte_ondulacao === "onda_total_fallback") {
+        return null;
+      }
+      if (typeof p.ondulacao_principal_s === "number") return p.ondulacao_principal_s;
+      return typeof p.swell_s === "number" ? p.swell_s : null;
+    }
+    return typeof p.onda_total_s === "number" ? p.onda_total_s : p.swell_s;
   }
 
   function grauParaRosa(grau) {
@@ -2624,9 +2624,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
   function direcaoSwell(p) {
     if (!p) return null;
-    const g = focoOndaPrincipal
-      ? (typeof p.swell_dir_graus === "number" ? p.swell_dir_graus : p.onda_total_dir_graus)
-      : (typeof p.onda_total_dir_graus === "number" ? p.onda_total_dir_graus : p.swell_dir_graus);
+    const g = p.swell_dir_graus;
     return typeof g === "number" && !Number.isNaN(g) ? g : null;
   }
 
