@@ -3155,12 +3155,24 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     });
   }
 
+  function formatarHoraPico(p, refPonto) {
+    const horaCurta = p.hora_curta || "";
+    const diaRef = ((refPonto && refPonto.hora) || "").split(" ")[0];
+    const diaPico = (p.hora || "").split(" ")[0];
+    if (diaPico && diaRef && diaPico !== diaRef) {
+      return `${p.dia_curto ? p.dia_curto + " " : ""}${horaCurta || p.hora}`;
+    }
+    return horaCurta || p.hora || "";
+  }
+
   function atualizarPicosCards(pontos) {
     if (!Array.isArray(pontos) || !pontos.length) return;
-    const agoraMs = Date.now() - 30 * 60 * 1000;
-    const futuros = pontos.filter(p => Number(p.ts_ms || 0) >= agoraMs);
+    const agoraMs = Date.now();
+    const validosTs = pontos.filter(p => Number.isFinite(Number(p.ts_ms)) && Number(p.ts_ms) > 0);
+    const futuros = validosTs.filter(p => Number(p.ts_ms) > agoraMs);
     const basePico = futuros.length ? futuros : pontos;
     const sufixoJanela = futuros.length ? "" : " (janela)";
+    const refDia = futuros[0] || pontos[0];
 
     const ondaPicoEl = document.getElementById("card-onda-pico");
     if (ondaPicoEl && ambiente === "MAR") {
@@ -3168,11 +3180,11 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       basePico.forEach(p => {
         const h = alturaOnda(p);
         if (typeof h === "number" && (!melhorOnda || h > melhorOnda.val)) {
-          melhorOnda = { val: h, hora: p.hora_curta || p.hora || "" };
+          melhorOnda = { val: h, ponto: p };
         }
       });
       ondaPicoEl.textContent = melhorOnda
-        ? ` • Pico${sufixoJanela} ${fmtPt(melhorOnda.val, 2)} m (${melhorOnda.hora})`
+        ? ` • Pico${sufixoJanela} ${fmtPt(melhorOnda.val, 2)} m (${formatarHoraPico(melhorOnda.ponto, refDia)})`
         : "";
     }
 
@@ -3182,11 +3194,11 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       basePico.forEach(p => {
         const v = ventoValor(p, "vento");
         if (typeof v === "number" && (!melhorVento || v > melhorVento.val)) {
-          melhorVento = { val: v, hora: p.hora_curta || p.hora || "" };
+          melhorVento = { val: v, ponto: p };
         }
       });
       ventoPicoEl.textContent = melhorVento
-        ? ` • Pico${sufixoJanela} ${fmtPt(melhorVento.val, 1)} ${unidadeVento} (${melhorVento.hora})`
+        ? ` • Pico${sufixoJanela} ${fmtPt(melhorVento.val, 1)} ${unidadeVento} (${formatarHoraPico(melhorVento.ponto, refDia)})`
         : "";
     }
   }
@@ -3305,6 +3317,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   let resizeTimer;
   window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderizarTudo, 120); });
   renderizarTudo();
+  setInterval(() => { if (pontosAtuais.length) atualizarPicosCards(pontosAtuais); }, 60 * 1000);
 })();
 </script>
 {% endif %}
