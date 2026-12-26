@@ -143,6 +143,37 @@ def _mediana_ou_none(valores: list[Any]) -> float | None:
     return float(median(limpos))
 
 
+def deduplicar_extremos(
+    eventos: list[dict[str, Any]],
+    min_horas: float = 3.0,
+    modo: str = "min",
+) -> list[dict[str, Any]]:
+    """Remove extremos duplicados/vizinhos em platô (ex.: duas baixa-mares seguidas)."""
+    if not eventos:
+        return []
+    ordenados = sorted(eventos, key=lambda item: item["hora"])
+    resultado: list[dict[str, Any]] = []
+
+    for evento in ordenados:
+        if not resultado:
+            resultado.append(evento)
+            continue
+        anterior = resultado[-1]
+        diff_horas = abs((evento["hora"] - anterior["hora"]).total_seconds()) / 3600.0
+        if diff_horas < min_horas:
+            eh_melhor = (
+                float(evento["valor"]) < float(anterior["valor"])
+                if modo == "min"
+                else float(evento["valor"]) > float(anterior["valor"])
+            )
+            if eh_melhor:
+                resultado[-1] = evento
+        else:
+            resultado.append(evento)
+
+    return resultado
+
+
 def _classificar_direcao_vento(vento_vem_de_graus: int, orientacao_praia_graus: int) -> str:
     diff = abs(((vento_vem_de_graus - orientacao_praia_graus + 180) % 360) - 180)
     if diff <= 25:

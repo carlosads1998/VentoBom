@@ -1,4 +1,4 @@
-﻿{% load static l10n %}
+{% load static l10n %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -568,12 +568,17 @@ button.btn-toggle { width: auto; padding: 9px 14px; }
 
 .sync-readout strong { color: var(--text); }
 
+/* Layout 2: Faixa (3 colunas iguais) + Strip de Clima */
 .cards-atuais {
-  display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 12px !important;
-  align-items: stretch !important;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
   margin-bottom: 14px;
+}
+
+.cards-atuais.cards-lagoa {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .card {
@@ -592,46 +597,291 @@ button.btn-toggle { width: auto; padding: 9px 14px; }
   color: #cfe6f7;
 }
 
-.card-condicao { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.card-condicao-esq { display: flex; align-items: center; gap: 12px; position: relative; z-index: 2; }
+.card-condicao {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.card-topo-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  position: relative;
+  z-index: 2;
+}
+
+.card-topo-esq {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
 
 .card-icone-box {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: rgba(56, 189, 248, 0.08);
-  border: 1px solid rgba(56, 189, 248, 0.18);
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
   color: var(--wind);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  font-size: 0.95rem;
 }
 
-.onda-curva-bg { position: absolute; right: 0; top: 0; bottom: 0; width: 58%; pointer-events: none; opacity: 0.75; }
+.card-pill-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+  background: rgba(4, 15, 26, 0.72);
+  border: 1px solid rgba(186, 230, 253, 0.3);
+  color: #e0f2fe;
+}
 
-.bussola-box {
+.card-pill-meta svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.card-corpo-metrica {
   position: relative;
   z-index: 2;
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(56, 189, 248, 0.35);
-  background: rgba(4, 15, 26, 0.65);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
 }
 
-.bussola-norte { font-size: 0.65rem; font-weight: 800; color: #bae6fd; line-height: 1; }
-.bussola-seta { width: 16px; height: 16px; color: var(--wind); transition: transform 0.2s ease; }
-.bussola-grau { font-size: 0.72rem; font-weight: 700; color: var(--text); }
+.card-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-weight: 700;
+  line-height: 1.1;
+}
 
-.card-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
-.card-valor { font-size: 1.8rem; font-weight: 800; line-height: 1.1; }
-.card-detalhe { font-size: 0.8rem; color: #b7d4ea; margin-top: 4px; }
+.card-valor {
+  font-size: 1.85rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-detalhe {
+  font-size: 0.78rem;
+  color: #b7d4ea;
+  margin-top: 4px;
+  line-height: 1.35;
+}
+
+.clima-strip {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: linear-gradient(120deg, rgba(8, 27, 45, 0.94) 0%, rgba(16, 28, 56, 0.92) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  box-shadow: var(--glow);
+}
+
+.clima-strip-esq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.clima-strip-titulo {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.clima-strip-itens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.clima-strip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(4, 15, 26, 0.62);
+  border: 1px solid rgba(147, 176, 198, 0.18);
+}
+
+.card-atalho-grafico {
+  position: relative;
+  z-index: 3;
+  align-self: flex-start;
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(4, 15, 26, 0.76);
+  border: 1px solid rgba(186, 230, 253, 0.34);
+  color: #e0f2fe;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.card-atalho-grafico:hover {
+  background: rgba(14, 165, 233, 0.25);
+  border-color: rgba(56, 189, 248, 0.75);
+  transform: translateY(-1px);
+}
+
+.bloco-foco-destaque {
+  outline: 2px solid var(--wind);
+  box-shadow: 0 0 26px rgba(56, 189, 248, 0.38);
+  transition: box-shadow 0.25s ease, outline-color 0.25s ease;
+}
+
+.cards-atuais .card[data-bloco="ondulacao"] {
+  background: linear-gradient(180deg, rgba(8, 42, 86, 0.96) 0%, rgba(4, 20, 44, 0.98) 100%);
+  border-top: 3px solid #38bdf8;
+  border-color: rgba(56, 189, 248, 0.48);
+}
+
+.cards-atuais .card[data-bloco="mare"] {
+  background: linear-gradient(180deg, rgba(59, 24, 118, 0.94) 0%, rgba(20, 10, 48, 0.98) 100%);
+  border-top: 3px solid #c084fc;
+  border-color: rgba(168, 85, 247, 0.5);
+}
+
+.cards-atuais .card[data-bloco="mare"] .card-icone-box {
+  border-color: rgba(192, 132, 252, 0.72);
+  background: rgba(147, 51, 234, 0.24);
+  color: #e9d5ff;
+}
+
+.cards-atuais .card[data-bloco="mare"] .card-pill-meta {
+  border-color: rgba(192, 132, 252, 0.65);
+  background: rgba(147, 51, 234, 0.24);
+  color: #f3e8ff;
+}
+
+.cards-atuais .card[data-bloco="mare"] .card-detalhe {
+  color: #d8b4fe;
+  font-weight: 700;
+}
+
+.cards-atuais .card[data-bloco="vento"] {
+  background: linear-gradient(180deg, rgba(6, 78, 82, 0.94) 0%, rgba(4, 29, 36, 0.98) 100%);
+  border-top: 3px solid #2dd4bf;
+  border-color: rgba(45, 212, 191, 0.52);
+}
+
+.cards-atuais .card[data-bloco="vento"] .card-icone-box,
+.cards-atuais .card[data-bloco="vento"] .card-pill-meta {
+  border-color: rgba(45, 212, 191, 0.65);
+  color: #99f6e4;
+}
+
+@media (max-width: 1279px) {
+  .cards-atuais,
+  .cards-atuais.cards-lagoa {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cards-atuais.cards-lagoa {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cards-atuais .card {
+    padding: 11px 9px;
+    border-radius: 14px;
+    gap: 7px;
+  }
+
+  .cards-atuais .card-topo-linha {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .cards-atuais .card-icone-box {
+    width: 30px;
+    height: 30px;
+    font-size: 0.85rem;
+  }
+
+  .cards-atuais .card-pill-meta {
+    padding: 2px 7px;
+    font-size: 0.62rem;
+  }
+
+  .cards-atuais .card-valor {
+    font-size: 1.12rem;
+    white-space: nowrap;
+  }
+
+  .cards-atuais .card-detalhe {
+    font-size: 0.64rem;
+    line-height: 1.2;
+  }
+
+  .cards-atuais .card-atalho-grafico {
+    width: 100%;
+    padding: 5px 6px;
+    font-size: 0.62rem;
+  }
+
+  .clima-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .clima-strip-itens {
+    gap: 6px;
+    font-size: 0.76rem;
+  }
+
+  .clima-strip .card-atalho-grafico {
+    width: 100%;
+  }
+
+  .chart-stage,
+  .chart-stage svg {
+    min-height: 206px;
+    height: 206px;
+  }
+}
 
 .toolbar-graficos {
   display: flex;
@@ -751,8 +1001,19 @@ button.btn-toggle { width: auto; padding: 9px 14px; }
   padding: 1px 6px;
 }
 
-.chart-stage { position: relative; width: 100%; min-height: 220px; touch-action: pan-y; }
-.chart-stage svg { width: 100%; height: 220px; display: block; overflow: visible; }
+.btn-modo-onda {
+  background: rgba(14, 165, 233, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #e0f2fe;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chart-stage { position: relative; width: 100%; min-height: 236px; touch-action: pan-y; }
+.chart-stage svg { width: 100%; height: 236px; display: block; overflow: visible; }
 
 .meta-faixa {
   display: flex;
@@ -901,7 +1162,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   line-height: 1.1;
 }
 
-.bottom-nav svg { width: 20px !important; height: 20px !important; max-width: 20px !important; max-height: 20px !important; flex-shrink: 0; }
+.bottom-nav svg { width: 20px; height: 20px; max-width: 20px; max-height: 20px; flex-shrink: 0; }
 .bottom-nav .ativo { color: var(--wind); font-weight: 700; }
 
 .prioridade-1 { order: 1; border-color: rgba(56, 189, 248, 0.45); }
@@ -1052,7 +1313,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   body { padding-bottom: 28px; }
   .cockpit-shell { padding: 10px 12px 24px; }
   .topbar,
-  .bottom-nav { display: none !important; }
+  .bottom-nav { display: none; }
 
   .mob-pico-selector {
     display: grid;
@@ -1199,205 +1460,24 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 }
 @media (min-width: 1280px) { .mob-pico-wrap { display: none; } }
 
-/* SWELLNOW_CARDS_MOCKUP_STYLE */
-.card-atalho-grafico {
-  position: relative;
-  z-index: 3;
-  margin-top: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(4, 15, 26, 0.72);
-  border: 1px solid rgba(186, 230, 253, 0.34);
-  color: #e0f2fe;
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-}
-.card-atalho-grafico:hover {
-  background: rgba(14, 165, 233, 0.25);
-  border-color: rgba(56, 189, 248, 0.75);
-  transform: translateY(-1px);
-}
-.bloco-foco-destaque {
-  outline: 2px solid var(--wind) !important;
-  box-shadow: 0 0 26px rgba(56, 189, 248, 0.38) !important;
-  transition: box-shadow 0.25s ease, outline-color 0.25s ease;
-}
-.cards-atuais .card[data-bloco="ondulacao"] {
-  background: linear-gradient(180deg, rgba(8, 42, 86, 0.96) 0%, rgba(4, 20, 44, 0.98) 100%);
-  border-color: rgba(56, 189, 248, 0.48);
-}
-.cards-atuais .card[data-bloco="ondulacao"] .card-icone-box {
-  border-radius: 999px;
-  border-color: rgba(56, 189, 248, 0.72);
-  background: rgba(14, 165, 233, 0.22);
-}
-.cards-atuais .card[data-bloco="vento"] {
-  background: linear-gradient(180deg, rgba(6, 78, 82, 0.94) 0%, rgba(4, 29, 36, 0.98) 100%);
-  border-color: rgba(45, 212, 191, 0.52);
-}
-.cards-atuais .card[data-bloco="vento"] .card-icone-box,
-.cards-atuais .card[data-bloco="vento"] .bussola-box {
-  border-color: rgba(45, 212, 191, 0.72);
-  color: #5eead4;
-}
-.cards-atuais .card[data-bloco="mare"] {
-  background: linear-gradient(180deg, rgba(59, 24, 118, 0.94) 0%, rgba(20, 10, 48, 0.98) 100%);
-  border-color: rgba(168, 85, 247, 0.5);
-}
-.cards-atuais .card[data-bloco="mare"] .card-icone-box {
-  border-radius: 999px;
-  border-color: rgba(192, 132, 252, 0.72);
-  background: rgba(147, 51, 234, 0.22);
-  color: #d8b4fe;
-}
-.cards-atuais .card[data-bloco="mare"] .card-detalhe {
-  color: #d8b4fe;
-  font-weight: 700;
-}
-.cards-atuais .card-onda-rodape {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 34px;
-  pointer-events: none; opacity: 0.55;
-}
-
-.cards-atuais .card-clima-temp {
-  background: linear-gradient(180deg, rgba(8, 42, 86, 0.96) 0%, rgba(4, 20, 44, 0.98) 100%);
-  border-color: rgba(56, 189, 248, 0.55);
-}
-.cards-atuais .card-clima-uv {
-  background: linear-gradient(180deg, rgba(59, 24, 118, 0.94) 0%, rgba(20, 10, 48, 0.98) 100%);
-  border-color: rgba(168, 85, 247, 0.55);
-}
-.clima-topo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  position: relative;
-  z-index: 2;
-}
-.clima-icone-circ {
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.95rem;
-  flex-shrink: 0;
-}
-.card-clima-temp .clima-icone-circ {
-  background: rgba(14, 165, 233, 0.22);
-  border: 1.5px solid rgba(56, 189, 248, 0.75);
-  color: #7dd3fc;
-}
-.card-clima-uv .clima-icone-circ {
-  background: rgba(147, 51, 234, 0.24);
-  border: 1.5px solid rgba(192, 132, 252, 0.78);
-  color: #e9d5ff;
-}
-.clima-divisor {
-  height: 1px;
-  background: rgba(147, 176, 198, 0.2);
-  margin: 6px 0;
-  position: relative;
-  z-index: 2;
-}
-.clima-nuvens-linha {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: #e9d5ff;
-  position: relative;
-  z-index: 2;
-}
-
-.cards-atuais .bussola-swell { border-color: rgba(56, 189, 248, 0.65); color: #7dd3fc; }
-
-@media (max-width: 1279px) {
-  .cards-atuais {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 10px !important;
-  }
-  .cards-atuais .onda-curva-bg { display: none; }
-  .cards-atuais .card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    text-align: center;
-    padding: 12px 10px 22px !important;
-    border-radius: 16px;
-    min-width: 0;
-  }
-  .cards-atuais .card-condicao {
-    flex-direction: column !important;
-    align-items: center !important;
-    text-align: center !important;
-    gap: 6px !important;
-    width: 100%;
-  }
-  .cards-atuais .card-condicao-esq {
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: 6px !important;
-    width: 100%;
-  }
-  .cards-atuais .card-icone-box { width: 34px; height: 34px; font-size: 0.95rem; }
-  .cards-atuais .card-valor { font-size: 1.08rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .cards-atuais .card-detalhe,
-  .cards-atuais .clima-nuvens-linha { font-size: 0.66rem; line-height: 1.25; }
-  .cards-atuais .bussola-box {
-    width: 100% !important;
-    max-width: 96px !important;
-    height: auto !important;
-    border-radius: 999px !important;
-    flex-direction: row !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    padding: 5px 10px !important;
-    margin-top: 4px;
-    background: rgba(4, 15, 26, 0.72);
-  }
-  .cards-atuais .bussola-norte { display: none !important; }
-  .cards-atuais .bussola-seta { width: 14px; height: 14px; }
-  .cards-atuais .bussola-grau { font-size: 0.7rem; font-variant-numeric: tabular-nums; }
-  .cards-atuais .card-clima-temp,
-  .cards-atuais .card-clima-uv {
-    align-items: center !important;
-    text-align: center !important;
-  }
-  .cards-atuais .clima-topo {
-    flex-direction: column !important;
-    justify-content: center !important;
-    align-items: center !important;
-    gap: 4px !important;
-    width: 100%;
-  }
-  .cards-atuais .clima-divisor {
-    width: 100%;
-  }
-  .cards-atuais .clima-nuvens-linha {
-    justify-content: center !important;
-    width: 100%;
-  }
-  .cards-atuais.cards-lagoa .clima-divisor { display: none; }
-
-  .chart-stage,
-  .chart-stage svg {
-    min-height: 190px;
-    height: 190px;
-  }
-}
 @media (min-width: 1280px) {
-  .header-pill-mobile-only { display: none !important; }
+  .header-pill-mobile-only { display: none; }
+}
+/* SWELLNOW_MOBILE_CARD_BTN_FIX */
+@media (max-width: 1279px) {
+  .cards-atuais .card { padding-bottom: 12px; }
+  .cards-atuais .card-atalho-grafico {
+    width: auto;
+    max-width: 100%;
+    align-self: stretch;
+    margin-top: auto;
+    padding: 5px 8px;
+    font-size: 0.6rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 </style>
 </head>
@@ -1566,7 +1646,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
               </option>
             {% endfor %}
           </select>
-</form>
+        </form>
 
         <div class="ambiente-tabs" role="tablist" aria-label="Filtrar picos por ambiente">
           <button type="button" class="amb-btn ativo" data-amb="TODOS">Todos</button>
@@ -1634,105 +1714,94 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
             <section class="cards-atuais{% if pacote.ambiente == 'LAGOA' %} cards-lagoa{% endif %}" aria-label="Condições atuais">
               {% if pacote.ambiente == "MAR" %}
                 <div class="card card-condicao" data-bloco="ondulacao">
-                  <span style="color:#0ea5e9;display:contents;"><svg class="card-onda-rodape" viewBox="0 0 320 44" fill="none" aria-hidden="true"><path d="M0 28 C50 8, 105 44, 160 22 C215 2, 270 38, 320 18 L320 44 L0 44 Z" fill="currentColor"/></svg></span>
-                  <svg class="onda-curva-bg" viewBox="0 0 260 110" fill="none" aria-hidden="true">
-                    <path d="M0 78 C55 24, 105 95, 165 44 C205 12, 235 38, 260 22" stroke="#38bdf8" stroke-width="2.5"/>
-                  </svg>
-                  <div class="card-condicao-esq">
-                    <div class="card-icone-box">🌊</div>
-                    <div>
+                  <div class="card-topo-linha">
+                    <div class="card-topo-esq">
+                      <div class="card-icone-box">🌊</div>
                       <div class="card-label">ONDA</div>
-                      <div class="card-valor">{% if pacote.atual.ondulacao_principal_m is not None %}{{ pacote.atual.ondulacao_principal_m }} m{% else %}—{% endif %}</div>
-                      <div class="card-detalhe" id="card-onda-detalhe">Período {% if pacote.atual.ondulacao_principal_s is not None %}{{ pacote.atual.ondulacao_principal_s }} s{% else %}—{% endif %}{% if pacote.atual.swell_dir_graus is not None %} • Swell {{ pacote.atual.swell_dir_graus }}°{% endif %}<span id="card-onda-pico"></span></div>
+                    </div>
+                    <div class="card-pill-meta bussola-swell" data-swell-dir="{{ pacote.atual.swell_dir_graus|default:'' }}">
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l6 15-6-4-6 4 6-15z"/></svg>
+                      <span id="card-swell-rosa">{% if pacote.atual.swell_dir_graus is not None %}{{ pacote.atual.swell_dir_graus }}°{% else %}—{% endif %}</span>
                     </div>
                   </div>
-                  <div class="bussola-box bussola-swell" data-swell-dir="{{ pacote.atual.swell_dir_graus|default:'' }}">
-                    <span class="bussola-norte">SW</span>
-                    <svg class="bussola-seta" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l6 15-6-4-6 4 6-15z"/></svg>
-                    <span class="bussola-grau" id="card-swell-rosa">{% if pacote.atual.swell_dir_graus is not None %}{{ pacote.atual.swell_dir_graus }}°{% else %}—{% endif %}</span>
+                  <div class="card-corpo-metrica">
+                    <div class="card-valor" id="card-onda-valor">{% if pacote.atual.ondulacao_principal_m is not None %}{{ pacote.atual.ondulacao_principal_m }} m{% else %}—{% endif %}</div>
+                    <div class="card-detalhe" id="card-onda-detalhe">Período {% if pacote.atual.ondulacao_principal_s is not None %}{{ pacote.atual.ondulacao_principal_s }} s{% else %}—{% endif %}{% if pacote.atual.swell_dir_graus is not None %} • Swell {{ pacote.atual.swell_dir_graus }}°{% endif %}<span id="card-onda-pico"></span></div>
                   </div>
-                  <button type="button" class="card-atalho-grafico" data-alvo-bloco="potencia">Ver gráfico de onda ↓</button>
+                  <button type="button" class="card-atalho-grafico" data-alvo-bloco="potencia" data-modo-onda="altura">Ver gráfico de onda ↓</button>
                 </div>
 
                 <div class="card card-condicao" data-bloco="mare">
-                  <span style="color:#9333ea;display:contents;"><svg class="card-onda-rodape" viewBox="0 0 320 44" fill="none" aria-hidden="true"><path d="M0 28 C50 8, 105 44, 160 22 C215 2, 270 38, 320 18 L320 44 L0 44 Z" fill="currentColor"/></svg></span>
-                  <div class="card-condicao-esq">
-                    <div class="card-icone-box">📈</div>
-                    <div>
+                  <div class="card-topo-linha">
+                    <div class="card-topo-esq">
+                      <div class="card-icone-box">📈</div>
                       <div class="card-label">MARÉ</div>
-                      <div class="card-valor">{% if pacote.atual.mare_m is not None %}{{ pacote.atual.mare_m }} m{% else %}—{% endif %}</div>
-                      <div class="card-detalhe mare-tendencia" data-mare-tendencia="{{ pacote.atual.mare_tendencia|default:'' }}">{{ pacote.atual.mare_tendencia|default:"Sem tendência"|upper }}</div>
+                    </div>
+                    <div class="card-pill-meta mare-tendencia" data-mare-tendencia="{{ pacote.atual.mare_tendencia|default:'' }}">{{ pacote.atual.mare_tendencia|default:"Sem tendência"|upper }}</div>
+                  </div>
+                  <div class="card-corpo-metrica">
+                    <div class="card-valor" id="card-mare-valor">{% if pacote.atual.mare_m is not None %}{{ pacote.atual.mare_m }} m{% else %}—{% endif %}</div>
+                    <div class="card-detalhe">
+                      {% if pacote.resumo_mare and pacote.resumo_mare.preamar %}
+                        Preamar {{ pacote.resumo_mare.preamar.altura_m|floatformat:2 }} m ({{ pacote.resumo_mare.preamar.data_hora|date:"H:i" }})
+                      {% else %}
+                        Tendência de maré
+                      {% endif %}
                     </div>
                   </div>
                   <button type="button" class="card-atalho-grafico" data-alvo-bloco="mare">Ver curva de maré ↓</button>
                 </div>
 
                 <div class="card card-condicao" data-bloco="vento">
-                  <div class="card-condicao-esq">
-                    <div class="card-icone-box">💨</div>
-                    <div>
+                  <div class="card-topo-linha">
+                    <div class="card-topo-esq">
+                      <div class="card-icone-box">💨</div>
                       <div class="card-label">VENTO</div>
-                      <div class="card-valor">{% if pacote.atual.vento_kmh is not None %}{{ pacote.atual.vento_kmh }} km/h{% elif pacote.atual.vento_kt is not None %}{{ pacote.atual.vento_kt }} kt{% else %}—{% endif %}</div>
-                      <div class="card-detalhe" id="card-vento-detalhe">Rajada {% if pacote.atual.rajada_kmh is not None %}{{ pacote.atual.rajada_kmh }} km/h{% elif pacote.atual.rajada_kt is not None %}{{ pacote.atual.rajada_kt }} kt{% else %}—{% endif %} • {{ pacote.atual.vento_dir_graus }}° ({{ pacote.atual.vento_relativa }})<span id="card-vento-pico"></span></div>
+                    </div>
+                    <div class="card-pill-meta" data-vento-dir="{{ pacote.atual.vento_dir_graus|default:'' }}">
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l6 15-6-4-6 4 6-15z"/></svg>
+                      <span>{{ pacote.atual.vento_dir_graus|default:"—" }}°</span>
                     </div>
                   </div>
-                  <div class="bussola-box" data-vento-dir="{{ pacote.atual.vento_dir_graus|default:'' }}">
-                    <span class="bussola-norte">N</span>
-                    <svg class="bussola-seta" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l6 15-6-4-6 4 6-15z"/></svg>
-                    <span class="bussola-grau">{{ pacote.atual.vento_dir_graus|default:"—" }}°</span>
+                  <div class="card-corpo-metrica">
+                    <div class="card-valor" id="card-vento-valor">{% if pacote.atual.vento_kmh is not None %}{{ pacote.atual.vento_kmh }} km/h{% elif pacote.atual.vento_kt is not None %}{{ pacote.atual.vento_kt }} kt{% else %}—{% endif %}</div>
+                    <div class="card-detalhe" id="card-vento-detalhe">Rajada {% if pacote.atual.rajada_kmh is not None %}{{ pacote.atual.rajada_kmh }} km/h{% elif pacote.atual.rajada_kt is not None %}{{ pacote.atual.rajada_kt }} kt{% else %}—{% endif %} • {{ pacote.atual.vento_dir_graus }}°{% if pacote.atual.vento_relativa %} ({{ pacote.atual.vento_relativa }}){% endif %}<span id="card-vento-pico"></span></div>
                   </div>
                   <button type="button" class="card-atalho-grafico" data-alvo-bloco="vento">Ver gráfico de vento ↓</button>
-                </div>
-
-                <div class="card card-clima-temp" data-bloco="clima">
-                  <span style="color:#0ea5e9;display:contents;"><svg class="card-onda-rodape" viewBox="0 0 320 44" fill="none" aria-hidden="true"><path d="M0 28 C50 8, 105 44, 160 22 C215 2, 270 38, 320 18 L320 44 L0 44 Z" fill="currentColor"/></svg></span>
-                  <div class="clima-topo">
-                    <span class="clima-icone-circ">🌡️</span>
-                    <div class="card-label">TEMP. / UV</div>
-                  </div>
-                  <div class="card-valor">{% if pacote.atual.temp_ar is not None %}{{ pacote.atual.temp_ar }}°C{% else %}—{% endif %}</div>
-                  <div class="clima-divisor"></div>
-                  <div class="clima-nuvens-linha">☀️ UV {{ pacote.atual.uv|default:"—" }} • ☁️ {{ pacote.atual.nuvens_pct|default:"—" }}%</div>
-                  <button type="button" class="card-atalho-grafico" data-alvo-bloco="clima">Ver painel de clima ↓</button>
                 </div>
               {% else %}
                 <div class="card card-condicao card-lagoa-vento" data-bloco="vento">
-                  <div class="card-condicao-esq">
-                    <div class="card-icone-box">💨</div>
-                    <div>
-                      <div class="card-label">Vento</div>
-                      <div class="card-valor">{% if pacote.atual.vento_kt is not None %}{{ pacote.atual.vento_kt }} kt{% elif pacote.atual.vento_kmh is not None %}{{ pacote.atual.vento_kmh }} kt{% else %}—{% endif %}</div>
-                      <div class="card-detalhe" id="card-vento-detalhe">Rajada {% if pacote.atual.rajada_kt is not None %}{{ pacote.atual.rajada_kt }} kt{% elif pacote.atual.rajada_kmh is not None %}{{ pacote.atual.rajada_kmh }} kt{% else %}—{% endif %} • {{ pacote.atual.vento_dir_graus }}°<span id="card-vento-pico"></span></div>
+                  <div class="card-topo-linha">
+                    <div class="card-topo-esq">
+                      <div class="card-icone-box">💨</div>
+                      <div class="card-label">VENTO</div>
+                    </div>
+                    <div class="card-pill-meta" data-vento-dir="{{ pacote.atual.vento_dir_graus|default:'' }}">
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l6 15-6-4-6 4 6-15z"/></svg>
+                      <span>{{ pacote.atual.vento_dir_graus|default:"—" }}°</span>
                     </div>
                   </div>
-                  <div class="bussola-box" data-vento-dir="{{ pacote.atual.vento_dir_graus|default:'' }}">
-                    <span class="bussola-norte">N</span>
-                    <svg class="bussola-seta" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l6 15-6-4-6 4 6-15z"/></svg>
-                    <span class="bussola-grau">{{ pacote.atual.vento_dir_graus|default:"—" }}°</span>
+                  <div class="card-corpo-metrica">
+                    <div class="card-valor" id="card-vento-valor">{% if pacote.atual.vento_kt is not None %}{{ pacote.atual.vento_kt }} kt{% elif pacote.atual.vento_kmh is not None %}{{ pacote.atual.vento_kmh }} kt{% else %}—{% endif %}</div>
+                    <div class="card-detalhe" id="card-vento-detalhe">Rajada {% if pacote.atual.rajada_kt is not None %}{{ pacote.atual.rajada_kt }} kt{% elif pacote.atual.rajada_kmh is not None %}{{ pacote.atual.rajada_kmh }} kt{% else %}—{% endif %} • {{ pacote.atual.vento_dir_graus }}°{% if pacote.atual.vento_relativa %} • {{ pacote.atual.vento_relativa }}{% endif %}<span id="card-vento-pico"></span></div>
                   </div>
                   <button type="button" class="card-atalho-grafico" data-alvo-bloco="vento">Ver gráfico de vento ↓</button>
                 </div>
-                <div class="card card-clima-temp" data-bloco="clima">
-                  <span style="color:#0ea5e9;display:contents;"><svg class="card-onda-rodape" viewBox="0 0 320 44" fill="none" aria-hidden="true"><path d="M0 28 C50 8, 105 44, 160 22 C215 2, 270 38, 320 18 L320 44 L0 44 Z" fill="currentColor"/></svg></span>
-                  <div class="clima-topo">
-                    <span class="clima-icone-circ">🌡️</span>
-                    <div class="card-label">Temp.</div>
-                  </div>
-                  <div class="card-valor">{% if pacote.atual.temp_ar is not None %}{{ pacote.atual.temp_ar }}°C{% else %}—{% endif %}</div>
-                  <button type="button" class="card-atalho-grafico" data-alvo-bloco="clima">Ver painel de clima ↓</button>
-                </div>
-                <div class="card card-clima-uv" data-bloco="clima">
-                  <span style="color:#9333ea;display:contents;"><svg class="card-onda-rodape" viewBox="0 0 320 44" fill="none" aria-hidden="true"><path d="M0 28 C50 8, 105 44, 160 22 C215 2, 270 38, 320 18 L320 44 L0 44 Z" fill="currentColor"/></svg></span>
-                  <div class="clima-topo">
-                    <span class="clima-icone-circ">☀️</span>
-                    <div class="card-label">UV / Nuvens</div>
-                  </div>
-                  <div class="card-valor">{{ pacote.atual.uv|default:"—" }}</div>
-                  <div class="clima-divisor"></div>
-                  <div class="clima-nuvens-linha">☁️ Nuvens {{ pacote.atual.nuvens_pct|default:"—" }}%</div>
-                  <button type="button" class="card-atalho-grafico" data-alvo-bloco="clima">Ver painel de clima ↓</button>
-                </div>
               {% endif %}
+
+              <div class="clima-strip" data-bloco="clima">
+                <div class="clima-strip-esq">
+                  <span class="clima-strip-titulo">Clima &amp; Ambiente</span>
+                  <div class="clima-strip-itens">
+                    <span class="clima-strip-item">🌡️ {% if pacote.atual.temp_ar is not None %}{{ pacote.atual.temp_ar }}°C{% else %}—{% endif %}</span>
+                    <span class="clima-strip-item">☀️ UV {{ pacote.atual.uv|default:"—" }}</span>
+                    {% if pacote.atual.nuvens_pct is not None %}
+                      <span class="clima-strip-item">☁️ Agora {{ pacote.atual.nuvens_pct }}%</span>
+                    {% endif %}
+                  </div>
+                </div>
+                <button type="button" class="card-atalho-grafico" data-alvo-bloco="clima">Ver painel de clima ↓</button>
+              </div>
             </section>
 
             <div class="sync-readout" id="sync-readout">
@@ -1798,11 +1867,14 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
               {% if pacote.ambiente == "MAR" %}
                 <article class="grafico-card" data-bloco="potencia">
                   <div class="grafico-header">
-                    <div class="grafico-titulo">Potência da Onda <span class="badge-escala" id="potencia-escala-badge">Eixo truncado</span></div>
-                    <div class="grafico-unidade">kW/m</div>
+                    <div class="grafico-titulo" id="potencia-titulo-card">Potência da Onda <span class="badge-escala" id="potencia-escala-badge">Eixo truncado</span></div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <button type="button" class="btn-modo-onda" id="btn-alternar-onda">Ver altura (m)</button>
+                      <div class="grafico-unidade" id="potencia-unidade-card">kW/m</div>
+                    </div>
                   </div>
                   <div class="legenda">
-                    <span class="legenda-item"><span class="swatch" style="background: var(--power);"></span>Potência (kW/m — não equivale a J)</span>
+                    <span class="legenda-item" id="potencia-legenda-serie"><span class="swatch" style="background: var(--power);"></span>Potência (kW/m — não equivale a J)</span>
                     <span class="legenda-item" id="potencia-pico-resumo">Pico: —</span>
                   </div>
                   <div class="chart-stage" id="chart-potencia"></div>
@@ -1984,6 +2056,19 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 (function() {
+  const SETORES_ROSA = ["N", "NE", "L", "SE", "S", "SO", "O", "NO"];
+
+  function grauParaRosa(grau) {
+    if (grau === null || grau === undefined || grau === "" || Number.isNaN(Number(grau))) return "—";
+    const norm = ((Number(grau) % 360) + 360) % 360;
+    return SETORES_ROSA[Math.round(norm / 45) % 8];
+  }
+
+  function fmtPt(valor, casas) {
+    if (valor === null || valor === undefined || valor === "" || Number.isNaN(Number(valor))) return "—";
+    return Number(valor).toFixed(casas).replace(".", ",");
+  }
+
   function montarUrlPico(picoId, slug, modalidade, janela) {
     const base = slug ? `/pico/${encodeURIComponent(slug)}/` : "/";
     const params = new URLSearchParams();
@@ -2006,20 +2091,38 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   document.querySelectorAll("[data-mare-tendencia]").forEach(el => {
     const raw = el.dataset.mareTendencia || el.textContent || "";
     const norm = normalizarMare(raw);
-    el.textContent = el.classList.contains("mare-tendencia") && el.id !== "mare-estado-resumo"
-      ? norm.toUpperCase()
-      : `Tendência: ${norm}`;
+    if (el.id === "mare-estado-resumo") {
+      el.textContent = `Tendência: ${norm}`;
+    } else if (el.classList.contains("card-pill-meta")) {
+      const prefixo = norm === "Enchendo" ? "▲" : (norm === "Secando" ? "▼" : "•");
+      el.textContent = `${prefixo} ${norm.toUpperCase()}`;
+    } else {
+      el.textContent = norm.toUpperCase();
+    }
   });
 
-  document.querySelectorAll(".bussola-swell[data-swell-dir]").forEach(box => {
-    const grau = Number(box.dataset.swellDir);
-    if (Number.isNaN(grau) || box.dataset.swellDir === "") return;
-    const seta = box.querySelector(".bussola-seta");
-    if (seta) seta.style.transform = `rotate(${grau}deg)`;
-    const label = box.querySelector(".bussola-grau");
-    const setores = ["N", "NE", "L", "SE", "S", "SO", "O", "NO"];
-    const rosa = setores[Math.round(((grau % 360) / 45)) % 8];
-    if (label) label.textContent = `${grau}° ${rosa}`;
+  document.querySelectorAll("[data-swell-dir]").forEach(box => {
+    const raw = box.dataset.swellDir;
+    const grau = Number(raw);
+    if (raw === "" || Number.isNaN(grau)) return;
+    const norm = ((grau % 360) + 360) % 360;
+    const rosa = grauParaRosa(norm);
+    const seta = box.querySelector("svg");
+    if (seta) seta.style.transform = `rotate(${norm}deg)`;
+    const label = box.querySelector("span");
+    if (label) label.textContent = `${Math.round(norm)}° ${rosa}`;
+  });
+
+  document.querySelectorAll("[data-vento-dir]").forEach(box => {
+    const raw = box.dataset.ventoDir;
+    const grau = Number(raw);
+    if (raw === "" || Number.isNaN(grau)) return;
+    const norm = ((grau % 360) + 360) % 360;
+    const rosa = grauParaRosa(norm);
+    const seta = box.querySelector("svg");
+    if (seta) seta.style.transform = `rotate(${norm}deg)`;
+    const label = box.querySelector("span");
+    if (label) label.textContent = `${Math.round(norm)}° ${rosa}`;
   });
 
   document.querySelectorAll(".card-atalho-grafico[data-alvo-bloco]").forEach(btn => {
@@ -2027,6 +2130,9 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       e.preventDefault();
       e.stopPropagation();
       const bloco = btn.dataset.alvoBloco;
+      if (btn.dataset.modoOnda && typeof window.swellnowSetModoOnda === "function") {
+        window.swellnowSetModoOnda(btn.dataset.modoOnda);
+      }
       const grid = document.querySelector(".grid-graficos");
       const alvo = grid
         ? (grid.querySelector(`.grafico-card[data-bloco="${bloco}"]`) || grid.querySelector(`[data-bloco="${bloco}"]`))
@@ -2043,13 +2149,6 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   const btnRefresh = document.getElementById("btn-atualizar-pagina");
   if (btnRefresh) btnRefresh.addEventListener("click", () => window.location.reload());
 
-  document.querySelectorAll(".bussola-box[data-vento-dir]").forEach(box => {
-    const grau = Number(box.dataset.ventoDir);
-    if (Number.isNaN(grau)) return;
-    const seta = box.querySelector(".bussola-seta");
-    if (seta) seta.style.transform = `rotate(${grau}deg)`;
-  });
-
   let mapaPicoInstancia = null;
 
   function montarOuAtualizarMapa(lat, lng, nome) {
@@ -2062,7 +2161,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     const renderFallbackMapa = () => {
       if (mapEl.dataset.fallbackAtivo) return;
       mapEl.dataset.fallbackAtivo = "1";
-      const coordsTxt = coordsValidas ? `Lat ${lat.toFixed(4)}, Lng ${lng.toFixed(4)}` : "Coordenadas indisponíveis";
+      const coordsTxt = coordsValidas ? `Lat ${fmtPt(lat, 4)}, Lng ${fmtPt(lng, 4)}` : "Coordenadas indisponíveis";
       const mapsUrl = coordsValidas ? `https://www.google.com/maps?q=${lat},${lng}` : "https://www.google.com/maps";
       mapEl.innerHTML = `
         <div class="mapa-fallback">
@@ -2471,6 +2570,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       "hora": "{{ h.data_hora|date:'d/m H:i' }}",
       "hora_curta": "{{ h.data_hora|date:'H:i' }}",
       "dia_curto": "{{ h.data_hora|date:'D' }}",
+      "ts_ms": {{ h.data_hora|date:'U' }}000,
       "vento_kt": {% if h.vento_kt is not None %}{{ h.vento_kt }}{% else %}null{% endif %},
       "rajada_kt": {% if h.rajada_kt is not None %}{{ h.rajada_kt }}{% else %}null{% endif %},
       "vento_kmh": {% if h.vento_kmh is not None %}{{ h.vento_kmh }}{% else %}null{% endif %},
@@ -2520,6 +2620,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
   const janelaInicial = "{{ janela_ativa|default:'24h'|escapejs }}";
   let limiteHoras = janelaInicial === "7d" ? 168 : (janelaInicial === "48h" ? 48 : 24);
+  let modoGraficoOnda = "potencia";
   let pontosAtuais = [];
   let indiceSincronizado = null;
   const chartControllers = [];
@@ -2532,6 +2633,11 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     sup:       ["vento", "potencia", "mare", "clima"],
     natacao:   ["vento", "potencia", "mare", "clima"],
   };
+
+  function fmtPt(valor, casas) {
+    if (valor === null || valor === undefined || Number.isNaN(Number(valor))) return "—";
+    return Number(valor).toFixed(casas).replace(".", ",");
+  }
 
   function normalizarMare(valor) {
     const txt = String(valor || "").trim();
@@ -2577,7 +2683,8 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   function grauParaRosa(grau) {
     if (grau === null || grau === undefined || Number.isNaN(Number(grau))) return "—";
     const setores = ["N", "NE", "L", "SE", "S", "SO", "O", "NO"];
-    return setores[Math.round(((Number(grau) % 360) / 45)) % 8];
+    const norm = ((Number(grau) % 360) + 360) % 360;
+    return setores[Math.round(norm / 45) % 8];
   }
 
   function calcularPotenciaKwM(h, t) {
@@ -2634,24 +2741,24 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     const pot = ambiente === "MAR" ? calcularPotenciaKwM(h, t) : null;
     const linhas = [`<strong>${p.dia_curto ? p.dia_curto + ", " : ""}${p.hora}</strong>`];
     if (ambiente === "MAR") {
-      if (typeof h === "number") linhas.push(`Onda: <strong>${h.toFixed(2)} m</strong>`);
-      if (typeof t === "number") linhas.push(`Período: <strong>${t.toFixed(1)} s</strong>`);
+      if (typeof h === "number") linhas.push(`Onda: <strong>${fmtPt(h, 2)} m</strong>`);
+      if (typeof t === "number") linhas.push(`Período: <strong>${fmtPt(t, 1)} s</strong>`);
       const dirSwell = direcaoSwell(p);
-      if (dirSwell !== null) linhas.push(`Swell: <strong>${dirSwell}° ${grauParaRosa(dirSwell)}</strong>`);
-      if (typeof pot === "number") linhas.push(`Potência: <strong>${pot.toFixed(1)} kW/m</strong>`);
+      if (dirSwell !== null) linhas.push(`Swell: <strong>${Math.round(dirSwell)}° ${grauParaRosa(dirSwell)}</strong>`);
+      if (typeof pot === "number") linhas.push(`Potência: <strong>${fmtPt(pot, 1)} kW/m</strong>`);
       if (typeof p.mare_m === "number") {
         const mareTxt = p.mare_tendencia ? ` • ${normalizarMare(p.mare_tendencia)}` : "";
-        linhas.push(`Maré: <strong>${p.mare_m.toFixed(2)} m</strong>${mareTxt}`);
+        linhas.push(`Maré: <strong>${fmtPt(p.mare_m, 2)} m</strong>${mareTxt}`);
       }
     }
     const vPrim = ventoValor(p, "vento");
     if (typeof vPrim === "number") {
       const secTxt = ehLagoa && typeof p.vento_kmh === "number"
-        ? ` (${p.vento_kmh.toFixed(1)} km/h)`
-        : (!ehLagoa && typeof p.vento_kt === "number" ? ` (${p.vento_kt.toFixed(1)} kt)` : "");
-      linhas.push(`Vento: <strong>${vPrim.toFixed(1)} ${unidadeVento}</strong>${secTxt} (${p.vento_dir_graus ?? "—"}° ${grauParaRosa(p.vento_dir_graus)})`);
+        ? ` (${fmtPt(p.vento_kmh, 1)} km/h)`
+        : (!ehLagoa && typeof p.vento_kt === "number" ? ` (${fmtPt(p.vento_kt, 1)} kt)` : "");
+      linhas.push(`Vento: <strong>${fmtPt(vPrim, 1)} ${unidadeVento}</strong>${secTxt} (${p.vento_dir_graus ?? "—"}° ${grauParaRosa(p.vento_dir_graus)})`);
     }
-    if (typeof p.temp_ar === "number") linhas.push(`Temp.: <strong>${p.temp_ar.toFixed(1)}°C</strong>`);
+    if (typeof p.temp_ar === "number") linhas.push(`Temp.: <strong>${fmtPt(p.temp_ar, 1)}°C</strong>`);
     return linhas.join("<br>");
   }
 
@@ -2708,10 +2815,10 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     if (horaEl) horaEl.textContent = `${p.dia_curto ? p.dia_curto + " " : ""}${p.hora}`;
     if (metEl) {
       const partes = [];
-      if (ambiente === "MAR" && typeof h === "number") partes.push(`Onda ${h.toFixed(2)}m`);
-      if (ambiente === "MAR" && typeof p.mare_m === "number") partes.push(`Maré ${p.mare_m.toFixed(2)}m`);
-      if (typeof vPrim === "number") partes.push(`Vento ${vPrim.toFixed(1)}${unidadeVento}`);
-      if (ambiente === "MAR" && typeof pot === "number") partes.push(`Pot ${pot.toFixed(1)}kW/m`);
+      if (ambiente === "MAR" && typeof h === "number") partes.push(`Onda ${fmtPt(h, 2)}m`);
+      if (ambiente === "MAR" && typeof p.mare_m === "number") partes.push(`Maré ${fmtPt(p.mare_m, 2)}m`);
+      if (typeof vPrim === "number") partes.push(`Vento ${fmtPt(vPrim, 1)}${unidadeVento}`);
+      if (ambiente === "MAR" && typeof pot === "number") partes.push(`Pot ${fmtPt(pot, 1)}kW/m`);
       metEl.textContent = partes.join(" • ") || "—";
     }
 
@@ -2747,8 +2854,8 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
         const vPrim = ventoValor(p, "vento");
         const cor = ambiente === "MAR" ? corPorPeriodo(t) : "#38bdf8";
         const rotulo = ambiente === "MAR"
-          ? (typeof t === "number" ? `${t.toFixed(0)}s` : "—")
-          : (typeof vPrim === "number" ? `${vPrim.toFixed(0)}kt` : "—");
+          ? (typeof t === "number" ? `${Math.round(t)}s` : "—")
+          : (typeof vPrim === "number" ? `${Math.round(vPrim)}kt` : "—");
         return `<div class="periodo-col" data-idx="${idx}"><div class="periodo-hora-topo">${p.hora_curta}</div><div class="periodo-pill" style="background:${cor};">${rotulo}</div></div>`;
       }).join("");
       periodoColsEl.querySelectorAll(".periodo-col").forEach(col => {
@@ -2764,7 +2871,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       if (escalaEl) {
         escalaEl.innerHTML = [1, 0.75, 0.5, 0.25].map(f => {
           const m = maxEscala * f;
-          return `<span>${Number.isInteger(m) ? m + "m" : m.toFixed(1).replace(".", ",") + "m"}</span>`;
+          return `<span>${Number.isInteger(m) ? m + "m" : fmtPt(m, 1) + "m"}</span>`;
         }).join("");
       }
       ondaColsEl.innerHTML = pontos.map((p, idx) => {
@@ -2773,7 +2880,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
         const pct = (typeof h === "number" && h > 0) ? Math.max(15, Math.min(100, (h / maxEscala) * 100)) : 15;
         const cor = corPorPotencia(pot);
         const textoCor = cor === "#ef4444" ? "#ffffff" : "#07131D";
-        return `<div class="onda-col" data-idx="${idx}"><div class="onda-pista"><div class="onda-barra-potencia" style="height:${pct.toFixed(0)}%;background:${cor};color:${textoCor};">${typeof h === "number" ? h.toFixed(1).replace(".", ",") + "m" : "—"}</div></div><div class="onda-col-hora">${p.hora_curta}</div></div>`;
+        return `<div class="onda-col" data-idx="${idx}"><div class="onda-pista"><div class="onda-barra-potencia" style="height:${pct.toFixed(0)}%;background:${cor};color:${textoCor};">${typeof h === "number" ? fmtPt(h, 2) + "m" : "—"}</div></div><div class="onda-col-hora">${p.hora_curta}</div></div>`;
       }).join("");
       ondaColsEl.querySelectorAll(".onda-col").forEach(col => {
         const idx = Number(col.dataset.idx);
@@ -2802,7 +2909,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
     const width = Math.max(300, container.clientWidth || 520);
     const isMob = window.innerWidth < 1280;
-    const height = isMob ? 190 : 220, padLeft = 42, padRight = 24, padTop = 22, padBottom = 28;
+    const height = isMob ? 206 : 236, padLeft = 44, padRight = 22, padTop = 20, padBottom = 36;
     const plotW = Math.max(60, width - padLeft - padRight);
     const plotH = Math.max(60, height - padTop - padBottom);
 
@@ -2843,9 +2950,33 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       const txt = document.createElementNS(svgNS, "text");
       txt.setAttribute("x", padLeft - 6); txt.setAttribute("y", (y + 3).toFixed(1));
       txt.setAttribute("text-anchor", "end"); txt.setAttribute("fill", "#8fa9bf"); txt.setAttribute("font-size", "10");
-      txt.textContent = (maxVal - frac * (maxVal - minVal)).toFixed(opcoes.decimais ?? 1);
+      txt.textContent = fmtPt(maxVal - frac * (maxVal - minVal), opcoes.decimais ?? 1);
       svg.appendChild(txt);
     }
+
+    const passoX = total <= 12 ? 1 : (total <= 24 ? 4 : (total <= 48 ? 8 : 24));
+    const indicesX = [];
+    for (let i = 0; i < total; i += passoX) indicesX.push(i);
+    if (total > 1 && indicesX[indicesX.length - 1] !== total - 1) indicesX.push(total - 1);
+
+    indicesX.forEach(idx => {
+      const x = xPos(idx);
+      const p = pontos[idx];
+      const tick = document.createElementNS(svgNS, "line");
+      tick.setAttribute("x1", x.toFixed(1)); tick.setAttribute("x2", x.toFixed(1));
+      tick.setAttribute("y1", (padTop + plotH).toFixed(1)); tick.setAttribute("y2", (padTop + plotH + 4).toFixed(1));
+      tick.setAttribute("stroke", "rgba(147, 176, 198, 0.35)");
+      svg.appendChild(tick);
+
+      const lbl = document.createElementNS(svgNS, "text");
+      lbl.setAttribute("x", x.toFixed(1));
+      lbl.setAttribute("y", (height - 8).toFixed(1));
+      lbl.setAttribute("text-anchor", idx === 0 ? "start" : (idx === total - 1 ? "end" : "middle"));
+      lbl.setAttribute("fill", "#8cb3cf");
+      lbl.setAttribute("font-size", "9.5");
+      lbl.textContent = total > 48 ? (p.hora || "").split(" ")[0] : (p.hora_curta || p.hora || "");
+      svg.appendChild(lbl);
+    });
 
     const dots = [];
     seriesConfig.forEach(serie => {
@@ -2921,10 +3052,13 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     const uvs = pontos.map(p => p.uv).filter(v => typeof v === "number");
     const nuvens = pontos.map(p => p.nuvens_pct).filter(v => typeof v === "number");
     info.textContent = `${pontos[0].hora_curta} até ${pontos[pontos.length - 1].hora} (${pontos.length}h)`;
+    const nuvensRow = nuvens.length
+      ? `<div class="clima-item"><div class="clima-item-esq">💧<div><div class="clima-item-label">Nebulosidade</div><div class="clima-item-sub">Média na janela</div></div></div><div class="clima-item-valor">${Math.round(nuvens.reduce((a, b) => a + b, 0) / nuvens.length)}%</div></div>`
+      : "";
     painel.innerHTML = `
-      <div class="clima-item"><div class="clima-item-esq">🌡️<div><div class="clima-item-label">Temp. máxima</div><div class="clima-item-sub">Mín: ${temps.length ? Math.min(...temps).toFixed(1) + "°C" : "—"}</div></div></div><div class="clima-item-valor">${temps.length ? Math.max(...temps).toFixed(1) + "°C" : "—"}</div></div>
-      <div class="clima-item"><div class="clima-item-esq">☀️<div><div class="clima-item-label">Índice UV</div><div class="clima-item-sub">Pico</div></div></div><div class="clima-item-valor">${uvs.length ? Math.max(...uvs).toFixed(1) : "—"}</div></div>
-      <div class="clima-item"><div class="clima-item-esq">💧<div><div class="clima-item-label">Nebulosidade</div><div class="clima-item-sub">Média</div></div></div><div class="clima-item-valor">${nuvens.length ? Math.round(nuvens.reduce((a, b) => a + b, 0) / nuvens.length) + "%" : "—"}</div></div>
+      <div class="clima-item"><div class="clima-item-esq">🌡️<div><div class="clima-item-label">Temp. máxima</div><div class="clima-item-sub">Mín: ${temps.length ? fmtPt(Math.min(...temps), 1) + "°C" : "—"}</div></div></div><div class="clima-item-valor">${temps.length ? fmtPt(Math.max(...temps), 1) + "°C" : "—"}</div></div>
+      <div class="clima-item"><div class="clima-item-esq">☀️<div><div class="clima-item-label">Índice UV</div><div class="clima-item-sub">Pico na janela</div></div></div><div class="clima-item-valor">${uvs.length ? fmtPt(Math.max(...uvs), 1) : "—"}</div></div>
+      ${nuvensRow}
     `;
   }
 
@@ -2942,16 +3076,21 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     if (mareExtremosEl && validas.length) {
       const pre = validas.reduce((a, b) => (b.mare_m > a.mare_m ? b : a), validas[0]);
       const bai = validas.reduce((a, b) => (b.mare_m < a.mare_m ? b : a), validas[0]);
-      mareExtremosEl.innerHTML = `<span>Preamar: <strong>${pre.mare_m.toFixed(2)} m</strong> (${pre.hora})</span><span>Baixa-mar: <strong>${bai.mare_m.toFixed(2)} m</strong> (${bai.hora})</span>`;
+      mareExtremosEl.innerHTML = `<span>Preamar: <strong>${fmtPt(pre.mare_m, 2)} m</strong> (${pre.hora})</span><span>Baixa-mar: <strong>${fmtPt(bai.mare_m, 2)} m</strong> (${bai.hora})</span>`;
     }
     if (mareListaEl && validas.length) {
       const extremos = [];
+      let ultimoTs = null;
       for (let i = 1; i < validas.length - 1; i++) {
         const prev = validas[i - 1].mare_m, curr = validas[i].mare_m, next = validas[i + 1].mare_m;
+        const ts = Number(validas[i].ts_ms || 0);
+        if (ultimoTs && ts && Math.abs(ts - ultimoTs) < 3 * 3600 * 1000) continue;
         if (curr >= prev && curr >= next && (curr > prev || curr > next)) {
-          extremos.push(`▲ ${curr.toFixed(2)}m (${validas[i].hora_curta})`);
+          extremos.push(`▲ ${fmtPt(curr, 2)}m (${validas[i].hora_curta})`);
+          ultimoTs = ts;
         } else if (curr <= prev && curr <= next && (curr < prev || curr < next)) {
-          extremos.push(`▼ ${curr.toFixed(2)}m (${validas[i].hora_curta})`);
+          extremos.push(`▼ ${fmtPt(curr, 2)}m (${validas[i].hora_curta})`);
+          ultimoTs = ts;
         }
       }
       mareListaEl.innerHTML = extremos.slice(0, 6).map(txt => `<span class="extremo-chip">${txt}</span>`).join("");
@@ -2976,12 +3115,12 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
         : "Pesada";
       const delta = vals[vals.length - 1] - vals[0];
       const tendenciaTxt = delta > 0.35 ? "subindo" : delta < -0.35 ? "caindo" : "estável";
-      if (potResumoEl) potResumoEl.textContent = `Pico: ${maxP.toFixed(1)} kW/m às ${horaPico}`;
+      if (potResumoEl) potResumoEl.textContent = `Pico: ${fmtPt(maxP, 1)} kW/m às ${horaPico}`;
       if (potFaixaEl) {
         potFaixaEl.innerHTML =
           `<span>Leitura: <strong>${rotuloForca}</strong></span>` +
-          `<span>Média: <strong>${mediaP.toFixed(1)} kW/m</strong></span>` +
-          `<span>Janela (${minP.toFixed(1)}–${maxP.toFixed(1)}): <strong>${tendenciaTxt}</strong></span>`;
+          `<span>Média: <strong>${fmtPt(mediaP, 1)} kW/m</strong></span>` +
+          `<span>Janela (${fmtPt(minP, 1)}–${fmtPt(maxP, 1)}): <strong>${tendenciaTxt}</strong></span>`;
       }
     }
   }
@@ -2992,15 +3131,16 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     tbody.innerHTML = pontos.map(p => {
       const hRef = alturaOnda(p), tRef = periodoOnda(p), potRef = calcularPotenciaKwM(hRef, tRef);
       const colMar = ambiente === "MAR"
-        ? `<td>${typeof p.mare_m === "number" ? p.mare_m.toFixed(2) + " m" : "—"}</td><td>${typeof hRef === "number" ? hRef.toFixed(2) + "m" : "—"} / ${typeof potRef === "number" ? potRef.toFixed(1) + " kW/m" : "—"}</td>`
+        ? `<td>${typeof p.mare_m === "number" ? fmtPt(p.mare_m, 2) + " m" : "—"}</td><td>${typeof hRef === "number" ? fmtPt(hRef, 2) + "m" : "—"} / ${typeof potRef === "number" ? fmtPt(potRef, 1) + " kW/m" : "—"}</td>`
         : "";
-      const vKmh = typeof p.vento_kmh === "number" ? p.vento_kmh.toFixed(1) : "—";
-      const vKt = typeof p.vento_kt === "number" ? p.vento_kt.toFixed(1) : "—";
-      const rKmh = typeof p.rajada_kmh === "number" ? p.rajada_kmh.toFixed(1) : "—";
-      const rKt = typeof p.rajada_kt === "number" ? p.rajada_kt.toFixed(1) : "—";
+      const vKmh = typeof p.vento_kmh === "number" ? fmtPt(p.vento_kmh, 1) : "—";
+      const vKt = typeof p.vento_kt === "number" ? fmtPt(p.vento_kt, 1) : "—";
+      const rKmh = typeof p.rajada_kmh === "number" ? fmtPt(p.rajada_kmh, 1) : "—";
+      const rKt = typeof p.rajada_kt === "number" ? fmtPt(p.rajada_kt, 1) : "—";
       const colVento = ehLagoa ? `${vKt} kt (${vKmh} km/h)` : `${vKmh} km/h (${vKt} kt)`;
       const colRajada = ehLagoa ? `${rKt} kt (${rKmh} km/h)` : `${rKmh} km/h (${rKt} kt)`;
-      return `<tr><td>${p.hora}</td><td>${colVento}</td><td>${colRajada}</td><td>${p.vento_dir_graus ?? "—"}°</td>${colMar}<td>${typeof p.temp_ar === "number" ? p.temp_ar.toFixed(1) + "°C" : "—"} • UV ${p.uv ?? "—"} • ${p.nuvens_pct ?? "—"}%</td></tr>`;
+      const nuvensTxt = typeof p.nuvens_pct === "number" ? ` • ${p.nuvens_pct}%` : "";
+      return `<tr><td>${p.hora}</td><td>${colVento}</td><td>${colRajada}</td><td>${p.vento_dir_graus ?? "—"}° ${grauParaRosa(p.vento_dir_graus)}</td>${colMar}<td>${typeof p.temp_ar === "number" ? fmtPt(p.temp_ar, 1) + "°C" : "—"} • UV ${p.uv ?? "—"}${nuvensTxt}</td></tr>`;
     }).join("");
   }
 
@@ -3017,31 +3157,59 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
   function atualizarPicosCards(pontos) {
     if (!Array.isArray(pontos) || !pontos.length) return;
+    const agoraMs = Date.now() - 30 * 60 * 1000;
+    const futuros = pontos.filter(p => Number(p.ts_ms || 0) >= agoraMs);
+    const basePico = futuros.length ? futuros : pontos;
+    const sufixoJanela = futuros.length ? "" : " (janela)";
+
     const ondaPicoEl = document.getElementById("card-onda-pico");
     if (ondaPicoEl && ambiente === "MAR") {
       let melhorOnda = null;
-      pontos.forEach(p => {
+      basePico.forEach(p => {
         const h = alturaOnda(p);
         if (typeof h === "number" && (!melhorOnda || h > melhorOnda.val)) {
           melhorOnda = { val: h, hora: p.hora_curta || p.hora || "" };
         }
       });
       ondaPicoEl.textContent = melhorOnda
-        ? ` • Pico ${melhorOnda.val.toFixed(2).replace(".", ",")} m (${melhorOnda.hora})`
+        ? ` • Pico${sufixoJanela} ${fmtPt(melhorOnda.val, 2)} m (${melhorOnda.hora})`
         : "";
     }
+
     const ventoPicoEl = document.getElementById("card-vento-pico");
     if (ventoPicoEl) {
       let melhorVento = null;
-      pontos.forEach(p => {
+      basePico.forEach(p => {
         const v = ventoValor(p, "vento");
         if (typeof v === "number" && (!melhorVento || v > melhorVento.val)) {
           melhorVento = { val: v, hora: p.hora_curta || p.hora || "" };
         }
       });
       ventoPicoEl.textContent = melhorVento
-        ? ` • Pico ${melhorVento.val.toFixed(1).replace(".", ",")} ${unidadeVento} (${melhorVento.hora})`
+        ? ` • Pico${sufixoJanela} ${fmtPt(melhorVento.val, 1)} ${unidadeVento} (${melhorVento.hora})`
         : "";
+    }
+  }
+
+  function sincronizarCabecalhoOnda() {
+    const tituloEl = document.getElementById("potencia-titulo-card");
+    const unidadeEl = document.getElementById("potencia-unidade-card");
+    const legendaEl = document.getElementById("potencia-legenda-serie");
+    const btnModoEl = document.getElementById("btn-alternar-onda");
+    const badgeEl = document.getElementById("potencia-escala-badge");
+    if (!tituloEl || !unidadeEl || !legendaEl || !btnModoEl) return;
+
+    if (modoGraficoOnda === "altura") {
+      tituloEl.innerHTML = 'Altura da Onda <span class="badge-escala">Curva horária</span>';
+      unidadeEl.textContent = "m";
+      legendaEl.innerHTML = '<span class="swatch" style="background:#38bdf8;"></span>Altura de onda (m)';
+      btnModoEl.textContent = "Ver potência (kW/m)";
+      if (badgeEl) badgeEl.style.display = "none";
+    } else {
+      tituloEl.innerHTML = 'Potência da Onda <span class="badge-escala" id="potencia-escala-badge">Eixo truncado</span>';
+      unidadeEl.textContent = "kW/m";
+      legendaEl.innerHTML = '<span class="swatch" style="background: var(--power);"></span>Potência (kW/m — não equivale a J)';
+      btnModoEl.textContent = "Ver altura (m)";
     }
   }
 
@@ -3055,6 +3223,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       const hRef = alturaOnda(p), tRef = periodoOnda(p);
       return {
         ...p,
+        altura_onda_ref_m: typeof hRef === "number" ? hRef : null,
         potencia_onda_ref_kwm: calcularPotenciaKwM(hRef, tRef),
         vento_plot: ventoValor(p, "vento"),
         rajada_plot: ventoValor(p, "rajada")
@@ -3067,11 +3236,18 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     atualizarPicosCards(recorte);
     atualizarClima(recorte);
     atualizarTabela(recorte);
+    sincronizarCabecalhoOnda();
 
     if (ambiente === "MAR") {
-      renderizarSerieSVG("chart-potencia", processados, [
-        { campo: "potencia_onda_ref_kwm", cor: "#f97316", largura: "2.5", preencher: true }
-      ], { decimais: 1, forcarZeroBase: false });
+      if (modoGraficoOnda === "altura") {
+        renderizarSerieSVG("chart-potencia", processados, [
+          { campo: "altura_onda_ref_m", cor: "#38bdf8", largura: "2.5", preencher: true }
+        ], { decimais: 2, forcarZeroBase: true });
+      } else {
+        renderizarSerieSVG("chart-potencia", processados, [
+          { campo: "potencia_onda_ref_kwm", cor: "#f97316", largura: "2.5", preencher: true }
+        ], { decimais: 1, forcarZeroBase: false });
+      }
 
       renderizarSerieSVG("chart-mare", recorte, [
         { campo: "mare_m", cor: "#2563eb", largura: "2.5", preencher: true }
@@ -3086,6 +3262,20 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     if (indiceSincronizado !== null) sincronizarCursor(indiceSincronizado);
   }
 
+  window.swellnowSetModoOnda = (novoModo) => {
+    if (novoModo !== "altura" && novoModo !== "potencia") return;
+    modoGraficoOnda = novoModo;
+    renderizarTudo();
+  };
+
+  const btnAlternarOnda = document.getElementById("btn-alternar-onda");
+  if (btnAlternarOnda) {
+    btnAlternarOnda.addEventListener("click", () => {
+      modoGraficoOnda = modoGraficoOnda === "potencia" ? "altura" : "potencia";
+      renderizarTudo();
+    });
+  }
+
   document.querySelectorAll(".range-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".range-btn").forEach(b => b.classList.remove("ativo"));
@@ -3093,6 +3283,11 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       limiteHoras = Number(btn.dataset.horas) || 24;
       const hiddenJanela = document.getElementById("input-janela-hidden");
       if (hiddenJanela && btn.dataset.janela) hiddenJanela.value = btn.dataset.janela;
+      const url = new URL(window.location.href);
+      if (btn.dataset.janela) {
+        url.searchParams.set("janela", btn.dataset.janela);
+        window.history.replaceState({}, "", url.toString());
+      }
       renderizarTudo();
     });
   });

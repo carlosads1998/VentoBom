@@ -16,6 +16,8 @@ TendenciaMare = Literal["ENCHENDO", "CHEIA", "VAZANDO", "SECA"]
 PERIODO_M2_HORAS = 12.4206
 # Janela ao redor do horário exato de um extremo para classificar como CHEIA ou SECA
 TOLERANCIA_EXTREMO_MINUTOS = 12
+# Distância mínima entre extremos consecutivos para evitar platô/duplicata
+MIN_HORAS_ENTRE_EXTREMOS = 3.0
 # Fator multiplicador opcional de amplitude por nome de pico (ex.: {"cumbuco": 1.0})
 FATOR_AMPLITUDE_MARE_POR_PICO: dict[str, float] = {}
 # Margem base para buscar extremos ao redor do instante deslocado
@@ -67,6 +69,44 @@ def _fator_amplitude_pico(pico: Pico) -> float:
     return fator if fator > 0 else 1.0
 
 
+def _deduplicar_extremos_ordenados(
+    extremos: list[tuple[datetime, float]],
+    min_horas: float = MIN_HORAS_ENTRE_EXTREMOS,
+) -> list[tuple[datetime, float]]:
+    """
+    Remove extremos muito próximos no tempo (platô/duplicata), mantendo o mais
+    extremo dentro da janela local (menor em vale, maior em pico).
+    """
+    if len(extremos) <= 1:
+        return extremos
+
+    ordenados = sorted(extremos, key=lambda item: item[0])
+    resultado: list[tuple[datetime, float]] = [ordenados[0]]
+
+    for dt_atual, h_atual in ordenados[1:]:
+        dt_prev, h_prev = resultado[-1]
+        diff_horas = abs((dt_atual - dt_prev).total_seconds()) / 3600.0
+        if diff_horas >= min_horas:
+            resultado.append((dt_atual, h_atual))
+            continue
+
+        # Decide se o cluster atual parece vale (mínimo) ou pico (máximo) usando vizinho anterior
+        eh_vale = False
+        if len(resultado) >= 2:
+            _, h_antes = resultado[-2]
+            if h_prev <= h_antes and h_atual <= h_antes:
+                eh_vale = True
+
+        if eh_vale:
+            if h_atual < h_prev:
+                resultado[-1] = (dt_atual, h_atual)
+        else:
+            if h_atual > h_prev:
+                resultado[-1] = (dt_atual, h_atual)
+
+    return resultado
+
+
 def _classificar_tendencia(
     dt_alvo: datetime,
     dt_anterior: datetime,
@@ -109,7 +149,6 @@ def _interpolar_cossenoidal(
         return LeituraMare(altura_m=_arredondar_2(h0_cal), tendencia="CHEIA", fonte="CHM_COSSENO")
 
     fracao = max(0.0, min(1.0, (dt_alvo - t0).total_seconds() / duracao_total))
-    # Curva cossenoidal suave entre o extremo anterior (fracao=0 -> h0) e próximo (fracao=1 -> h1)
     fator_suave = 0.5 * (1.0 - math.cos(math.pi * fracao))
     altura_interp = h0_cal + (h1_cal - h0_cal) * fator_suave
 
@@ -130,15 +169,12 @@ def _calcular_fallback_harmonico(
     """Fallback harmônico semidiurno M2 calibrado para referência de maré."""
     amplitude_pico = max(0.3, float(pico.amplitude_media_fallback or Decimal("2.40"))) * fator_amplitude
     semi_amplitude = amplitude_pico / 2.0
-    # Base ajustada para portos com variação ampla (ex.: Fortaleza)
     nivel_base = 0.25 if amplitude_pico >= 2.0 else 0.65
 
-    # Referência astronômica estável em UTC para fase contínua
     epoca_ref = datetime(2026, 1, 1, 0, 0, tzinfo=dt_timezone.utc)
     dt_utc = dt_alvo.astimezone(dt_timezone.utc)
     horas_desde_epoca = (dt_utc - epoca_ref).total_seconds() / 3600.0
 
-    # Ciclo sinódico lunar (~29.53 dias) modula amplitude entre quadratura (~0.80) e sizígia (~1.20)
     ciclo_lunar_rad = 2.0 * math.pi * (horas_desde_epoca / (29.53059 * 24.0))
     modulacao = 1.0 + 0.20 * math.cos(ciclo_lunar_rad)
 
@@ -183,7 +219,6 @@ def _obter_extremos_deslocados(
     if chave in _CACHE_EXTREMOS:
         return _CACHE_EXTREMOS[chave]
 
-    # Compensamos a defasagem do pico e ampliamos a margem para não cortar extremos nas bordas
     dt_porto = dt_local - deslocamento
     margem = timedelta(hours=MARGEM_EXTREMOS_HORAS) + abs(deslocamento)
     janela_inicio = dt_porto - margem
@@ -195,18 +230,18 @@ def _obter_extremos_deslocados(
         data_hora__lte=janela_fim,
     ).order_by("data_hora")
 
-    # Deduplica por timestamp deslocado e garante ordenação cronológica
     extremos_por_instante: dict[datetime, float] = {}
     for ext in extremos_raw:
         ext_local = _garantir_aware(ext.data_hora, tz) + deslocamento
         extremos_por_instante[ext_local] = float(ext.altura_metros)
 
     ordenados = sorted(extremos_por_instante.items(), key=lambda item: item[0])
+    deduplicados = _deduplicar_extremos_ordenados(ordenados)
 
     if len(_CACHE_EXTREMOS) >= _MAX_CACHE_EXTREMOS:
         _CACHE_EXTREMOS.clear()
-    _CACHE_EXTREMOS[chave] = ordenados
-    return ordenados
+    _CACHE_EXTREMOS[chave] = deduplicados
+    return deduplicados
 
 
 def calcular_mare_para_pico(pico: Pico, data_hora: datetime) -> LeituraMare | None:

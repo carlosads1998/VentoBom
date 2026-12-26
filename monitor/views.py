@@ -2,6 +2,7 @@ import hmac
 import io
 import json
 import logging
+import math
 import os
 import threading
 import time
@@ -358,6 +359,53 @@ def _montar_json_ld_pico(
     return json.dumps(payload, ensure_ascii=False)
 
 
+def _distancia_pico_km(origem, destino) -> float:
+    lat1 = getattr(origem, "latitude", None)
+    lon1 = getattr(origem, "longitude", None)
+    lat2 = getattr(destino, "latitude", None)
+    lon2 = getattr(destino, "longitude", None)
+    if None in (lat1, lon1, lat2, lon2):
+        return float("inf")
+    try:
+        r = 6371.0
+        p1, p2 = math.radians(float(lat1)), math.radians(float(lat2))
+        dlat = math.radians(float(lat2) - float(lat1))
+        dlon = math.radians(float(lon2) - float(lon1))
+        a = (
+            math.sin(dlat / 2) ** 2
+            + math.cos(p1) * math.cos(p2) * math.sin(dlon / 2) ** 2
+        )
+        return 2.0 * r * math.asin(math.sqrt(a))
+    except (TypeError, ValueError):
+        return float("inf")
+
+
+def _ordenar_picos_proximos(pico_atual, candidatos, limite: int = 6):
+    com_coord = [p for p in candidatos if _distancia_pico_km(pico_atual, p) < float("inf")]
+    if com_coord:
+        ordenados = sorted(
+            com_coord,
+            key=lambda p: (
+                _distancia_pico_km(pico_atual, p),
+                0 if getattr(p, "tipo", None) == getattr(pico_atual, "tipo", None) else 1,
+                p.nome.lower(),
+            ),
+        )
+        return ordenados[:limite]
+
+    estado_id = (
+        pico_atual.cidade.estado_id
+        if (pico_atual.cidade and pico_atual.cidade.estado_id)
+        else None
+    )
+    mesmo_estado = (
+        [p for p in candidatos if p.cidade and p.cidade.estado_id == estado_id]
+        if estado_id is not None
+        else []
+    )
+    return (mesmo_estado or candidatos)[:limite]
+
+
 def _montar_contexto_previsao(request, pico_selecionado, picos=None):
     if picos is None:
         picos = list(Pico.objects.select_related("cidade", "cidade__estado").order_by("nome"))
@@ -405,19 +453,8 @@ def _montar_contexto_previsao(request, pico_selecionado, picos=None):
         )
         canonical_url = f"{SITE_BASE_URL}{pico_selecionado.get_absolute_url()}"
 
-        estado_id = (
-            pico_selecionado.cidade.estado_id
-            if (pico_selecionado.cidade and pico_selecionado.cidade.estado_id)
-            else None
-        )
         relacionados_qs = [p for p in picos if p.id != pico_selecionado.id and p.slug]
-        if estado_id is not None:
-            mesmo_estado = [
-                p for p in relacionados_qs if p.cidade and p.cidade.estado_id == estado_id
-            ]
-            picos_relacionados = (mesmo_estado or relacionados_qs)[:6]
-        else:
-            picos_relacionados = relacionados_qs[:6]
+        picos_relacionados = _ordenar_picos_proximos(pico_selecionado, relacionados_qs, limite=6)
 
         seo_resumo_pico = _extrair_resumo_pacote_seo(
             pico_selecionado, cidade_nome, estado_sigla, pacote
