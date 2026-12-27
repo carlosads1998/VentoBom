@@ -21,6 +21,7 @@ from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.text import slugify
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
@@ -44,7 +45,7 @@ from monitor.services.consulta import modalidades_disponiveis_para_pico, obter_p
 logger = logging.getLogger(__name__)
 
 _CRON_LOCK = threading.Lock()
-_CRON_CACHE_KEY = "swellon_cron_atualizar_previsoes_ativo"
+_CRON_CACHE_KEY = "swellnow_cron_atualizar_previsoes_ativo"
 _CRON_CACHE_TTL_S = 1800  # 30 minutos de segurança caso um worker reinicie
 
 JANELAS_VALIDAS = ("24h", "48h", "7d")
@@ -170,8 +171,9 @@ def _executar_atualizacao_em_background(
             _liberar_lock_cron()
 
 
-def _resolver_pico_e_modalidade(request):
-    picos = list(Pico.objects.select_related("cidade", "cidade__estado").order_by("nome"))
+def _resolver_pico_e_modalidade(request, picos=None):
+    if picos is None:
+        picos = list(Pico.objects.select_related("cidade", "cidade__estado").order_by("nome"))
     pico_id_raw = (request.GET.get("pico") or request.POST.get("pico") or "").strip()
 
     pico_selecionado = None
@@ -270,25 +272,32 @@ def _extrair_resumo_pacote_seo(pico, cidade_nome: str, estado_sigla: str, pacote
     if not pacote:
         return fallback
 
-    resumo = _ler_campo_pacote(pacote, "resumo") or pacote
+    atual = _ler_campo_pacote(pacote, "atual") or pacote
+    resumo = _ler_campo_pacote(pacote, "resumo") or atual
     partes = []
 
-    altura_onda = _ler_campo_pacote(resumo, "altura_onda_m", "onda_m", "altura_m")
-    periodo = _ler_campo_pacote(resumo, "periodo_s", "periodo")
-    vento_kt = _ler_campo_pacote(resumo, "vento_kt", "vento_nos")
-    vento_kmh = _ler_campo_pacote(resumo, "vento_kmh")
-    mare = _ler_campo_pacote(resumo, "mare_status", "mare")
+    altura_onda = (
+        _ler_campo_pacote(atual, "ondulacao_principal_m", "onda_total_m", "swell_m")
+        or _ler_campo_pacote(resumo, "altura_onda_m", "onda_m", "altura_m")
+    )
+    periodo = (
+        _ler_campo_pacote(atual, "ondulacao_principal_s", "onda_total_s", "swell_s")
+        or _ler_campo_pacote(resumo, "periodo_s", "periodo")
+    )
+    vento_kt = _ler_campo_pacote(atual, "vento_kt") or _ler_campo_pacote(resumo, "vento_kt", "vento_nos")
+    vento_kmh = _ler_campo_pacote(atual, "vento_kmh") or _ler_campo_pacote(resumo, "vento_kmh")
+    mare = _ler_campo_pacote(atual, "mare_tendencia") or _ler_campo_pacote(resumo, "mare_status", "mare")
 
-    if altura_onda:
+    if altura_onda is not None:
         txt_onda = f"ondas de {altura_onda} m"
-        if periodo:
+        if periodo is not None:
             txt_onda += f" ({periodo} s)"
         partes.append(txt_onda)
 
-    if vento_kt or vento_kmh:
-        if vento_kt and vento_kmh:
+    if vento_kt is not None or vento_kmh is not None:
+        if vento_kt is not None and vento_kmh is not None:
             partes.append(f"vento de {vento_kt} kt ({vento_kmh} km/h)")
-        elif vento_kt:
+        elif vento_kt is not None:
             partes.append(f"vento de {vento_kt} kt")
         else:
             partes.append(f"vento de {vento_kmh} km/h")
@@ -356,7 +365,7 @@ def _montar_json_ld_pico(
         "@context": "https://schema.org",
         "@graph": [breadcrumbs, place],
     }
-    return json.dumps(payload, ensure_ascii=False)
+    return json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
 
 
 def _distancia_pico_km(origem, destino) -> float:
@@ -387,7 +396,7 @@ def _ordenar_picos_proximos(pico_atual, candidatos, limite: int = 6):
             com_coord,
             key=lambda p: (
                 _distancia_pico_km(pico_atual, p),
-                0 if getattr(p, "tipo", None) == getattr(pico_atual, "tipo", None) else 1,
+                0 if getattr(p, "ambiente", None) == getattr(pico_atual, "ambiente", None) else 1,
                 p.nome.lower(),
             ),
         )
@@ -557,7 +566,8 @@ def previsao_view(request):
         if pico_alvo is None:
             pico_alvo = get_object_or_404(Pico, pk=pico_get_raw)
         if not pico_alvo.slug:
-            pico_alvo.save()
+            pico_alvo.slug = slugify(f"{pico_alvo.nome}-{pico_alvo.pk}")
+            pico_alvo.save(update_fields=["slug"])
         query = _montar_query_filtros(
             modalidade=(request.GET.get("modalidade") or "").strip(),
             janela=(request.GET.get("janela") or "").strip().lower(),
@@ -571,11 +581,14 @@ def previsao_view(request):
 
 @never_cache
 def pico_detalhe(request, slug: str):
-    pico = get_object_or_404(
-        Pico.objects.select_related("cidade", "cidade__estado"),
-        slug=slug,
-    )
-    contexto = _montar_contexto_previsao(request, pico_selecionado=pico)
+    picos = list(Pico.objects.select_related("cidade", "cidade__estado").order_by("nome"))
+    pico = next((p for p in picos if p.slug == slug), None)
+    if pico is None:
+        pico = get_object_or_404(
+            Pico.objects.select_related("cidade", "cidade__estado"),
+            slug=slug,
+        )
+    contexto = _montar_contexto_previsao(request, pico_selecionado=pico, picos=picos)
     return render(request, "monitor/previsao.html", contexto)
 
 
@@ -1152,6 +1165,7 @@ def cron_atualizar_previsoes(request):
         try:
             pico_id = int(pico_id_raw)
         except ValueError:
+            logger.warning("Parâmetro pico_id inválido no cron: %s", pico_id_raw)
             pico_id = None
 
     sem_cache = (request.GET.get("sem_cache") or "").strip().lower() in ("1", "true", "yes")
