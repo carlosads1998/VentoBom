@@ -487,7 +487,8 @@ def _montar_contexto_previsao(request, pico_selecionado, picos=None):
         canonical_url = f"{SITE_BASE_URL}/"
 
     return {
-        "picos": picos,
+        "picos": [pico_selecionado] if pico_selecionado else [],
+        "total_picos": len(picos),
         "pacote": pacote,
         "pico_selecionado": pico_selecionado,
         "pico": pico_selecionado,
@@ -1220,4 +1221,38 @@ def cron_atualizar_previsoes(request):
             "mensagem": f"Atualização iniciada em segundo plano para {dias} dia(s){detalhe}.",
         },
         status=200,
+    )
+
+@require_GET
+def api_picos(request):
+    cache_key = "swellnow_api_picos_v1"
+    dados = cache.get(cache_key)
+    if dados is None:
+        qs = (
+            Pico.objects.select_related("cidade", "cidade__estado")
+            .order_by("nome")
+        )
+        dados = [
+            {
+                "id": p.id,
+                "slug": p.slug or "",
+                "nome": p.nome,
+                "ambiente": p.ambiente,
+                "ambiente_display": p.get_ambiente_display(),
+                "cidade_id": p.cidade_id or "",
+                "cidade_nome": p.cidade.nome if p.cidade else "",
+                "estado": (
+                    p.cidade.estado.sigla
+                    if (p.cidade and p.cidade.estado)
+                    else ""
+                ),
+            }
+            for p in qs
+        ]
+        cache.set(cache_key, dados, timeout=3600)
+
+    return JsonResponse(
+        {"picos": dados},
+        safe=True,
+        json_dumps_params={"ensure_ascii": False},
     )
