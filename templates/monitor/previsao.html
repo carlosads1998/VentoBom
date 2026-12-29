@@ -1487,7 +1487,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 </head>
 <body>
 <div class="cockpit-shell{% if not pacote or not pacote.pico %} sem-pico{% endif %}">
-  {% if picos %}
+  {% if total_picos %}
     <div class="header-pill-mobile-only">{% include "monitor/partials/header_pill.html" with aba_ativa="previsao" pico_id=pacote.pico.id modalidade_ativa=modalidade_ativa janela_ativa=janela_ativa %}</div>
 
     <header class="topbar">
