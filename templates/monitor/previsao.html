@@ -1632,7 +1632,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       <aside class="col-esquerda painel-lateral" aria-label="Lista de picos">
         <div class="painel-titulo">
           <span>Picos</span>
-          <span>{{ picos|length }}</span>
+          <span>{{ total_picos|default:picos|length }}</span>
         </div>
 
         <form method="get" id="form-filtros" class="filtros-compactos">
@@ -3573,6 +3573,190 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     if (selPicoForm) selPicoForm.value = selPicoMob.value;
     navegarParaPico(selPicoMob.value);
   });
+})();
+</script>
+
+<script>
+(function() {
+  let cachePicos = null;
+  let carregando = null;
+
+  async function obterPicosApi() {
+    if (cachePicos) return cachePicos;
+    if (!carregando) {
+      carregando = fetch("/api/picos/")
+        .then(r => r.json())
+        .then(d => {
+          cachePicos = Array.isArray(d.picos) ? d.picos : [];
+          return cachePicos;
+        })
+        .catch(() => []);
+    }
+    return carregando;
+  }
+
+  function popularTudo(picos) {
+    if (!picos.length) return;
+    const selEst = document.getElementById("filtro-estado");
+    const selCid = document.getElementById("filtro-cidade");
+    const selPico = document.getElementById("filtro-pico");
+    const mobEst = document.getElementById("mob-sel-estado");
+    const mobCid = document.getElementById("mob-sel-cidade");
+    const mobPico = document.getElementById("mob-sel-pico");
+    const lista = document.getElementById("lista-picos-cockpit");
+
+    const janela = (document.getElementById("input-janela-hidden") || {}).value || "24h";
+    const mod = (typeof window.swellnowGetModalidade === "function" ? window.swellnowGetModalidade() : "") || "";
+
+    const ufs = Array.from(new Set(picos.map(p => (p.estado || "").toUpperCase()).filter(Boolean))).sort();
+    [selEst, mobEst].forEach(sel => {
+      if (!sel || sel.options.length > 1) return;
+      ufs.forEach(uf => {
+        const o = document.createElement("option");
+        o.value = uf;
+        o.textContent = uf;
+        sel.appendChild(o);
+      });
+    });
+
+    const atualizarCidadesEPicos = (estEl, cidEl, picoEl, placeholderCid) => {
+      if (!estEl || !cidEl || !picoEl) return;
+      const uf = estEl.value;
+      const cidAtual = cidEl.value;
+      const cidMap = new Map();
+      picos.forEach(p => {
+        if (p.cidade_id && (!uf || (p.estado || "").toUpperCase() === uf)) {
+          cidMap.set(String(p.cidade_id), p.cidade_nome || "");
+        }
+      });
+      cidEl.innerHTML = `<option value="">${placeholderCid}</option>`;
+      Array.from(cidMap.entries())
+        .sort((a, b) => a[1].localeCompare(b[1]))
+        .forEach(([id, nome]) => {
+          const o = document.createElement("option");
+          o.value = id;
+          o.textContent = nome;
+          cidEl.appendChild(o);
+        });
+      if (cidAtual && cidMap.has(cidAtual)) cidEl.value = cidAtual;
+
+      const cid = cidEl.value;
+      const picoAtual = picoEl.value;
+      picoEl.innerHTML = '<option value="">Selecione o pico</option>';
+      picos
+        .filter(p => (!uf || (p.estado || "").toUpperCase() === uf) && (!cid || String(p.cidade_id) === cid))
+        .forEach(p => {
+          const o = document.createElement("option");
+          o.value = String(p.id);
+          o.dataset.slug = p.slug || "";
+          o.dataset.amb = p.ambiente_display || "";
+          o.dataset.estado = p.estado || "";
+          o.dataset.cidade = String(p.cidade_id || "");
+          o.dataset.cidadeNome = p.cidade_nome || "";
+          o.textContent = `${p.nome} (${p.ambiente_display || p.ambiente})`;
+          if (String(p.id) === String(picoAtual)) o.selected = true;
+          picoEl.appendChild(o);
+        });
+    };
+
+    atualizarCidadesEPicos(selEst, selCid, selPico, "Selecione a cidade");
+    atualizarCidadesEPicos(mobEst, mobCid, mobPico, "Todas as cidades");
+
+    if (selEst && !selEst.dataset.apiBound) {
+      selEst.dataset.apiBound = "1";
+      selEst.addEventListener("change", () => atualizarCidadesEPicos(selEst, selCid, selPico, "Selecione a cidade"));
+    }
+    if (selCid && !selCid.dataset.apiBound) {
+      selCid.dataset.apiBound = "1";
+      selCid.addEventListener("change", () => atualizarCidadesEPicos(selEst, selCid, selPico, "Selecione a cidade"));
+    }
+    if (selPico && !selPico.dataset.apiBound) {
+      selPico.dataset.apiBound = "1";
+      selPico.addEventListener("change", () => {
+        const alvo = picos.find(p => String(p.id) === String(selPico.value));
+        if (!alvo) { window.location.href = "/"; return; }
+        window.location.href = (typeof window.swellnowMontarUrlPico === "function")
+          ? window.swellnowMontarUrlPico(alvo.id, alvo.slug, mod, janela)
+          : (alvo.slug ? `/pico/${encodeURIComponent(alvo.slug)}/` : `/?pico=${alvo.id}`);
+      });
+    }
+
+    if (mobEst && !mobEst.dataset.apiBound) {
+      mobEst.dataset.apiBound = "1";
+      mobEst.addEventListener("change", () => atualizarCidadesEPicos(mobEst, mobCid, mobPico, "Todas as cidades"));
+    }
+    if (mobCid && !mobCid.dataset.apiBound) {
+      mobCid.dataset.apiBound = "1";
+      mobCid.addEventListener("change", () => atualizarCidadesEPicos(mobEst, mobCid, mobPico, "Todas as cidades"));
+    }
+
+    if (lista && lista.children.length <= 1) {
+      const ativoId = "{{ pacote.pico.id|default:'' }}";
+      lista.innerHTML = picos.map(p => {
+        const href = (typeof window.swellnowMontarUrlPico === "function")
+          ? window.swellnowMontarUrlPico(p.id, p.slug, mod, janela)
+          : (p.slug ? `/pico/${encodeURIComponent(p.slug)}/` : `/?pico=${p.id}`);
+        const ativoCls = String(p.id) === String(ativoId) ? "ativo" : "";
+        const sub = [p.cidade_nome, p.estado].filter(Boolean).join(", ");
+        return `
+          <div class="pico-item ${ativoCls}" data-ambiente="${p.ambiente}">
+            <a href="${href}" data-pico-id="${p.id}" data-pico-slug="${p.slug || ''}" class="pico-link">
+              <div>${p.nome}</div>
+              <div class="pico-sub">${sub}</div>
+            </a>
+            <span class="pico-badge">${p.ambiente_display || p.ambiente}</span>
+            <button type="button"
+                    class="btn-fav-pico"
+                    data-fav-id="${p.id}"
+                    data-fav-slug="${p.slug || ''}"
+                    data-fav-nome="${p.nome}"
+                    data-fav-amb="${p.ambiente_display || p.ambiente}"
+                    data-fav-cidade="${sub}"
+                    aria-label="Favoritar ${p.nome}">☆</button>
+          </div>
+        `;
+      }).join("");
+
+      lista.querySelectorAll(".btn-fav-pico").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (typeof window.swellnowToggleFavorito === "function") {
+            window.swellnowToggleFavorito({
+              id: btn.dataset.favId,
+              slug: btn.dataset.favSlug,
+              nome: btn.dataset.favNome,
+              ambiente: btn.dataset.favAmb,
+              cidade: btn.dataset.favCidade
+            });
+          }
+        });
+      });
+
+      if (typeof window.swellnowSincronizarFavoritos === "function") {
+        window.swellnowSincronizarFavoritos();
+      }
+    }
+  }
+
+  let disparado = false;
+  function acionar() {
+    if (disparado) return;
+    disparado = true;
+    obterPicosApi().then(popularTudo);
+  }
+
+  ["btn-mob-pico-menu", "btn-mob-filtros", "btn-banner-selecionar-pico", "filtro-estado", "filtro-cidade", "filtro-pico"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("click", acionar, { once: true });
+    el.addEventListener("focus", acionar, { once: true });
+  });
+
+  const listaInit = document.getElementById("lista-picos-cockpit");
+  if (listaInit && listaInit.children.length <= 1) {
+    acionar();
+  }
 })();
 </script>
 
