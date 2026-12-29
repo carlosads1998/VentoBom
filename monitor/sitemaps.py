@@ -1,6 +1,7 @@
 from django.contrib.sitemaps import Sitemap
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.urls import reverse
+from django.utils import timezone
 from .models import Pico
 
 
@@ -27,10 +28,16 @@ class PicoSitemap(Sitemap):
     protocol = "https"
 
     def items(self):
+        agora = timezone.now()
         return (
             Pico.objects.exclude(slug__isnull=True)
             .exclude(slug="")
-            .annotate(ultima_previsao=Max("previsoes__data_hora"))
+            .annotate(
+                ultima_previsao=Max(
+                    "previsoes__data_hora",
+                    filter=Q(previsoes__data_hora__lte=agora),
+                )
+            )
             .order_by("id")
         )
 

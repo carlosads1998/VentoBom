@@ -455,11 +455,18 @@ def _montar_contexto_previsao(request, pico_selecionado, picos=None):
             if (pico_selecionado.cidade and pico_selecionado.cidade.estado)
             else "CE"
         )
-        seo_title = f"Previsão de vento e swell em {pico_selecionado.nome} ({estado_sigla}) | SwellNow"
-        seo_description = (
-            f"Veja a previsão de vento, rajadas, ondulação e maré em {pico_selecionado.nome}, "
-            f"{cidade_nome}/{estado_sigla}, atualizada no SwellNow."
-        )
+        if (pico_selecionado.ambiente or "").upper() == "LAGOA":
+            seo_title = f"Previsão de vento na {pico_selecionado.nome} hoje | SwellNow"
+            seo_description = (
+                f"Previsão de vento hoje na {pico_selecionado.nome} ({cidade_nome}/{estado_sigla}). "
+                "Velocidade em nós, rajadas e direção para kitesurf e wing foil no SwellNow."
+            )
+        else:
+            seo_title = f"Previsão de ondas na {pico_selecionado.nome} hoje | SwellNow"
+            seo_description = (
+                f"Previsão de ondas e vento hoje na {pico_selecionado.nome} ({cidade_nome}/{estado_sigla}). "
+                "Altura do swell, período e maré para surfe no SwellNow."
+            )
         canonical_url = f"{SITE_BASE_URL}{pico_selecionado.get_absolute_url()}"
 
         relacionados_qs = [p for p in picos if p.id != pico_selecionado.id and p.slug]
@@ -472,9 +479,10 @@ def _montar_contexto_previsao(request, pico_selecionado, picos=None):
             pico_selecionado, cidade_nome, estado_sigla, canonical_url, seo_description
         )
     else:
-        seo_title = "SwellNow — Previsão de Vento, Swell e Maré"
+        seo_title = "SwellNow — Previsão de ondas e vento no Nordeste"
         seo_description = (
-            "Previsão oceânica e de vento para kitesurf e surfe no Ceará e no Brasil."
+            "Previsão de ondas e vento para 500 picos de mar e lagoas nos 9 estados do Nordeste. "
+            "Acompanhe swell, rajadas e condições de hoje para surfe e kitesurf."
         )
         canonical_url = f"{SITE_BASE_URL}/"
 
