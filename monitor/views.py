@@ -1223,6 +1223,7 @@ def cron_atualizar_previsoes(request):
         status=200,
     )
 
+
 @require_GET
 def api_picos(request):
     cache_key = "swellnow_api_picos_v1"
@@ -1255,4 +1256,106 @@ def api_picos(request):
         {"picos": dados},
         safe=True,
         json_dumps_params={"ensure_ascii": False},
+    )
+
+
+@never_cache
+def estado_detalhe(request, sigla: str):
+    sigla_limpa = (sigla or "").strip().upper()
+    estado = get_object_or_404(Estado, sigla__iexact=sigla_limpa)
+
+    cidades = list(
+        Cidade.objects.filter(estado=estado)
+        .annotate(total_picos=Count("picos"))
+        .order_by("nome")
+    )
+    picos = list(
+        Pico.objects.filter(cidade__estado=estado)
+        .exclude(slug__isnull=True)
+        .exclude(slug="")
+        .select_related("cidade", "cidade__estado")
+        .order_by("nome")
+    )
+    picos_mar = [p for p in picos if (p.ambiente or "").upper() == "MAR"]
+    picos_lagoa = [p for p in picos if (p.ambiente or "").upper() == "LAGOA"]
+
+    canonical_url = (
+        f"{SITE_BASE_URL}"
+        f"{reverse('monitor:estado_detalhe', kwargs={'sigla': estado.sigla.lower()})}"
+    )
+    seo_title = f"Previsão de ondas e vento no {estado.nome} ({estado.sigla}) | SwellNow"
+    seo_description = (
+        f"Acompanhe {len(picos)} picos de mar e lagoas no {estado.nome} "
+        f"({len(picos_mar)} de surfe e {len(picos_lagoa)} de kitesurf/lagoa) no SwellNow."
+    )
+
+    return render(
+        request,
+        "monitor/localidade.html",
+        {
+            "tipo_localidade": "estado",
+            "estado": estado,
+            "cidade": None,
+            "cidades": cidades,
+            "picos": picos,
+            "picos_mar": picos_mar,
+            "picos_lagoa": picos_lagoa,
+            "total_picos": len(picos),
+            "seo_title": seo_title,
+            "seo_description": seo_description,
+            "canonical_url": canonical_url,
+        },
+    )
+
+
+@never_cache
+def cidade_detalhe(request, sigla: str, cidade_slug: str):
+    sigla_limpa = (sigla or "").strip().upper()
+    estado = get_object_or_404(Estado, sigla__iexact=sigla_limpa)
+
+    cidades_estado = list(Cidade.objects.filter(estado=estado).order_by("nome"))
+    cidade = next(
+        (c for c in cidades_estado if slugify(c.nome) == (cidade_slug or "").strip().lower()),
+        None,
+    )
+    if cidade is None:
+        return redirect("monitor:estado_detalhe", sigla=estado.sigla.lower())
+
+    picos = list(
+        Pico.objects.filter(cidade=cidade)
+        .exclude(slug__isnull=True)
+        .exclude(slug="")
+        .select_related("cidade", "cidade__estado")
+        .order_by("nome")
+    )
+    picos_mar = [p for p in picos if (p.ambiente or "").upper() == "MAR"]
+    picos_lagoa = [p for p in picos if (p.ambiente or "").upper() == "LAGOA"]
+
+    slug_canonico = slugify(cidade.nome)
+    canonical_url = (
+        f"{SITE_BASE_URL}"
+        f"{reverse('monitor:cidade_detalhe', kwargs={'sigla': estado.sigla.lower(), 'cidade_slug': slug_canonico})}"
+    )
+    seo_title = f"Previsão em {cidade.nome} ({estado.sigla}) hoje | SwellNow"
+    seo_description = (
+        f"Previsão de ondas e vento em {cidade.nome}, {estado.sigla}: "
+        f"{len(picos_mar)} picos de mar e {len(picos_lagoa)} lagoas no SwellNow."
+    )
+
+    return render(
+        request,
+        "monitor/localidade.html",
+        {
+            "tipo_localidade": "cidade",
+            "estado": estado,
+            "cidade": cidade,
+            "cidades": cidades_estado,
+            "picos": picos,
+            "picos_mar": picos_mar,
+            "picos_lagoa": picos_lagoa,
+            "total_picos": len(picos),
+            "seo_title": seo_title,
+            "seo_description": seo_description,
+            "canonical_url": canonical_url,
+        },
     )

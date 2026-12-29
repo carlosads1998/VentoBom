@@ -3,10 +3,12 @@ from django.contrib.sitemaps.views import sitemap
 from django.http import HttpResponse
 from django.urls import include, path
 
-from monitor.sitemaps import PicoSitemap, StaticViewSitemap
+from monitor.sitemaps import CidadeSitemap, EstadoSitemap, PicoSitemap, StaticViewSitemap
 
 sitemaps = {
     "static": StaticViewSitemap,
+    "estados": EstadoSitemap,
+    "cidades": CidadeSitemap,
     "picos": PicoSitemap,
 }
 

@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ seo_title }}</title>
+<meta name="description" content="{{ seo_description }}">
+<link rel="canonical" href="{{ canonical_url }}">
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #04101a; color: #f0f9ff; padding: 20px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  a { color: #38bdf8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .topo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 12px 0 24px; }
+  .card { background: #081a2a; border: 1px solid rgba(56,189,248,.25); border-radius: 12px; padding: 12px; }
+  .sub { color: #8cb3cf; font-size: .82rem; margin-top: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .chip { background: #0b2942; border: 1px solid rgba(56,189,248,.35); border-radius: 999px; padding: 5px 12px; font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topo">
+    <div>
+      <a href="{% url 'monitor:previsao' %}">← SwellNow</a>
+      {% if tipo_localidade == "cidade" %}
+        / <a href="{% url 'monitor:estado_detalhe' sigla=estado.sigla|lower %}">{{ estado.sigla }}</a>
+      {% endif %}
+    </div>
+    <span>{{ total_picos }} pico(s)</span>
+  </div>
+
+  {% if tipo_localidade == "estado" %}
+    <h1>Previsão de ondas e vento no {{ estado.nome }} ({{ estado.sigla }})</h1>
+    <p class="sub">{{ seo_description }}</p>
+
+    <h2>Cidades</h2>
+    <div class="chips">
+      {% for c in cidades %}
+        <a class="chip" href="{% url 'monitor:cidade_detalhe' sigla=estado.sigla|lower cidade_slug=c.nome|slugify %}">
+          {{ c.nome }} ({{ c.total_picos }})
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <h1>Previsão em {{ cidade.nome }} ({{ estado.sigla }})</h1>
+    <p class="sub">{{ seo_description }}</p>
+  {% endif %}
+
+  {% if picos_mar %}
+    <h2>Picos de Mar (Surfe)</h2>
+    <div class="grid">
+      {% for p in picos_mar %}
+        <a class="card" href="{{ p.get_absolute_url }}">
+          <strong>{{ p.nome }}</strong>
+          <div class="sub">{{ p.cidade.nome }} • {{ p.cidade.estado.sigla }}</div>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if picos_lagoa %}
+    <h2>Lagoas (Kitesurf / Vento)</h2>
+    <div class="grid">
+      {% for p in picos_lagoa %}
+        <a class="card" href="{{ p.get_absolute_url }}">
+          <strong>{{ p.nome }}</strong>
+          <div class="sub">{{ p.cidade.nome }} • {{ p.cidade.estado.sigla }}</div>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+</body>
+</html>

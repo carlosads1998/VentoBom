@@ -1,8 +1,10 @@
 from django.contrib.sitemaps import Sitemap
-from django.db.models import Max, Q
+from django.db.models import Count, Max, Q
 from django.urls import reverse
 from django.utils import timezone
-from .models import Pico
+from django.utils.text import slugify
+
+from .models import Cidade, Estado, Pico
 
 
 class StaticViewSitemap(Sitemap):
@@ -20,6 +22,38 @@ class StaticViewSitemap(Sitemap):
 
     def location(self, item):
         return reverse(item)
+
+
+class EstadoSitemap(Sitemap):
+    changefreq = "daily"
+    priority = 0.7
+    protocol = "https"
+
+    def items(self):
+        return list(Estado.objects.order_by("sigla"))
+
+    def location(self, obj):
+        return reverse("monitor:estado_detalhe", kwargs={"sigla": obj.sigla.lower()})
+
+
+class CidadeSitemap(Sitemap):
+    changefreq = "daily"
+    priority = 0.75
+    protocol = "https"
+
+    def items(self):
+        return list(
+            Cidade.objects.select_related("estado")
+            .annotate(qtd=Count("picos"))
+            .filter(qtd__gt=0)
+            .order_by("estado__sigla", "nome")
+        )
+
+    def location(self, obj):
+        return reverse(
+            "monitor:cidade_detalhe",
+            kwargs={"sigla": obj.estado.sigla.lower(), "cidade_slug": slugify(obj.nome)},
+        )
 
 
 class PicoSitemap(Sitemap):
