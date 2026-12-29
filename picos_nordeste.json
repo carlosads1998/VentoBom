@@ -1,0 +1,3202 @@
+[
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Baía Formosa",
+    "nome": "Praia da Cotia",
+    "slug": "rn-baia-formosa-praia-da-cotia",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Baía Formosa",
+    "nome": "Praia da Reserva",
+    "slug": "rn-baia-formosa-praia-da-reserva",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Baía Formosa",
+    "nome": "Praia da Cacimba",
+    "slug": "rn-baia-formosa-praia-da-cacimba",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Baía Formosa",
+    "nome": "Praia do Porto",
+    "slug": "rn-baia-formosa-praia-do-porto",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Baía Formosa",
+    "nome": "Praia do Sagi",
+    "slug": "rn-baia-formosa-praia-do-sagi",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Baía Formosa",
+    "nome": "Praia de Bacopari",
+    "slug": "rn-baia-formosa-praia-de-bacopari",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Caiçara do Norte",
+    "nome": "Praia da Ponta dos Três Irmãos",
+    "slug": "rn-caicara-do-norte-praia-da-ponta-dos-tres-irmaos",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Caiçara do Norte",
+    "nome": "Praia de Caiçara do Norte",
+    "slug": "rn-caicara-do-norte-praia-de-caicara-do-norte",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Canguaretama",
+    "nome": "Praia da Barra de Cunhaú",
+    "slug": "rn-canguaretama-praia-da-barra-de-cunhau",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Ceará-Mirim",
+    "nome": "Praia Jacumã",
+    "slug": "rn-ceara-mirim-praia-jacuma",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Ceará-Mirim",
+    "nome": "Praia Muriú",
+    "slug": "rn-ceara-mirim-praia-muriu",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Ceará-Mirim",
+    "nome": "Praia Prainha",
+    "slug": "rn-ceara-mirim-praia-prainha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Extremoz",
+    "nome": "Praia Genipabu",
+    "slug": "rn-extremoz-praia-genipabu",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Extremoz",
+    "nome": "Praia Graçandu",
+    "slug": "rn-extremoz-praia-gracandu",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Extremoz",
+    "nome": "Praia Pitangui",
+    "slug": "rn-extremoz-praia-pitangui",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Extremoz",
+    "nome": "Praia Santa Rita",
+    "slug": "rn-extremoz-praia-santa-rita",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Galinhos",
+    "nome": "Praia Galinhos",
+    "slug": "rn-galinhos-praia-galinhos",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Galinhos",
+    "nome": "Praia Galos",
+    "slug": "rn-galinhos-praia-galos",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Guamaré",
+    "nome": "Urca do Minhoto",
+    "slug": "rn-guamare-urca-do-minhoto",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Guamaré",
+    "nome": "Praia do Minhoto",
+    "slug": "rn-guamare-praia-do-minhoto",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Maxaranguape",
+    "nome": "Praia Cabo de São Roque",
+    "slug": "rn-maxaranguape-praia-cabo-de-sao-roque",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Maxaranguape",
+    "nome": "Praia da Ponta do Coco",
+    "slug": "rn-maxaranguape-praia-da-ponta-do-coco",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Maxaranguape",
+    "nome": "Praia Maracajaú",
+    "slug": "rn-maxaranguape-praia-maracajau",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Maxaranguape",
+    "nome": "Praia Maxaranguape",
+    "slug": "rn-maxaranguape-praia-maxaranguape",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Maxaranguape",
+    "nome": "Praia Ponta Gorda",
+    "slug": "rn-maxaranguape-praia-ponta-gorda",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Nísia Floresta",
+    "nome": "Praia Búzios",
+    "slug": "rn-nisia-floresta-praia-buzios",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Nísia Floresta",
+    "nome": "Praia Rio Doce",
+    "slug": "rn-nisia-floresta-praia-rio-doce",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Nísia Floresta",
+    "nome": "Praia Tabatinga",
+    "slug": "rn-nisia-floresta-praia-tabatinga",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Parnamirim",
+    "nome": "Praia do Cotovelo",
+    "slug": "rn-parnamirim-praia-do-cotovelo",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Parnamirim",
+    "nome": "Praia Pium",
+    "slug": "rn-parnamirim-praia-pium",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Pedra Grande",
+    "nome": "Praia Enxu Queimado",
+    "slug": "rn-pedra-grande-praia-enxu-queimado",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Rio do Fogo",
+    "nome": "Praia da Barra do Punaú",
+    "slug": "rn-rio-do-fogo-praia-da-barra-do-punau",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Rio do Fogo",
+    "nome": "Praia Pititinga",
+    "slug": "rn-rio-do-fogo-praia-pititinga",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Rio do Fogo",
+    "nome": "Praia Rio do Fogo",
+    "slug": "rn-rio-do-fogo-praia-rio-do-fogo",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Rio do Fogo",
+    "nome": "Praia Zumbi",
+    "slug": "rn-rio-do-fogo-praia-zumbi",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Senador Georgino Avelino",
+    "nome": "Praia Guaraíras",
+    "slug": "rn-senador-georgino-avelino-praia-guarairas",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "São Bento do Norte",
+    "nome": "Praia de São Bento do Norte",
+    "slug": "rn-sao-bento-do-norte-praia-de-sao-bento-do-norte",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "São Miguel do Gostoso",
+    "nome": "Praia Tourinhos",
+    "slug": "rn-sao-miguel-do-gostoso-praia-tourinhos",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "São Miguel do Gostoso",
+    "nome": "Praia do Marco",
+    "slug": "rn-sao-miguel-do-gostoso-praia-do-marco",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "São Miguel do Gostoso",
+    "nome": "Praia dos Morros",
+    "slug": "rn-sao-miguel-do-gostoso-praia-dos-morros",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "São Miguel do Gostoso",
+    "nome": "Praia São Miguel do Gostoso",
+    "slug": "rn-sao-miguel-do-gostoso-praia-sao-miguel-do-gostoso",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Tibau do Sul",
+    "nome": "Praia da Cacimbinha",
+    "slug": "rn-tibau-do-sul-praia-da-cacimbinha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Tibau do Sul",
+    "nome": "Praia da Pipa",
+    "slug": "rn-tibau-do-sul-praia-da-pipa",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Tibau do Sul",
+    "nome": "Praia do Amor",
+    "slug": "rn-tibau-do-sul-praia-do-amor",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Tibau do Sul",
+    "nome": "Praia do Curral",
+    "slug": "rn-tibau-do-sul-praia-do-curral",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Tibau do Sul",
+    "nome": "Praia do Madeiro",
+    "slug": "rn-tibau-do-sul-praia-do-madeiro",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Tibau do Sul",
+    "nome": "Praia Sibaúma",
+    "slug": "rn-tibau-do-sul-praia-sibauma",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Touros",
+    "nome": "Praia da Lagoa do Sal",
+    "slug": "rn-touros-praia-da-lagoa-do-sal",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Touros",
+    "nome": "Praia das Garças",
+    "slug": "rn-touros-praia-das-garcas",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Touros",
+    "nome": "Praia de Carnaubinha",
+    "slug": "rn-touros-praia-de-carnaubinha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Touros",
+    "nome": "Praia de Perobas",
+    "slug": "rn-touros-praia-de-perobas",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Touros",
+    "nome": "Praia do Cajueiro",
+    "slug": "rn-touros-praia-do-cajueiro",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Touros",
+    "nome": "Praia do Calcanhar",
+    "slug": "rn-touros-praia-do-calcanhar",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Touros",
+    "nome": "Praia Monte Alegre",
+    "slug": "rn-touros-praia-monte-alegre",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Touros",
+    "nome": "Praia Ponta do Santo Cristo",
+    "slug": "rn-touros-praia-ponta-do-santo-cristo",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Touros",
+    "nome": "Praia São José de Touros",
+    "slug": "rn-touros-praia-sao-jose-de-touros",
+    "tipo": "praia"
+  },
+  {
+    "uf": "RN",
+    "estado": "Rio Grande do Norte",
+    "municipio": "Touros",
+    "nome": "Praia Touros",
+    "slug": "rn-touros-praia-touros",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "João Pessoa",
+    "nome": "Praia Barra de Gramame",
+    "slug": "pb-joao-pessoa-praia-barra-de-gramame",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "João Pessoa",
+    "nome": "Praia da Penha",
+    "slug": "pb-joao-pessoa-praia-da-penha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "João Pessoa",
+    "nome": "Praia do Bessa",
+    "slug": "pb-joao-pessoa-praia-do-bessa",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "João Pessoa",
+    "nome": "Praia do Cabo Branco",
+    "slug": "pb-joao-pessoa-praia-do-cabo-branco",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "João Pessoa",
+    "nome": "Praia do Sol",
+    "slug": "pb-joao-pessoa-praia-do-sol",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "João Pessoa",
+    "nome": "Praia Jacarapé",
+    "slug": "pb-joao-pessoa-praia-jacarape",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "João Pessoa",
+    "nome": "Praia Ponta do Seixas",
+    "slug": "pb-joao-pessoa-praia-ponta-do-seixas",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Baía da Traição",
+    "nome": "Praia Baía da Traição",
+    "slug": "pb-baia-da-traicao-praia-baia-da-traicao",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Baía da Traição",
+    "nome": "Praia das Cardosas",
+    "slug": "pb-baia-da-traicao-praia-das-cardosas",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Baía da Traição",
+    "nome": "Praia das Trincheiras",
+    "slug": "pb-baia-da-traicao-praia-das-trincheiras",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Baía da Traição",
+    "nome": "Praia de Jerimum",
+    "slug": "pb-baia-da-traicao-praia-de-jerimum",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Baía da Traição",
+    "nome": "Praia do Forte",
+    "slug": "pb-baia-da-traicao-praia-do-forte",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Cabedelo",
+    "nome": "Praia de Miramar",
+    "slug": "pb-cabedelo-praia-de-miramar",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Cabedelo",
+    "nome": "Praia Intermares",
+    "slug": "pb-cabedelo-praia-intermares",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Cabedelo",
+    "nome": "Praia Ponta de Campina",
+    "slug": "pb-cabedelo-praia-ponta-de-campina",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Conde",
+    "nome": "Praia Barra do Gramame",
+    "slug": "pb-conde-praia-barra-do-gramame",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Conde",
+    "nome": "Praia da Arapuca",
+    "slug": "pb-conde-praia-da-arapuca",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Conde",
+    "nome": "Praia de Coqueirinho",
+    "slug": "pb-conde-praia-de-coqueirinho",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Conde",
+    "nome": "Praia de Tabatinga",
+    "slug": "pb-conde-praia-de-tabatinga",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Conde",
+    "nome": "Praia Tambaba",
+    "slug": "pb-conde-praia-tambaba",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Lucena",
+    "nome": "Praia Bom Sucesso",
+    "slug": "pb-lucena-praia-bom-sucesso",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Lucena",
+    "nome": "Praia Gameleira",
+    "slug": "pb-lucena-praia-gameleira",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Lucena",
+    "nome": "Praia Lucena",
+    "slug": "pb-lucena-praia-lucena",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Lucena",
+    "nome": "Praia Fagundes",
+    "slug": "pb-lucena-praia-fagundes",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Mataraca",
+    "nome": "Praia Barra de Camaratuba",
+    "slug": "pb-mataraca-praia-barra-de-camaratuba",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Mataraca",
+    "nome": "Praia Guaju",
+    "slug": "pb-mataraca-praia-guaju",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Mataraca",
+    "nome": "Praia Pavuna",
+    "slug": "pb-mataraca-praia-pavuna",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Pitimbu",
+    "nome": "Praia Barra do Abiaí",
+    "slug": "pb-pitimbu-praia-barra-do-abiai",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Pitimbu",
+    "nome": "Praia Bela",
+    "slug": "pb-pitimbu-praia-bela",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Rio Tinto",
+    "nome": "Praia Campina",
+    "slug": "pb-rio-tinto-praia-campina",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Rio Tinto",
+    "nome": "Praia do Oiteiro",
+    "slug": "pb-rio-tinto-praia-do-oiteiro",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Rio Tinto",
+    "nome": "Praia Mamanguape",
+    "slug": "pb-rio-tinto-praia-mamanguape",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PB",
+    "estado": "Paraíba",
+    "municipio": "Rio Tinto",
+    "nome": "Praia Miriri",
+    "slug": "pb-rio-tinto-praia-miriri",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Recife",
+    "nome": "Praia Boa Viagem",
+    "slug": "pe-recife-praia-boa-viagem",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Recife",
+    "nome": "Praia Pina",
+    "slug": "pe-recife-praia-pina",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Barreiros",
+    "nome": "Praia do Porto",
+    "slug": "pe-barreiros-praia-do-porto",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Barreiros",
+    "nome": "Praia Várzea do Una",
+    "slug": "pe-barreiros-praia-varzea-do-una",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Cabo de Santo Agostinho",
+    "nome": "Praia Calhetas",
+    "slug": "pe-cabo-de-santo-agostinho-praia-calhetas",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Cabo de Santo Agostinho",
+    "nome": "Praia Gaibu",
+    "slug": "pe-cabo-de-santo-agostinho-praia-gaibu",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Cabo de Santo Agostinho",
+    "nome": "Praia Itapuama",
+    "slug": "pe-cabo-de-santo-agostinho-praia-itapuama",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Cabo de Santo Agostinho",
+    "nome": "Praia Paiva",
+    "slug": "pe-cabo-de-santo-agostinho-praia-paiva",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Cabo de Santo Agostinho",
+    "nome": "Praia Enseada dos Corais",
+    "slug": "pe-cabo-de-santo-agostinho-praia-enseada-dos-corais",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Cabo de Santo Agostinho",
+    "nome": "Praia Nordestão",
+    "slug": "pe-cabo-de-santo-agostinho-praia-nordestao",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Cabo de Santo Agostinho",
+    "nome": "Praia Pedra do Xaréu",
+    "slug": "pe-cabo-de-santo-agostinho-praia-pedra-do-xareu",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Goiana",
+    "nome": "Praia Carne de Vaca",
+    "slug": "pe-goiana-praia-carne-de-vaca",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Ilha de Itamaracá",
+    "nome": "Praia de Jaguaribe",
+    "slug": "pe-ilha-de-itamaraca-praia-de-jaguaribe",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Ilha de Itamaracá",
+    "nome": "Praia do Forte Orange",
+    "slug": "pe-ilha-de-itamaraca-praia-do-forte-orange",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Ilha de Itamaracá",
+    "nome": "Praia Pilar",
+    "slug": "pe-ilha-de-itamaraca-praia-pilar",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Ipojuca",
+    "nome": "Porto de Suape",
+    "slug": "pe-ipojuca-porto-de-suape",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Ipojuca",
+    "nome": "Praia de Maracaípe",
+    "slug": "pe-ipojuca-praia-de-maracaipe",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Ipojuca",
+    "nome": "Praia de Muro Alto",
+    "slug": "pe-ipojuca-praia-de-muro-alto",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Ipojuca",
+    "nome": "Praia do Borete",
+    "slug": "pe-ipojuca-praia-do-borete",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Ipojuca",
+    "nome": "Praia do Cupe",
+    "slug": "pe-ipojuca-praia-do-cupe",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Ipojuca",
+    "nome": "Praia Serrambi",
+    "slug": "pe-ipojuca-praia-serrambi",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Ipojuca",
+    "nome": "Praia Pontal de Maracaípe",
+    "slug": "pe-ipojuca-praia-pontal-de-maracaipe",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Ipojuca",
+    "nome": "Porto de Galinhas",
+    "slug": "pe-ipojuca-porto-de-galinhas",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Jaboatão dos Guararapes",
+    "nome": "Praia Candeias",
+    "slug": "pe-jaboatao-dos-guararapes-praia-candeias",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Jaboatão dos Guararapes",
+    "nome": "Praia Piedade",
+    "slug": "pe-jaboatao-dos-guararapes-praia-piedade",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Olinda",
+    "nome": "Praia Bairro Novo",
+    "slug": "pe-olinda-praia-bairro-novo",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Olinda",
+    "nome": "Praia Del Chifre",
+    "slug": "pe-olinda-praia-del-chifre",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Paulista",
+    "nome": "Praia da Conceição",
+    "slug": "pe-paulista-praia-da-conceicao",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Paulista",
+    "nome": "Praia de Maria Farinha",
+    "slug": "pe-paulista-praia-de-maria-farinha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Paulista",
+    "nome": "Praia Pau Amarelo",
+    "slug": "pe-paulista-praia-pau-amarelo",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Paulista",
+    "nome": "Praia do Janga",
+    "slug": "pe-paulista-praia-do-janga",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Sirinhaém",
+    "nome": "Ilha de Santo Aleixo",
+    "slug": "pe-sirinhaem-ilha-de-santo-aleixo",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Sirinhaém",
+    "nome": "Praia Barra de Sirinhaém",
+    "slug": "pe-sirinhaem-praia-barra-de-sirinhaem",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "São José da Coroa Grande",
+    "nome": "Praia São José",
+    "slug": "pe-sao-jose-da-coroa-grande-praia-sao-jose",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Tamandaré",
+    "nome": "Praia dos Carneiros",
+    "slug": "pe-tamandare-praia-dos-carneiros",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Tamandaré",
+    "nome": "Praia Tamandaré",
+    "slug": "pe-tamandare-praia-tamandare",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Ampesca",
+    "slug": "pe-fernando-de-noronha-ampesca",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Baía do Porcos",
+    "slug": "pe-fernando-de-noronha-baia-do-porcos",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Baía dos Golfinhos",
+    "slug": "pe-fernando-de-noronha-baia-dos-golfinhos",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Enseada do Portão",
+    "slug": "pe-fernando-de-noronha-enseada-do-portao",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Praia Abras",
+    "slug": "pe-fernando-de-noronha-praia-abras",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Praia Cacimba do Padre",
+    "slug": "pe-fernando-de-noronha-praia-cacimba-do-padre",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Praia da Biboca",
+    "slug": "pe-fernando-de-noronha-praia-da-biboca",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Praia Conceição",
+    "slug": "pe-fernando-de-noronha-praia-conceicao",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Praia da Quixaba",
+    "slug": "pe-fernando-de-noronha-praia-da-quixaba",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Praia do Americano",
+    "slug": "pe-fernando-de-noronha-praia-do-americano",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Praia do Atalaia",
+    "slug": "pe-fernando-de-noronha-praia-do-atalaia",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Praia do Bode",
+    "slug": "pe-fernando-de-noronha-praia-do-bode",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Praia do Boldro",
+    "slug": "pe-fernando-de-noronha-praia-do-boldro",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Praia do Cachorro",
+    "slug": "pe-fernando-de-noronha-praia-do-cachorro",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Praia do Meio",
+    "slug": "pe-fernando-de-noronha-praia-do-meio",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Praia do Porto",
+    "slug": "pe-fernando-de-noronha-praia-do-porto",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Praia do Sancho",
+    "slug": "pe-fernando-de-noronha-praia-do-sancho",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Praia Baía do Sueste",
+    "slug": "pe-fernando-de-noronha-praia-baia-do-sueste",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Praia do Leão",
+    "slug": "pe-fernando-de-noronha-praia-do-leao",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PE",
+    "estado": "Pernambuco",
+    "municipio": "Fernando de Noronha",
+    "nome": "Praia Enseada da Caieira",
+    "slug": "pe-fernando-de-noronha-praia-enseada-da-caieira",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Maceió",
+    "nome": "Praia Cruz das Almas",
+    "slug": "al-maceio-praia-cruz-das-almas",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Maceió",
+    "nome": "Praia da Avenida",
+    "slug": "al-maceio-praia-da-avenida",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Maceió",
+    "nome": "Praia da Sereia",
+    "slug": "al-maceio-praia-da-sereia",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Maceió",
+    "nome": "Praia do Sobral",
+    "slug": "al-maceio-praia-do-sobral",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Maceió",
+    "nome": "Praia Garça Torta",
+    "slug": "al-maceio-praia-garca-torta",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Maceió",
+    "nome": "Praia Ipioca",
+    "slug": "al-maceio-praia-ipioca",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Maceió",
+    "nome": "Praia Jacarecica",
+    "slug": "al-maceio-praia-jacarecica",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Maceió",
+    "nome": "Praia Jatiúca",
+    "slug": "al-maceio-praia-jatiuca",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Maceió",
+    "nome": "Praia Pajuçara",
+    "slug": "al-maceio-praia-pajucara",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Maceió",
+    "nome": "Praia Pontal da Barra",
+    "slug": "al-maceio-praia-pontal-da-barra",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Maceió",
+    "nome": "Praia Riacho Doce",
+    "slug": "al-maceio-praia-riacho-doce",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Barra de Santo Antônio",
+    "nome": "Praia Carro Quebrado",
+    "slug": "al-barra-de-santo-antonio-praia-carro-quebrado",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Barra de Santo Antônio",
+    "nome": "Praia Tabuba",
+    "slug": "al-barra-de-santo-antonio-praia-tabuba",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Barra de São Miguel",
+    "nome": "Praia Barra de São Miguel",
+    "slug": "al-barra-de-sao-miguel-praia-barra-de-sao-miguel",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Coruripe",
+    "nome": "Praia Barra do Poxim",
+    "slug": "al-coruripe-praia-barra-do-poxim",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Coruripe",
+    "nome": "Praia da Lagoa do Pau",
+    "slug": "al-coruripe-praia-da-lagoa-do-pau",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Coruripe",
+    "nome": "Praia Miaí de Cima",
+    "slug": "al-coruripe-praia-miai-de-cima",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Coruripe",
+    "nome": "Praia Pontal de Coruripe",
+    "slug": "al-coruripe-praia-pontal-de-coruripe",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Feliz Deserto",
+    "nome": "Praia do Japu",
+    "slug": "al-feliz-deserto-praia-do-japu",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Japaratinga",
+    "nome": "Praia Barreiras do Boqueirão",
+    "slug": "al-japaratinga-praia-barreiras-do-boqueirao",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Japaratinga",
+    "nome": "Praia do Pontal",
+    "slug": "al-japaratinga-praia-do-pontal",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Jequiá da Praia",
+    "nome": "Praia da Lagoa Azeda",
+    "slug": "al-jequia-da-praia-praia-da-lagoa-azeda",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Jequiá da Praia",
+    "nome": "Praia do Gunga",
+    "slug": "al-jequia-da-praia-praia-do-gunga",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Jequiá da Praia",
+    "nome": "Praia Dunas de Marapé",
+    "slug": "al-jequia-da-praia-praia-dunas-de-marape",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Maragogi",
+    "nome": "Praia Ponta de Mangue",
+    "slug": "al-maragogi-praia-ponta-de-mangue",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Marechal Deodoro",
+    "nome": "Praia do Francês",
+    "slug": "al-marechal-deodoro-praia-do-frances",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Paripueira",
+    "nome": "Sonho Verde",
+    "slug": "al-paripueira-sonho-verde",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Passo de Camaragibe",
+    "nome": "Praia do Marceneiro",
+    "slug": "al-passo-de-camaragibe-praia-do-marceneiro",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Passo de Camaragibe",
+    "nome": "Praia do Morro",
+    "slug": "al-passo-de-camaragibe-praia-do-morro",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Piaçabuçu",
+    "nome": "Praia do Pontal do Peba",
+    "slug": "al-piacabucu-praia-do-pontal-do-peba",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Porto de Pedras",
+    "nome": "Praia do Patacho",
+    "slug": "al-porto-de-pedras-praia-do-patacho",
+    "tipo": "praia"
+  },
+  {
+    "uf": "AL",
+    "estado": "Alagoas",
+    "municipio": "Porto de Pedras",
+    "nome": "Praia Tatuamunha",
+    "slug": "al-porto-de-pedras-praia-tatuamunha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "SE",
+    "estado": "Sergipe",
+    "municipio": "Aracaju",
+    "nome": "Praia Aruana",
+    "slug": "se-aracaju-praia-aruana",
+    "tipo": "praia"
+  },
+  {
+    "uf": "SE",
+    "estado": "Sergipe",
+    "municipio": "Aracaju",
+    "nome": "Praia Atalaia",
+    "slug": "se-aracaju-praia-atalaia",
+    "tipo": "praia"
+  },
+  {
+    "uf": "SE",
+    "estado": "Sergipe",
+    "municipio": "Aracaju",
+    "nome": "Praia do Meio",
+    "slug": "se-aracaju-praia-do-meio",
+    "tipo": "praia"
+  },
+  {
+    "uf": "SE",
+    "estado": "Sergipe",
+    "municipio": "Aracaju",
+    "nome": "Praia do Mosqueiro",
+    "slug": "se-aracaju-praia-do-mosqueiro",
+    "tipo": "praia"
+  },
+  {
+    "uf": "SE",
+    "estado": "Sergipe",
+    "municipio": "Aracaju",
+    "nome": "Praia do Refúgio",
+    "slug": "se-aracaju-praia-do-refugio",
+    "tipo": "praia"
+  },
+  {
+    "uf": "SE",
+    "estado": "Sergipe",
+    "municipio": "Aracaju",
+    "nome": "Praia dos Artistas",
+    "slug": "se-aracaju-praia-dos-artistas",
+    "tipo": "praia"
+  },
+  {
+    "uf": "SE",
+    "estado": "Sergipe",
+    "municipio": "Aracaju",
+    "nome": "Praia Orla Pôr do Sol",
+    "slug": "se-aracaju-praia-orla-por-do-sol",
+    "tipo": "praia"
+  },
+  {
+    "uf": "SE",
+    "estado": "Sergipe",
+    "municipio": "Barra dos Coqueiros",
+    "nome": "Praia Atalaia Nova",
+    "slug": "se-barra-dos-coqueiros-praia-atalaia-nova",
+    "tipo": "praia"
+  },
+  {
+    "uf": "SE",
+    "estado": "Sergipe",
+    "municipio": "Barra dos Coqueiros",
+    "nome": "Praia Jatobá",
+    "slug": "se-barra-dos-coqueiros-praia-jatoba",
+    "tipo": "praia"
+  },
+  {
+    "uf": "SE",
+    "estado": "Sergipe",
+    "municipio": "Brejo Grande",
+    "nome": "Praia Arambipe",
+    "slug": "se-brejo-grande-praia-arambipe",
+    "tipo": "praia"
+  },
+  {
+    "uf": "SE",
+    "estado": "Sergipe",
+    "municipio": "Estância",
+    "nome": "Praia de Abaís",
+    "slug": "se-estancia-praia-de-abais",
+    "tipo": "praia"
+  },
+  {
+    "uf": "SE",
+    "estado": "Sergipe",
+    "municipio": "Estância",
+    "nome": "Praia do Saco",
+    "slug": "se-estancia-praia-do-saco",
+    "tipo": "praia"
+  },
+  {
+    "uf": "SE",
+    "estado": "Sergipe",
+    "municipio": "Pacatuba",
+    "nome": "Praia Ponta do Mangue",
+    "slug": "se-pacatuba-praia-ponta-do-mangue",
+    "tipo": "praia"
+  },
+  {
+    "uf": "SE",
+    "estado": "Sergipe",
+    "municipio": "Pirambu",
+    "nome": "Praia Pirambu",
+    "slug": "se-pirambu-praia-pirambu",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia Amaralina",
+    "slug": "ba-salvador-praia-amaralina",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia Barravento",
+    "slug": "ba-salvador-praia-barravento",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia Boca do Rio",
+    "slug": "ba-salvador-praia-boca-do-rio",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia da Armação",
+    "slug": "ba-salvador-praia-da-armacao",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia da Paciência",
+    "slug": "ba-salvador-praia-da-paciencia",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia de Catussaba",
+    "slug": "ba-salvador-praia-de-catussaba",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia Itapuã",
+    "slug": "ba-salvador-praia-itapua",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia Jaguaribe",
+    "slug": "ba-salvador-praia-jaguaribe",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia Stella Maris",
+    "slug": "ba-salvador-praia-stella-maris",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia do Corsário",
+    "slug": "ba-salvador-praia-do-corsario",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia Flamengo",
+    "slug": "ba-salvador-praia-flamengo",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia Rio Vermelho",
+    "slug": "ba-salvador-praia-rio-vermelho",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia Farol da Barra",
+    "slug": "ba-salvador-praia-farol-da-barra",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia Jardim de Alah",
+    "slug": "ba-salvador-praia-jardim-de-alah",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia Jardim dos Namorados",
+    "slug": "ba-salvador-praia-jardim-dos-namorados",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia Ondina",
+    "slug": "ba-salvador-praia-ondina",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia Pituba",
+    "slug": "ba-salvador-praia-pituba",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia Porto da Barra",
+    "slug": "ba-salvador-praia-porto-da-barra",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Salvador",
+    "nome": "Praia Terceira Ponte",
+    "slug": "ba-salvador-praia-terceira-ponte",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Alcobaça",
+    "nome": "Praia Alcobaça",
+    "slug": "ba-alcobaca-praia-alcobaca",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Alcobaça",
+    "nome": "Praia Coqueiro",
+    "slug": "ba-alcobaca-praia-coqueiro",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Belmonte",
+    "nome": "Praia da Barra",
+    "slug": "ba-belmonte-praia-da-barra",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Belmonte",
+    "nome": "Praia de Mogiquicaba",
+    "slug": "ba-belmonte-praia-de-mogiquicaba",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Belmonte",
+    "nome": "Praia do Garuzaú",
+    "slug": "ba-belmonte-praia-do-garuzau",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Belmonte",
+    "nome": "Praia do Mar Moreno",
+    "slug": "ba-belmonte-praia-do-mar-moreno",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Belmonte",
+    "nome": "Praia do Norte",
+    "slug": "ba-belmonte-praia-do-norte",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Cairu",
+    "nome": "Praia Cueira",
+    "slug": "ba-cairu-praia-cueira",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Cairu",
+    "nome": "Praia do Forte",
+    "slug": "ba-cairu-praia-do-forte",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Cairu",
+    "nome": "Praia do Pontal",
+    "slug": "ba-cairu-praia-do-pontal",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Cairu",
+    "nome": "Praia Moreré",
+    "slug": "ba-cairu-praia-morere",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Cairu",
+    "nome": "Praia Primeira Praia",
+    "slug": "ba-cairu-praia-primeira-praia",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Cairu",
+    "nome": "Praia Quarta Praia",
+    "slug": "ba-cairu-praia-quarta-praia",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Camaçari",
+    "nome": "Praia Arembepe",
+    "slug": "ba-camacari-praia-arembepe",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Camaçari",
+    "nome": "Praia Busca Vida",
+    "slug": "ba-camacari-praia-busca-vida",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Camaçari",
+    "nome": "Praia da Barra do Jacuípe",
+    "slug": "ba-camacari-praia-da-barra-do-jacuipe",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Camaçari",
+    "nome": "Praia de Guarajuba",
+    "slug": "ba-camacari-praia-de-guarajuba",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Camaçari",
+    "nome": "Praia de Jauá",
+    "slug": "ba-camacari-praia-de-jaua",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Camaçari",
+    "nome": "Praia Genipabu",
+    "slug": "ba-camacari-praia-genipabu",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Camaçari",
+    "nome": "Praia Interlagos",
+    "slug": "ba-camacari-praia-interlagos",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Camaçari",
+    "nome": "Praia Itacimirim",
+    "slug": "ba-camacari-praia-itacimirim",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Canavieiras",
+    "nome": "Praia Barra Velha",
+    "slug": "ba-canavieiras-praia-barra-velha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Canavieiras",
+    "nome": "Praia da Costa",
+    "slug": "ba-canavieiras-praia-da-costa",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Canavieiras",
+    "nome": "Praia do Atalaia",
+    "slug": "ba-canavieiras-praia-do-atalaia",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Canavieiras",
+    "nome": "Praia do Norte",
+    "slug": "ba-canavieiras-praia-do-norte",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Caravelas",
+    "nome": "Praia da Barra Nova",
+    "slug": "ba-caravelas-praia-da-barra-nova",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Caravelas",
+    "nome": "Praia da Ponta da Baleia",
+    "slug": "ba-caravelas-praia-da-ponta-da-baleia",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Conde",
+    "nome": "Praia Barra do Itariri",
+    "slug": "ba-conde-praia-barra-do-itariri",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Conde",
+    "nome": "Praia Costa Azul",
+    "slug": "ba-conde-praia-costa-azul",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Conde",
+    "nome": "Praia de Mangue Seco",
+    "slug": "ba-conde-praia-de-mangue-seco",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Conde",
+    "nome": "Praia Siribinha",
+    "slug": "ba-conde-praia-siribinha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Conde",
+    "nome": "Praia Sítio do Conde",
+    "slug": "ba-conde-praia-sitio-do-conde",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Entre Rios",
+    "nome": "Praia Massarandupió",
+    "slug": "ba-entre-rios-praia-massarandupio",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Entre Rios",
+    "nome": "Praia Porto de Sauípe",
+    "slug": "ba-entre-rios-praia-porto-de-sauipe",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Entre Rios",
+    "nome": "Praia Subaúma",
+    "slug": "ba-entre-rios-praia-subauma",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Esplanada",
+    "nome": "Praia Baixio",
+    "slug": "ba-esplanada-praia-baixio",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Igrapiúna",
+    "nome": "Ilha de Quiepe",
+    "slug": "ba-igrapiuna-ilha-de-quiepe",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Ilhéus",
+    "nome": "Praia Back Door",
+    "slug": "ba-ilheus-praia-back-door",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Ilhéus",
+    "nome": "Praia Batuba",
+    "slug": "ba-ilheus-praia-batuba",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Ilhéus",
+    "nome": "Praia da Avenida",
+    "slug": "ba-ilheus-praia-da-avenida",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Ilhéus",
+    "nome": "Praia do Malhado",
+    "slug": "ba-ilheus-praia-do-malhado",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Ilhéus",
+    "nome": "Praia do Miache",
+    "slug": "ba-ilheus-praia-do-miache",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Ilhéus",
+    "nome": "Praia do Norte",
+    "slug": "ba-ilheus-praia-do-norte",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Ilhéus",
+    "nome": "Praia do Sul",
+    "slug": "ba-ilheus-praia-do-sul",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Ilhéus",
+    "nome": "Praia dos Milionários",
+    "slug": "ba-ilheus-praia-dos-milionarios",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Ilhéus",
+    "nome": "Praia Juerana",
+    "slug": "ba-ilheus-praia-juerana",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Ilhéus",
+    "nome": "Praia Mamoã",
+    "slug": "ba-ilheus-praia-mamoa",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Ilhéus",
+    "nome": "Praia Ponta da Tulha",
+    "slug": "ba-ilheus-praia-ponta-da-tulha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Ilhéus",
+    "nome": "Praia Ponta do Ramo",
+    "slug": "ba-ilheus-praia-ponta-do-ramo",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Ilhéus",
+    "nome": "Praia São Miguel",
+    "slug": "ba-ilheus-praia-sao-miguel",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Itacaré",
+    "nome": "Recife Corais",
+    "slug": "ba-itacare-recife-corais",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Itacaré",
+    "nome": "Praia Camboinha",
+    "slug": "ba-itacare-praia-camboinha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Itacaré",
+    "nome": "Praia do Costa",
+    "slug": "ba-itacare-praia-do-costa",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Itacaré",
+    "nome": "Praia do Pontal",
+    "slug": "ba-itacare-praia-do-pontal",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Itacaré",
+    "nome": "Praia do Resende",
+    "slug": "ba-itacare-praia-do-resende",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Itacaré",
+    "nome": "Praia do Ribeira",
+    "slug": "ba-itacare-praia-do-ribeira",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Itacaré",
+    "nome": "Praia Engenhoca",
+    "slug": "ba-itacare-praia-engenhoca",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Itacaré",
+    "nome": "Praia Havaizinho",
+    "slug": "ba-itacare-praia-havaizinho",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Itacaré",
+    "nome": "Praia Itacarezinho",
+    "slug": "ba-itacare-praia-itacarezinho",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Itacaré",
+    "nome": "Praia Jeribucaçu",
+    "slug": "ba-itacare-praia-jeribucacu",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Itacaré",
+    "nome": "Praia Piracanga",
+    "slug": "ba-itacare-praia-piracanga",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Itacaré",
+    "nome": "Praia Prainha",
+    "slug": "ba-itacare-praia-prainha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Itacaré",
+    "nome": "Praia São José",
+    "slug": "ba-itacare-praia-sao-jose",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Itacaré",
+    "nome": "Praia Tiririca",
+    "slug": "ba-itacare-praia-tiririca",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Ituberá",
+    "nome": "Praia Barra do Serinhaém",
+    "slug": "ba-itubera-praia-barra-do-serinhaem",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Ituberá",
+    "nome": "Praia Pratigi",
+    "slug": "ba-itubera-praia-pratigi",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Jaguaripe",
+    "nome": "Praia Barra do Jiquiriçá",
+    "slug": "ba-jaguaripe-praia-barra-do-jiquirica",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Jaguaripe",
+    "nome": "Praia Ponta do Garcez",
+    "slug": "ba-jaguaripe-praia-ponta-do-garcez",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Jaguaripe",
+    "nome": "Praia Pontinha",
+    "slug": "ba-jaguaripe-praia-pontinha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Jandaíra",
+    "nome": "Praia Costa Azul",
+    "slug": "ba-jandaira-praia-costa-azul",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Jandaíra",
+    "nome": "Praia do Coqueiro",
+    "slug": "ba-jandaira-praia-do-coqueiro",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Jandaíra",
+    "nome": "Praia Mangue Seco",
+    "slug": "ba-jandaira-praia-mangue-seco",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Lauro de Freitas",
+    "nome": "Praia do Buraquinho",
+    "slug": "ba-lauro-de-freitas-praia-do-buraquinho",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Lauro de Freitas",
+    "nome": "Praia Ipitanga",
+    "slug": "ba-lauro-de-freitas-praia-ipitanga",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Lauro de Freitas",
+    "nome": "Praia Villas do Atlântico",
+    "slug": "ba-lauro-de-freitas-praia-villas-do-atlantico",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Maraú",
+    "nome": "Praia Cassange",
+    "slug": "ba-marau-praia-cassange",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Maraú",
+    "nome": "Praia da Barra Grande",
+    "slug": "ba-marau-praia-da-barra-grande",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Maraú",
+    "nome": "Praia da Bombaça",
+    "slug": "ba-marau-praia-da-bombaca",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Maraú",
+    "nome": "Praia dos Algodões",
+    "slug": "ba-marau-praia-dos-algodoes",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Maraú",
+    "nome": "Praia Ponta do Mutá",
+    "slug": "ba-marau-praia-ponta-do-muta",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Maraú",
+    "nome": "Praia Saquaíra",
+    "slug": "ba-marau-praia-saquaira",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Maraú",
+    "nome": "Praia Taipus de Fora",
+    "slug": "ba-marau-praia-taipus-de-fora",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Maraú",
+    "nome": "Praia Três Coqueiros",
+    "slug": "ba-marau-praia-tres-coqueiros",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Mata de São João",
+    "nome": "Praia Costa do Sauípe",
+    "slug": "ba-mata-de-sao-joao-praia-costa-do-sauipe",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Mata de São João",
+    "nome": "Praia de Imbassaí",
+    "slug": "ba-mata-de-sao-joao-praia-de-imbassai",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Mata de São João",
+    "nome": "Praia de Pedra Grande",
+    "slug": "ba-mata-de-sao-joao-praia-de-pedra-grande",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Mata de São João",
+    "nome": "Praia de Santo Antônio",
+    "slug": "ba-mata-de-sao-joao-praia-de-santo-antonio",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Mata de São João",
+    "nome": "Praia do Forte",
+    "slug": "ba-mata-de-sao-joao-praia-do-forte",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Mata de São João",
+    "nome": "Praia do Lord",
+    "slug": "ba-mata-de-sao-joao-praia-do-lord",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Mata de São João",
+    "nome": "Praia Subaúma",
+    "slug": "ba-mata-de-sao-joao-praia-subauma",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Mucuri",
+    "nome": "Praia Costa Dourada",
+    "slug": "ba-mucuri-praia-costa-dourada",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Mucuri",
+    "nome": "Praia Jacutinga",
+    "slug": "ba-mucuri-praia-jacutinga",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Mucuri",
+    "nome": "Praia Mucuri",
+    "slug": "ba-mucuri-praia-mucuri",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Nilo Peçanha",
+    "nome": "Praia do Pontal",
+    "slug": "ba-nilo-pecanha-praia-do-pontal",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Nova Viçosa",
+    "nome": "Ilha da Coroa Vermelha",
+    "slug": "ba-nova-vicosa-ilha-da-coroa-vermelha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Nova Viçosa",
+    "nome": "Praia Barra Velha",
+    "slug": "ba-nova-vicosa-praia-barra-velha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Nova Viçosa",
+    "nome": "Praia Costa do Atlântico",
+    "slug": "ba-nova-vicosa-praia-costa-do-atlantico",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Nova Viçosa",
+    "nome": "Praia Lugar Comum",
+    "slug": "ba-nova-vicosa-praia-lugar-comum",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Porto Seguro",
+    "nome": "Praia Apaga Fogo",
+    "slug": "ba-porto-seguro-praia-apaga-fogo",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Porto Seguro",
+    "nome": "Praia Barra do Rio dos Frades",
+    "slug": "ba-porto-seguro-praia-barra-do-rio-dos-frades",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Porto Seguro",
+    "nome": "Praia da Barra de Caraíva",
+    "slug": "ba-porto-seguro-praia-da-barra-de-caraiva",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Porto Seguro",
+    "nome": "Praia de Itacimirim",
+    "slug": "ba-porto-seguro-praia-de-itacimirim",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Porto Seguro",
+    "nome": "Praia do Mucugê",
+    "slug": "ba-porto-seguro-praia-do-mucuge",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Porto Seguro",
+    "nome": "Praia do Rio Verde",
+    "slug": "ba-porto-seguro-praia-do-rio-verde",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Porto Seguro",
+    "nome": "Praia dos Pescadores",
+    "slug": "ba-porto-seguro-praia-dos-pescadores",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Porto Seguro",
+    "nome": "Praia Taípe",
+    "slug": "ba-porto-seguro-praia-taipe",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Prado",
+    "nome": "Praia da Barra",
+    "slug": "ba-prado-praia-da-barra",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Prado",
+    "nome": "Praia da Barra do Caí",
+    "slug": "ba-prado-praia-da-barra-do-cai",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Prado",
+    "nome": "Praia da Japara Mirim",
+    "slug": "ba-prado-praia-da-japara-mirim",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Prado",
+    "nome": "Praia da Paixão",
+    "slug": "ba-prado-praia-da-paixao",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Prado",
+    "nome": "Praia das Ostras",
+    "slug": "ba-prado-praia-das-ostras",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Prado",
+    "nome": "Praia do Tororão",
+    "slug": "ba-prado-praia-do-tororao",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Prado",
+    "nome": "Praia Mestre Charles",
+    "slug": "ba-prado-praia-mestre-charles",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Prado",
+    "nome": "Praia Novo Prado",
+    "slug": "ba-prado-praia-novo-prado",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Santa Cruz Cabrália",
+    "nome": "Praia Arakakaí",
+    "slug": "ba-santa-cruz-cabralia-praia-arakakai",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Santa Cruz Cabrália",
+    "nome": "Praia da Coroa Vermelha",
+    "slug": "ba-santa-cruz-cabralia-praia-da-coroa-vermelha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Santa Cruz Cabrália",
+    "nome": "Praia do Guaiú",
+    "slug": "ba-santa-cruz-cabralia-praia-do-guaiu",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Santa Cruz Cabrália",
+    "nome": "Praia Mutari",
+    "slug": "ba-santa-cruz-cabralia-praia-mutari",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Una",
+    "nome": "Praia Acuípe",
+    "slug": "ba-una-praia-acuipe",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Una",
+    "nome": "Praia de Comandatuba",
+    "slug": "ba-una-praia-de-comandatuba",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Una",
+    "nome": "Praia Itapororoca",
+    "slug": "ba-una-praia-itapororoca",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Uruçuca",
+    "nome": "Praia do Pompilho",
+    "slug": "ba-urucuca-praia-do-pompilho",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Uruçuca",
+    "nome": "Praia do Sargi",
+    "slug": "ba-urucuca-praia-do-sargi",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Uruçuca",
+    "nome": "Praia Pé de Serra",
+    "slug": "ba-urucuca-praia-pe-de-serra",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Valença",
+    "nome": "Praia da Ponta do Curral",
+    "slug": "ba-valenca-praia-da-ponta-do-curral",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Valença",
+    "nome": "Praia Guaibim",
+    "slug": "ba-valenca-praia-guaibim",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Valença",
+    "nome": "Praia Taquari",
+    "slug": "ba-valenca-praia-taquari",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Vera Cruz",
+    "nome": "Praia Barra do Gil",
+    "slug": "ba-vera-cruz-praia-barra-do-gil",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Vera Cruz",
+    "nome": "Praia Barra do Pote",
+    "slug": "ba-vera-cruz-praia-barra-do-pote",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Vera Cruz",
+    "nome": "Praia Cacha Pregos",
+    "slug": "ba-vera-cruz-praia-cacha-pregos",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Vera Cruz",
+    "nome": "Praia da Conceição",
+    "slug": "ba-vera-cruz-praia-da-conceicao",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Vera Cruz",
+    "nome": "Praia da Coroa",
+    "slug": "ba-vera-cruz-praia-da-coroa",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Vera Cruz",
+    "nome": "Praia da Penha",
+    "slug": "ba-vera-cruz-praia-da-penha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Vera Cruz",
+    "nome": "Praia de Acapulco",
+    "slug": "ba-vera-cruz-praia-de-acapulco",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Vera Cruz",
+    "nome": "Praia de Barra Grande",
+    "slug": "ba-vera-cruz-praia-de-barra-grande",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Vera Cruz",
+    "nome": "Praia de Paratinga",
+    "slug": "ba-vera-cruz-praia-de-paratinga",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Vera Cruz",
+    "nome": "Praia Enseada do Arauá",
+    "slug": "ba-vera-cruz-praia-enseada-do-araua",
+    "tipo": "praia"
+  },
+  {
+    "uf": "BA",
+    "estado": "Bahia",
+    "municipio": "Vera Cruz",
+    "nome": "Praia Ilha do Sol",
+    "slug": "ba-vera-cruz-praia-ilha-do-sol",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PI",
+    "estado": "Piauí",
+    "municipio": "Cajueiro da Praia",
+    "nome": "Praia Barra Grande",
+    "slug": "pi-cajueiro-da-praia-praia-barra-grande",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PI",
+    "estado": "Piauí",
+    "municipio": "Cajueiro da Praia",
+    "nome": "Praia da Barrinha",
+    "slug": "pi-cajueiro-da-praia-praia-da-barrinha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PI",
+    "estado": "Piauí",
+    "municipio": "Ilha Grande",
+    "nome": "Praia de Ilha Grande",
+    "slug": "pi-ilha-grande-praia-de-ilha-grande",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PI",
+    "estado": "Piauí",
+    "municipio": "Luís Correia",
+    "nome": "Praia de Atalaia",
+    "slug": "pi-luis-correia-praia-de-atalaia",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PI",
+    "estado": "Piauí",
+    "municipio": "Luís Correia",
+    "nome": "Praia de Maramar",
+    "slug": "pi-luis-correia-praia-de-maramar",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PI",
+    "estado": "Piauí",
+    "municipio": "Luís Correia",
+    "nome": "Praia do Arrombado",
+    "slug": "pi-luis-correia-praia-do-arrombado",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PI",
+    "estado": "Piauí",
+    "municipio": "Luís Correia",
+    "nome": "Praia do Coqueiro",
+    "slug": "pi-luis-correia-praia-do-coqueiro",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PI",
+    "estado": "Piauí",
+    "municipio": "Luís Correia",
+    "nome": "Praia Itaqui",
+    "slug": "pi-luis-correia-praia-itaqui",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PI",
+    "estado": "Piauí",
+    "municipio": "Parnaíba",
+    "nome": "Praia Canto do Vieira",
+    "slug": "pi-parnaiba-praia-canto-do-vieira",
+    "tipo": "praia"
+  },
+  {
+    "uf": "PI",
+    "estado": "Piauí",
+    "municipio": "Parnaíba",
+    "nome": "Praia Pedra do Sal",
+    "slug": "pi-parnaiba-praia-pedra-do-sal",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "São Luís",
+    "nome": "Praia de Olho d'Água",
+    "slug": "ma-sao-luis-praia-de-olho-dagua",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "São Luís",
+    "nome": "Praia de Ponta da Areia",
+    "slug": "ma-sao-luis-praia-de-ponta-da-areia",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "São Luís",
+    "nome": "Praia de São Marcos",
+    "slug": "ma-sao-luis-praia-de-sao-marcos",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "São Luís",
+    "nome": "Praia do Caolho",
+    "slug": "ma-sao-luis-praia-do-caolho",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Alcântara",
+    "nome": "Praia da Barra de Canelatiua",
+    "slug": "ma-alcantara-praia-da-barra-de-canelatiua",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Alcântara",
+    "nome": "Praia da Ponta do Lago",
+    "slug": "ma-alcantara-praia-da-ponta-do-lago",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Alcântara",
+    "nome": "Praia de Mamuna",
+    "slug": "ma-alcantara-praia-de-mamuna",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Alcântara",
+    "nome": "Praia de Tapirei",
+    "slug": "ma-alcantara-praia-de-tapirei",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Alcântara",
+    "nome": "Praia dos Perus",
+    "slug": "ma-alcantara-praia-dos-perus",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Apicum-Açu",
+    "nome": "Ilha dos Lençóis",
+    "slug": "ma-apicum-acu-ilha-dos-lencois",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Araioses",
+    "nome": "Ilha do Caju",
+    "slug": "ma-araioses-ilha-do-caju",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Araioses",
+    "nome": "Praia dos Poldros",
+    "slug": "ma-araioses-praia-dos-poldros",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Araioses",
+    "nome": "Praia do Farol",
+    "slug": "ma-araioses-praia-do-farol",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Araioses",
+    "nome": "Praia do Meio",
+    "slug": "ma-araioses-praia-do-meio",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Barreirinhas",
+    "nome": "Praia da Capivara",
+    "slug": "ma-barreirinhas-praia-da-capivara",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Barreirinhas",
+    "nome": "Praia de Caburé",
+    "slug": "ma-barreirinhas-praia-de-cabure",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Barreirinhas",
+    "nome": "Praia de Pequenos Lençóis",
+    "slug": "ma-barreirinhas-praia-de-pequenos-lencois",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Barreirinhas",
+    "nome": "Praia Guajiru",
+    "slug": "ma-barreirinhas-praia-guajiru",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Carutapera",
+    "nome": "Praia do Sardinha",
+    "slug": "ma-carutapera-praia-do-sardinha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Cedral",
+    "nome": "Praia de Pericaua",
+    "slug": "ma-cedral-praia-de-pericaua",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Cedral",
+    "nome": "Praia do Barreirão",
+    "slug": "ma-cedral-praia-do-barreirao",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Cururupu",
+    "nome": "Ilha Cacacueira",
+    "slug": "ma-cururupu-ilha-cacacueira",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Cururupu",
+    "nome": "Ilha dos Lençóis",
+    "slug": "ma-cururupu-ilha-dos-lencois",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Cururupu",
+    "nome": "Ilha Mirinzal",
+    "slug": "ma-cururupu-ilha-mirinzal",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Cândido Mendes",
+    "nome": "Ilha Apeuzinho",
+    "slug": "ma-candido-mendes-ilha-apeuzinho",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Cândido Mendes",
+    "nome": "Praia Grande",
+    "slug": "ma-candido-mendes-praia-grande",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Godofredo Viana",
+    "nome": "Praia de Japó",
+    "slug": "ma-godofredo-viana-praia-de-japo",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Humberto de Campos",
+    "nome": "Ilha de Santana",
+    "slug": "ma-humberto-de-campos-ilha-de-santana",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Icatu",
+    "nome": "Ilha Carrapatal",
+    "slug": "ma-icatu-ilha-carrapatal",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Icatu",
+    "nome": "Praia do Povoado de Prainha",
+    "slug": "ma-icatu-praia-do-povoado-de-prainha",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Paulino Neves",
+    "nome": "Praia de Paulino Neves",
+    "slug": "ma-paulino-neves-praia-de-paulino-neves",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Primeira Cruz",
+    "nome": "Praia de Atins",
+    "slug": "ma-primeira-cruz-praia-de-atins",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Raposa",
+    "nome": "Praia de Carimã",
+    "slug": "ma-raposa-praia-de-carima",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Santo Amaro do Maranhão",
+    "nome": "Praia da Barra do Rio Alegre",
+    "slug": "ma-santo-amaro-do-maranhao-praia-da-barra-do-rio-alegre",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Santo Amaro do Maranhão",
+    "nome": "Praia do Bonzinho",
+    "slug": "ma-santo-amaro-do-maranhao-praia-do-bonzinho",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Santo Amaro do Maranhão",
+    "nome": "Praia Travosa",
+    "slug": "ma-santo-amaro-do-maranhao-praia-travosa",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "São José de Ribamar",
+    "nome": "Praia de Araçagy",
+    "slug": "ma-sao-jose-de-ribamar-praia-de-aracagy",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "São José de Ribamar",
+    "nome": "Praia de Panaquatira",
+    "slug": "ma-sao-jose-de-ribamar-praia-de-panaquatira",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "São José de Ribamar",
+    "nome": "Praia do Meio",
+    "slug": "ma-sao-jose-de-ribamar-praia-do-meio",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Turiaçu",
+    "nome": "Ilha de Tamanduá",
+    "slug": "ma-turiacu-ilha-de-tamandua",
+    "tipo": "praia"
+  },
+  {
+    "uf": "MA",
+    "estado": "Maranhão",
+    "municipio": "Tutóia",
+    "nome": "Ilha Grande Santa Isabel",
+    "slug": "ma-tutoia-ilha-grande-santa-isabel",
+    "tipo": "praia"
+  }
+]
