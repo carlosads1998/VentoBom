@@ -69,6 +69,19 @@ def _fallback_obrigatorio(field):
     return None
 
 
+def _gerar_slug_unico(base_slug: str) -> str:
+    slug = (base_slug or "pico")[:160]
+    if not Pico.objects.filter(slug=slug).exists():
+        return slug
+    contador = 2
+    while True:
+        sufixo = f"-{contador}"
+        candidato = f"{slug[:160 - len(sufixo)]}{sufixo}"
+        if not Pico.objects.filter(slug=candidato).exists():
+            return candidato
+        contador += 1
+
+
 class Command(BaseCommand):
     help = "Cadastra os picos, cidades e estados iniciais no banco de dados"
 
@@ -90,14 +103,19 @@ class Command(BaseCommand):
                 estado_defaults["nome"] = NOMES_ESTADO.get(uf, uf)
             estado, _ = Estado.objects.get_or_create(sigla=uf, defaults=estado_defaults)
 
+            cidade_lookup = {"nome": cidade_nome}
             cidade_defaults = {}
             if "estado" in cidade_fields:
-                cidade_defaults["estado"] = estado
+                cidade_lookup["estado"] = estado
             if "uf" in cidade_fields:
                 cidade_defaults["uf"] = uf
-            cidade, _ = Cidade.objects.get_or_create(
-                nome=cidade_nome, defaults=cidade_defaults
-            )
+            cidade = Cidade.objects.filter(**cidade_lookup).order_by("id").first()
+            if cidade is None:
+                cidade = Cidade.objects.create(**cidade_lookup, **cidade_defaults)
+
+            pico_existente = Pico.objects.filter(nome=pico_nome, cidade=cidade).order_by("id").first()
+            if pico_existente is not None:
+                continue
 
             pico_defaults = {}
             if "cidade" in pico_fields:
@@ -109,7 +127,7 @@ class Command(BaseCommand):
             if "orientacao_graus" in pico_fields:
                 pico_defaults["orientacao_graus"] = orientacao
             if "slug" in pico_fields:
-                pico_defaults["slug"] = slugify(f"{pico_nome}-{cidade_nome}-{uf}")
+                pico_defaults["slug"] = _gerar_slug_unico(slugify(f"{pico_nome}-{cidade_nome}-{uf}"))
             if "ativo" in pico_fields:
                 pico_defaults["ativo"] = True
             if "ambiente" in pico_fields and amb_choices:
@@ -133,11 +151,8 @@ class Command(BaseCommand):
                     if val is not None:
                         pico_defaults[fname] = val
 
-            _, created = Pico.objects.get_or_create(
-                nome=pico_nome, defaults=pico_defaults
-            )
-            if created:
-                criados += 1
+            Pico.objects.create(nome=pico_nome, **pico_defaults)
+            criados += 1
 
         self.stdout.write(
             self.style.SUCCESS(
