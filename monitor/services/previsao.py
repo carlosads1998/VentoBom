@@ -51,9 +51,9 @@ REQUEST_TIMEOUT: tuple[float, float] = (10.0, 35.0)
 CACHE_TTL_SEGUNDOS = 3600
 FATOR_ALTURA_SURF_POR_PICO: dict[str, float] = {}
 
-# Calibração suave para aproximar o GFS do Windguru (WG) em lagoas
+# Calibração de vento (não envolve maré); lagoas permanecem sem cálculo marinho.
 FATOR_VENTO_POR_AMBIENTE: dict[str, float] = {
-    "LAGOA": 1.15,
+    "LAGOA": 1.00,
     "MAR": 1.00,
 }
 
@@ -360,6 +360,7 @@ def _extrair_serie_modelo(w_hourly: dict[str, list[Any]], campo: str, modelo: st
 def atualizar_previsao_pico(pico: Pico, dias: int = 3, usar_cache: bool = True) -> int:
     tz = timezone.get_current_timezone()
     tz_nome = _resolver_timezone_nome(tz)
+    eh_mar = pico.ambiente == "MAR"
 
     weather_params = {
         "latitude": float(pico.latitude),
@@ -375,7 +376,7 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3, usar_cache: bool = True) 
     tempos = w_hourly.get("time", [])
 
     m_hourly: dict[str, list[Any]] = {}
-    if pico.ambiente == "MAR":
+    if eh_mar:
         marine_params = {
             "latitude": float(pico.latitude),
             "longitude": float(pico.longitude),
@@ -389,7 +390,7 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3, usar_cache: bool = True) 
     if not tempos:
         return 0
 
-    modalidades_ativas = MODALIDADES_MAR if pico.ambiente == "MAR" else MODALIDADES_LAGOA
+    modalidades_ativas = MODALIDADES_MAR if eh_mar else MODALIDADES_LAGOA
     fator_surf = _fator_surf_pico(pico)
     fator_vento = FATOR_VENTO_POR_AMBIENTE.get(pico.ambiente, 1.0)
     fontes_mare_vistas: set[str] = set()
@@ -446,7 +447,7 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3, usar_cache: bool = True) 
         vento_dir = _int_ou_none(dir_med) or 0
         dir_relativa = _classificar_direcao_vento(vento_dir, pico.orientacao_graus)
 
-        if pico.ambiente == "MAR":
+        if eh_mar:
             mare = calcular_mare_para_pico(pico, dt_local)
             mare_altura = mare.altura_m if mare else None
             mare_tend = mare.tendencia if mare else None
@@ -498,7 +499,8 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3, usar_cache: bool = True) 
         swell_float = float(swell_m_dec) if swell_m_dec is not None else None
         swell_s_float = float(swell_s_dec) if swell_s_dec is not None else None
         onda_float = float(onda_m_dec) if onda_m_dec is not None else None
-        mare_float = float(mare_altura) if mare_altura is not None else None
+        mare_float = float(mare_altura) if (eh_mar and mare_altura is not None) else None
+        mare_tend_score = mare_tend if eh_mar else None
 
         for mod in modalidades_ativas:
             score_num, classe = _calcular_score_modalidade(
@@ -511,7 +513,7 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3, usar_cache: bool = True) 
                 swell_s=swell_s_float,
                 onda_total_m=onda_float,
                 mare_m=mare_float,
-                mare_tendencia=mare_tend,
+                mare_tendencia=mare_tend_score,
                 fator_surf=fator_surf,
             )
             scores_pendentes.append((dt_local, mod, score_num, classe))
@@ -589,7 +591,7 @@ def atualizar_previsao_pico(pico: Pico, dias: int = 3, usar_cache: bool = True) 
             ",".join(MODELOS_VENTO),
         )
 
-    if pico.ambiente == "MAR" and fontes_mare_vistas:
+    if eh_mar and fontes_mare_vistas:
         logger.info(
             "Mare atualizada para %s (ID %s) usando fontes: %s",
             pico.nome,

@@ -83,18 +83,22 @@ def _deduplicar_extremos_ordenados(
     ordenados = sorted(extremos, key=lambda item: item[0])
     resultado: list[tuple[datetime, float]] = [ordenados[0]]
 
-    for dt_atual, h_atual in ordenados[1:]:
+    for idx, (dt_atual, h_atual) in enumerate(ordenados[1:], start=1):
         dt_prev, h_prev = resultado[-1]
         diff_horas = abs((dt_atual - dt_prev).total_seconds()) / 3600.0
         if diff_horas >= min_horas:
             resultado.append((dt_atual, h_atual))
             continue
 
-        # Decide se o cluster atual parece vale (mínimo) ou pico (máximo) usando vizinho anterior
+        # Decide se o cluster atual parece vale (mínimo) ou pico (máximo) usando vizinhos
         eh_vale = False
         if len(resultado) >= 2:
             _, h_antes = resultado[-2]
             if h_prev <= h_antes and h_atual <= h_antes:
+                eh_vale = True
+        elif idx + 1 < len(ordenados):
+            _, h_depois = ordenados[idx + 1]
+            if h_prev < h_depois and h_atual < h_depois:
                 eh_vale = True
 
         if eh_vale:
@@ -247,9 +251,9 @@ def _obter_extremos_deslocados(
 def calcular_mare_para_pico(pico: Pico, data_hora: datetime) -> LeituraMare | None:
     """
     Calcula altura e tendência da maré para um pico em `data_hora`.
-    Retorna None se o pico não for do ambiente 'MAR'.
+    Retorna None se o pico não for do ambiente 'MAR' (lagoas são maré-free).
     """
-    if pico.ambiente != "MAR":
+    if getattr(pico, "ambiente", None) != "MAR":
         return None
 
     tz = timezone.get_current_timezone()
