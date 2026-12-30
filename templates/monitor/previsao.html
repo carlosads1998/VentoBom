@@ -1815,7 +1815,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
                     <span class="clima-strip-item">🌡️ {% if pacote.atual.temp_ar is not None %}{{ pacote.atual.temp_ar }}°C{% else %}—{% endif %}</span>
                     <span class="clima-strip-item">☀️ UV {{ pacote.atual.uv|default:"—" }}</span>
                     {% if pacote.atual.nuvens_pct is not None %}
-                      <span class="clima-strip-item">☁️ Agora {{ pacote.atual.nuvens_pct }}%</span>
+                      <span class="clima-strip-item">☁️ Nuvens agora {{ pacote.atual.nuvens_pct }}%</span>
                     {% endif %}
                   </div>
                 </div>
@@ -3072,12 +3072,14 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     const uvs = pontos.map(p => p.uv).filter(v => typeof v === "number");
     const nuvens = pontos.map(p => p.nuvens_pct).filter(v => typeof v === "number");
     info.textContent = `${pontos[0].hora_curta} até ${pontos[pontos.length - 1].hora} (${pontos.length}h)`;
-    const nuvensRow = nuvens.length
-      ? `<div class="clima-item"><div class="clima-item-esq">💧<div><div class="clima-item-label">Nebulosidade</div><div class="clima-item-sub">Média na janela</div></div></div><div class="clima-item-valor">${Math.round(nuvens.reduce((a, b) => a + b, 0) / nuvens.length)}%</div></div>`
+    const mediaNuvens = nuvens.length ? Math.round(nuvens.reduce((a, b) => a + b, 0) / nuvens.length) : null;
+    const maxUv = uvs.length ? Math.max(...uvs) : null;
+    const nuvensRow = mediaNuvens !== null
+      ? `<div class="clima-item"><div class="clima-item-esq">☁️<div><div class="clima-item-label">Nebulosidade</div><div class="clima-item-sub">Média na janela</div></div></div><div class="clima-item-valor">${mediaNuvens}%</div></div>`
       : "";
     painel.innerHTML = `
       <div class="clima-item"><div class="clima-item-esq">🌡️<div><div class="clima-item-label">Temp. máxima</div><div class="clima-item-sub">Mín: ${temps.length ? fmtPt(Math.min(...temps), 1) + "°C" : "—"}</div></div></div><div class="clima-item-valor">${temps.length ? fmtPt(Math.max(...temps), 1) + "°C" : "—"}</div></div>
-      <div class="clima-item"><div class="clima-item-esq">☀️<div><div class="clima-item-label">Índice UV</div><div class="clima-item-sub">Pico na janela</div></div></div><div class="clima-item-valor">${uvs.length ? fmtPt(Math.max(...uvs), 1) : "—"}</div></div>
+      <div class="clima-item"><div class="clima-item-esq">☀️<div><div class="clima-item-label">Índice UV</div><div class="clima-item-sub">Pico na janela</div></div></div><div class="clima-item-valor">${maxUv !== null ? fmtPt(maxUv, 1) : "—"}</div></div>
       ${nuvensRow}
     `;
   }
@@ -3159,7 +3161,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       const rKt = typeof p.rajada_kt === "number" ? fmtPt(p.rajada_kt, 1) : "—";
       const colVento = ehLagoa ? `${vKt} kt (${vKmh} km/h)` : `${vKmh} km/h (${vKt} kt)`;
       const colRajada = ehLagoa ? `${rKt} kt (${rKmh} km/h)` : `${rKmh} km/h (${rKt} kt)`;
-      const nuvensTxt = typeof p.nuvens_pct === "number" ? ` • ${p.nuvens_pct}%` : "";
+      const nuvensTxt = typeof p.nuvens_pct === "number" ? ` • Nuvens ${p.nuvens_pct}%` : "";
       return `<tr><td>${p.hora}</td><td>${colVento}</td><td>${colRajada}</td><td>${p.vento_dir_graus ?? "—"}° ${grauParaRosa(p.vento_dir_graus)}</td>${colMar}<td>${typeof p.temp_ar === "number" ? fmtPt(p.temp_ar, 1) + "°C" : "—"} • UV ${p.uv ?? "—"}${nuvensTxt}</td></tr>`;
     }).join("");
   }
