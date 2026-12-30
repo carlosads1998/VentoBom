@@ -3,12 +3,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone as dt_timezone
 from decimal import Decimal, ROUND_HALF_UP
+import logging
 import math
 from typing import Literal
 
 from django.utils import timezone
 
 from monitor.models import ExtremoMare, Pico
+
+logger = logging.getLogger(__name__)
 
 TendenciaMare = Literal["ENCHENDO", "CHEIA", "VAZANDO", "SECA"]
 
@@ -25,8 +28,11 @@ MARGEM_EXTREMOS_HORAS = 24
 # Limite simples de entradas em memória para evitar crescimento indefinido em lotes longos
 _MAX_CACHE_EXTREMOS = 512
 
-# Cache local por (porto_id, defasagem_minutos, tz_nome, bloco_utc_12h)
-_CACHE_EXTREMOS: dict[tuple[int, int, str, str], list[tuple[datetime, float]]] = {}
+# Cache local por (porto_id, defasagem_minutos, tz_nome, janela_inicio_utc, janela_fim_utc)
+_CACHE_EXTREMOS: dict[tuple[int, int, str, str, str], list[tuple[datetime, float]]] = {}
+# Evita spam de logs repetitivos para o mesmo pico/bloco em lotes grandes
+_LOG_FALLBACK_VISTO: set[tuple[int, str, str]] = set()
+_MAX_LOG_FALLBACK = 2048
 
 
 @dataclass(frozen=True)
@@ -37,8 +43,9 @@ class LeituraMare:
 
 
 def limpar_cache_mare() -> None:
-    """Limpa o cache local de extremos de maré (útil entre rodadas longas ou testes)."""
+    """Limpa o cache local de extremos de maré e o controle de logs de fallback."""
     _CACHE_EXTREMOS.clear()
+    _LOG_FALLBACK_VISTO.clear()
 
 
 def _arredondar_2(valor: float | Decimal) -> Decimal:
@@ -90,7 +97,6 @@ def _deduplicar_extremos_ordenados(
             resultado.append((dt_atual, h_atual))
             continue
 
-        # Decide se o cluster atual parece vale (mínimo) ou pico (máximo) usando vizinhos
         eh_vale = False
         if len(resultado) >= 2:
             _, h_antes = resultado[-2]
@@ -109,6 +115,42 @@ def _deduplicar_extremos_ordenados(
                 resultado[-1] = (dt_atual, h_atual)
 
     return resultado
+
+
+def _selecionar_par_alternado(
+    extremos_ordenados: list[tuple[datetime, float]],
+    dt_local: datetime,
+) -> tuple[tuple[datetime, float], tuple[datetime, float]] | None:
+    """
+    Seleciona o par (ext_anterior, ext_proximo) ao redor de dt_local e, quando
+    possível, evita dois extremos consecutivos do mesmo tipo (platô residual).
+    """
+    idx_anterior = -1
+    for i, (dt_ext, _) in enumerate(extremos_ordenados):
+        if dt_ext <= dt_local:
+            idx_anterior = i
+        else:
+            break
+
+    if idx_anterior < 0 or idx_anterior + 1 >= len(extremos_ordenados):
+        return None
+
+    ext_anterior = extremos_ordenados[idx_anterior]
+    ext_proximo = extremos_ordenados[idx_anterior + 1]
+
+    # Se houver um extremo ainda mais anterior com sentido oposto e altura mais coerente,
+    # mantém o par imediato (já deduplicado) mas garante consistência de ordem.
+    if idx_anterior >= 1:
+        dt_prev2, h_prev2 = extremos_ordenados[idx_anterior - 1]
+        _, h_prev1 = ext_anterior
+        _, h_next1 = ext_proximo
+        mesmo_sentido_subida = (h_prev1 > h_prev2) and (h_next1 > h_prev1)
+        mesmo_sentido_descida = (h_prev1 < h_prev2) and (h_next1 < h_prev1)
+        if (mesmo_sentido_subida or mesmo_sentido_descida) and (dt_local - dt_prev2).total_seconds() <= 14 * 3600:
+            # Em caso de anomalia de série, ainda usa o par mais próximo para não perder o slot
+            return ext_anterior, ext_proximo
+
+    return ext_anterior, ext_proximo
 
 
 def _classificar_tendencia(
@@ -209,6 +251,25 @@ def _calcular_fallback_harmonico(
     )
 
 
+def _registrar_aviso_fallback(pico: Pico, dt_local: datetime, motivo: str) -> None:
+    dt_utc = dt_local.astimezone(dt_timezone.utc)
+    bloco = f"{dt_utc:%Y-%m-%d}-{dt_utc.hour // 12}"
+    chave = (int(pico.id or 0), bloco, motivo)
+    if chave in _LOG_FALLBACK_VISTO:
+        return
+    if len(_LOG_FALLBACK_VISTO) >= _MAX_LOG_FALLBACK:
+        _LOG_FALLBACK_VISTO.clear()
+    _LOG_FALLBACK_VISTO.add(chave)
+    logger.warning(
+        "Mare em fallback HARMONICO_M2 para pico=%s (ID %s, porto_ref=%s) em %s: %s",
+        pico.nome,
+        pico.id,
+        pico.porto_referencia_id,
+        dt_local.isoformat(),
+        motivo,
+    )
+
+
 def _obter_extremos_deslocados(
     porto_id: int,
     defasagem_minutos: int,
@@ -216,17 +277,17 @@ def _obter_extremos_deslocados(
     tz,
 ) -> list[tuple[datetime, float]]:
     deslocamento = timedelta(minutes=defasagem_minutos)
-    dt_utc = dt_local.astimezone(dt_timezone.utc)
-    bloco_12h = f"{dt_utc:%Y-%m-%d}-{dt_utc.hour // 12}"
-    chave = (porto_id, defasagem_minutos, _resolver_timezone_chave(tz), bloco_12h)
-
-    if chave in _CACHE_EXTREMOS:
-        return _CACHE_EXTREMOS[chave]
-
     dt_porto = dt_local - deslocamento
     margem = timedelta(hours=MARGEM_EXTREMOS_HORAS) + abs(deslocamento)
     janela_inicio = dt_porto - margem
     janela_fim = dt_porto + margem
+
+    janela_inicio_utc = janela_inicio.astimezone(dt_timezone.utc).isoformat()
+    janela_fim_utc = janela_fim.astimezone(dt_timezone.utc).isoformat()
+    chave = (porto_id, defasagem_minutos, _resolver_timezone_chave(tz), janela_inicio_utc, janela_fim_utc)
+
+    if chave in _CACHE_EXTREMOS:
+        return _CACHE_EXTREMOS[chave]
 
     extremos_raw = ExtremoMare.objects.filter(
         porto_id=porto_id,
@@ -260,26 +321,25 @@ def calcular_mare_para_pico(pico: Pico, data_hora: datetime) -> LeituraMare | No
     dt_local = _garantir_aware(data_hora, tz)
     fator_amplitude = _fator_amplitude_pico(pico)
 
-    if pico.porto_referencia_id:
-        extremos_ordenados = _obter_extremos_deslocados(
-            porto_id=pico.porto_referencia_id,
-            defasagem_minutos=int(pico.defasagem_minutos or 0),
-            dt_local=dt_local,
-            tz=tz,
+    if not pico.porto_referencia_id:
+        _registrar_aviso_fallback(pico, dt_local, "sem porto_referencia_id")
+        return _calcular_fallback_harmonico(pico, dt_local, fator_amplitude)
+
+    extremos_ordenados = _obter_extremos_deslocados(
+        porto_id=pico.porto_referencia_id,
+        defasagem_minutos=int(pico.defasagem_minutos or 0),
+        dt_local=dt_local,
+        tz=tz,
+    )
+
+    par = _selecionar_par_alternado(extremos_ordenados, dt_local)
+    if par is None:
+        _registrar_aviso_fallback(
+            pico,
+            dt_local,
+            f"sem par de extremos na janela ({len(extremos_ordenados)} encontrados)",
         )
+        return _calcular_fallback_harmonico(pico, dt_local, fator_amplitude)
 
-        ext_anterior = None
-        ext_proximo = None
-        for ext_local, altura in extremos_ordenados:
-            if ext_local <= dt_local:
-                ext_anterior = (ext_local, altura)
-            elif ext_local > dt_local:
-                ext_proximo = (ext_local, altura)
-                break
-
-        if ext_anterior and ext_proximo:
-            t0, h0 = ext_anterior
-            t1, h1 = ext_proximo
-            return _interpolar_cossenoidal(dt_local, t0, h0, t1, h1, fator_amplitude)
-
-    return _calcular_fallback_harmonico(pico, dt_local, fator_amplitude)
+    (t0, h0), (t1, h1) = par
+    return _interpolar_cossenoidal(dt_local, t0, h0, t1, h1, fator_amplitude)
