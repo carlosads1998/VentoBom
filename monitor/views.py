@@ -1226,7 +1226,7 @@ def cron_atualizar_previsoes(request):
 
 @require_GET
 def api_picos(request):
-    cache_key = "swellnow_api_picos_v1"
+    cache_key = "swellnow_api_picos_v2"
     dados = cache.get(cache_key)
     if dados is None:
         qs = (
@@ -1250,7 +1250,7 @@ def api_picos(request):
             }
             for p in qs
         ]
-        cache.set(cache_key, dados, timeout=3600)
+        cache.set(cache_key, dados, timeout=300)
 
     return JsonResponse(
         {"picos": dados},
