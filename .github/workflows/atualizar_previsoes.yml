@@ -73,6 +73,8 @@ jobs:
           CONN_MAX_AGE: "0"
           PYTHONUNBUFFERED: "1"
         run: |
+          set -e
+
           if [ "${{ matrix.lote.offset }}" -eq 0 ]; then
             python manage.py migrate --noinput
           fi
@@ -83,9 +85,9 @@ jobs:
           SEM_CACHE="${{ inputs.sem_cache || 'false' }}"
           FORCAR="${{ inputs.forcar || 'false' }}"
 
-          EXTRA_FLAGS="--pular-completos"
-          if [ "$FORCAR" = "true" ]; then
-            EXTRA_FLAGS="--pular-completos --forcar"
+          EXTRA_FLAGS=""
+          if [ "$FORCAR" != "true" ]; then
+            EXTRA_FLAGS="--pular-completos"
           fi
           if [ "$SEM_CACHE" = "true" ]; then
             EXTRA_FLAGS="$EXTRA_FLAGS --sem-cache"
@@ -98,12 +100,14 @@ jobs:
               echo "Ignorando lote extra para pico_id especifico."
               exit 0
             fi
+            echo "Executando pico especifico: $BASE_CMD --pico-id $PICO_ID"
             $BASE_CMD --pico-id "$PICO_ID"
           elif [ -n "$AMBIENTE" ]; then
             if [ "${{ matrix.lote.offset }}" -ne 0 ]; then
               echo "Ignorando lote extra para filtro de ambiente."
               exit 0
             fi
+            echo "Executando ambiente: $BASE_CMD --ambiente $AMBIENTE"
             $BASE_CMD --ambiente "$AMBIENTE"
           else
             OFFSET="${{ matrix.lote.offset }}"
