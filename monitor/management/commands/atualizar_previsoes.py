@@ -152,7 +152,7 @@ class Command(BaseCommand):
         limite: int | None = options["limite"]
         sem_cache: bool = options["sem_cache"]
         usar_cache: bool = not sem_cache
-        pular_completos: bool = options["pular_completos"] and not options["forcar"]
+        pular_completos: bool = False
         min_horas_cobertura: int | None = options["min_horas_cobertura"]
 
         if dias < 1:

@@ -23,9 +23,9 @@ on:
         required: false
         default: "false"
       forcar:
-        description: "Ignorar --pular-completos e reprocessar (true/false)"
+        description: "Reprocessamento ja e obrigatorio (mantido por compatibilidade)"
         required: false
-        default: "false"
+        default: "true"
 
 concurrency:
   group: atualizar-previsoes-prod
@@ -83,12 +83,8 @@ jobs:
           AMBIENTE="${{ inputs.ambiente || '' }}"
           PICO_ID="${{ inputs.pico_id || '' }}"
           SEM_CACHE="${{ inputs.sem_cache || 'false' }}"
-          FORCAR="${{ inputs.forcar || 'false' }}"
 
-          EXTRA_FLAGS=""
-          if [ "$FORCAR" != "true" ]; then
-            EXTRA_FLAGS="--pular-completos"
-          fi
+          EXTRA_FLAGS="--forcar"
           if [ "$SEM_CACHE" = "true" ]; then
             EXTRA_FLAGS="$EXTRA_FLAGS --sem-cache"
           fi
