@@ -1288,6 +1288,12 @@ textarea:focus {
 (function() {
   const logoUrl = document.body.dataset.logoUrl || "/static/img/logo.jpeg";
 
+  function limparNomePico(texto) {
+    return String(texto || "")
+      .replace(/\s*\([^)]*\)\s*$/g, "")
+      .trim();
+  }
+
   const selPicoTopo = document.getElementById("filtro-pico-topo");
   if (selPicoTopo) {
     selPicoTopo.addEventListener("change", () => {
@@ -1479,6 +1485,8 @@ textarea:focus {
       canvas.width = 1080;
       canvas.height = 1920;
       const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
 
       const escala = Math.max(canvas.width / foto.width, canvas.height / foto.height);
       const dw = foto.width * escala;
@@ -1507,11 +1515,10 @@ textarea:focus {
         ctx.arc(x + logoSize / 2, cy, logoSize / 2, 0, Math.PI * 2);
         ctx.closePath();
         ctx.clip();
+        ctx.fillStyle = "#061522";
+        ctx.fillRect(x, y, logoSize, logoSize);
         if (logoImg) {
           ctx.drawImage(logoImg, x, y, logoSize, logoSize);
-        } else {
-          ctx.fillStyle = "#0b2942";
-          ctx.fillRect(x, y, logoSize, logoSize);
         }
         ctx.restore();
 
@@ -1522,14 +1529,14 @@ textarea:focus {
         ctx.stroke();
       }
 
-      // 1) Nome do pico (sem logo repetida)
+      // 1) Nome do pico (sem parênteses e sem logo repetida)
+      const picoLimpo = limparNomePico(meta.pico) || "Pico";
       const yPico = canvas.height - 230;
       ctx.save();
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#f0f9ff";
       ctx.font = "800 44px system-ui, -apple-system, sans-serif";
-      const picoLimpo = String(meta.pico || "Pico").replace(/\s*\([^)]*\)\s*$/g, "").trim();
-      desenharTextoTruncado(ctx, picoLimpo || "Pico", x, yPico, canvas.width - x - 56);
+      desenharTextoTruncado(ctx, picoLimpo, x, yPico, canvas.width - x - 56);
       ctx.restore();
 
       // 2) Logo real + nome SwellNow
@@ -1637,7 +1644,7 @@ textarea:focus {
 
   document.querySelectorAll(".btn-story-feed").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const titulo = btn.dataset.titulo || "Check-in no pico";
+      const titulo = limparNomePico(btn.dataset.titulo) || "Check-in no pico";
       const detalhe = btn.dataset.detalhe || "";
       const fotoUrl = btn.dataset.fotoUrl || "";
       abrirModalStory(
@@ -1677,7 +1684,8 @@ textarea:focus {
       e.preventDefault();
       const btnSubmit = formChk.querySelector('button[type="submit"]');
       const arquivoAtual = (inputFoto && inputFoto.files && inputFoto.files[0]) ? inputFoto.files[0] : null;
-      const picoNome = picoChk && picoChk.selectedOptions[0] ? picoChk.selectedOptions[0].textContent.trim() : "Pico";
+      const picoBruto = picoChk && picoChk.selectedOptions[0] ? picoChk.selectedOptions[0].textContent.trim() : "Pico";
+      const picoNome = limparNomePico(picoBruto) || "Pico";
       const notaVal = document.getElementById("id_avaliacao_pico")?.value || "";
       const comentarioVal = document.getElementById("id_comentario_checkin")?.value?.trim() || "";
 
