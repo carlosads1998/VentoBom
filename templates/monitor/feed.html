@@ -44,7 +44,6 @@ body {
   padding: 12px 14px 24px;
 }
 
-/* Topo limpo alinhado ao Mural */
 .feed-topo {
   display: flex;
   align-items: center;
@@ -114,7 +113,6 @@ body {
   filter: brightness(1.08);
 }
 
-/* Segmented Tabs (Feed do Pico / Tarefas) — mesmo padrão do Mural */
 .feed-abas {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -185,7 +183,6 @@ body {
   color: #fca5a5;
 }
 
-/* Grade principal (Feed + Coluna Tarefas no desktop) */
 .feed-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -249,7 +246,6 @@ body {
   color: var(--text);
 }
 
-/* Cards de Check-in (mesmo vocabulário visual do Mural) */
 .evento-item {
   background: linear-gradient(120deg, rgba(8, 27, 45, 0.92) 0%, rgba(11, 41, 66, 0.72) 100%);
   border: 1px solid var(--border);
@@ -371,6 +367,17 @@ body {
   background: rgba(56, 189, 248, 0.14);
 }
 
+.btn-story-feed {
+  margin-left: auto;
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--wind);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+}
+
+.btn-story-feed:hover {
+  background: rgba(56, 189, 248, 0.28);
+}
+
 .estado-vazio {
   background: var(--card);
   border: 1px dashed var(--border);
@@ -381,7 +388,6 @@ body {
   font-size: 0.86rem;
 }
 
-/* Card de Tarefas */
 .card-tarefas {
   background: var(--card);
   border: 1px solid var(--border);
@@ -495,7 +501,75 @@ body {
   font-weight: 700;
 }
 
-/* Modal / Sheet de Check-in */
+.story-toast {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  max-width: 520px;
+  margin: 0 auto;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(6, 22, 38, 0.98);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+  z-index: 250;
+}
+
+.story-toast.visivel {
+  display: flex;
+}
+
+.story-toast-texto {
+  min-width: 0;
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.story-toast-texto strong {
+  display: block;
+  color: var(--text);
+}
+
+.story-toast-texto span {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.story-toast-acoes {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-toast-story {
+  background: var(--wind);
+  color: #03101c;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-toast-fechar {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .checkin-backdrop {
   display: none;
   position: fixed;
@@ -749,7 +823,6 @@ textarea:focus {
   border: 1px solid var(--border);
 }
 
-/* Modal Story / Instagram */
 .modal-insta-backdrop {
   position: fixed;
   inset: 0;
@@ -835,7 +908,6 @@ textarea:focus {
   cursor: pointer;
 }
 
-/* FAB (+) no mobile — mesmo padrão do Mural */
 .fab-novo {
   position: fixed;
   right: 18px;
@@ -856,7 +928,6 @@ textarea:focus {
   z-index: 90;
 }
 
-/* Em telas menores que 1080px, alterna entre Feed e Tarefas pelas abas */
 @media (max-width: 1079px) {
   .col-tarefas-desktop {
     display: none;
@@ -879,11 +950,10 @@ textarea:focus {
 }
 </style>
 </head>
-<body data-mod-atual="{{ modalidade_ativa|default:''|escapejs }}" data-janela-atual="{{ janela_ativa|default:'24h'|escapejs }}">
+<body data-logo-url="{% static 'img/logo.jpeg' %}" data-mod-atual="{{ modalidade_ativa|default:''|escapejs }}" data-janela-atual="{{ janela_ativa|default:'24h'|escapejs }}">
 <div class="cockpit-shell">
   {% include "monitor/partials/header_pill.html" with aba_ativa="feed" pico_id=pico_selecionado.id modalidade_ativa=modalidade_ativa janela_ativa=janela_ativa %}
 
-  <!-- Cabeçalho enxuto alinhado ao Mural -->
   <div class="feed-topo">
     <div class="feed-topo-titulo">
       <h1>Feed</h1>
@@ -909,7 +979,6 @@ textarea:focus {
     </div>
   </div>
 
-  <!-- Abas segmentadas no mobile (Feed do Pico / Tarefas) -->
   <div class="feed-abas" role="tablist" aria-label="Seções do feed">
     <button type="button" class="feed-aba ativo" id="tab-feed-pico" role="tab" aria-selected="true">
       Feed do Pico
@@ -929,7 +998,6 @@ textarea:focus {
   {% endif %}
 
   <div class="feed-grid">
-    <!-- FEED DE CHECK-INS -->
     <main class="col-feed-mobile" id="col-feed-mobile" aria-label="Feed de atividades">
       <div class="secao-barra">
         <span class="secao-label">Check-ins recentes</span>
@@ -994,6 +1062,17 @@ textarea:focus {
                     <input type="hidden" name="modalidade" value="{{ modalidade_ativa }}">
                     <button type="submit" class="btn-reacao">🤙 {{ ev.reacoes.hangloose }}</button>
                   </form>
+                  {% if ev.foto_url %}
+                    <button
+                      type="button"
+                      class="btn-reacao btn-story-feed"
+                      data-foto-url="{{ ev.foto_url }}"
+                      data-titulo="{{ ev.titulo|escape }}"
+                      data-detalhe="{{ ev.detalhe|escape }}"
+                    >
+                      Postar no Story
+                    </button>
+                  {% endif %}
                 </div>
               {% endif %}
             </article>
@@ -1006,7 +1085,6 @@ textarea:focus {
       </div>
     </main>
 
-    <!-- TAREFAS (Aba no mobile / Coluna fixa no desktop) -->
     <aside class="col-tarefas-desktop card-tarefas" id="col-tarefas-desktop" aria-label="Tarefas da comunidade">
       <h2 class="card-titulo">Tarefas</h2>
       <p class="card-sub">Complete desafios de check-in e mural para somar pontos.</p>
@@ -1059,10 +1137,19 @@ textarea:focus {
   </div>
 </div>
 
-<!-- Botão flutuante (+) no mobile -->
+<div class="story-toast" id="story-toast" role="status" aria-live="polite">
+  <div class="story-toast-texto">
+    <strong>Check-in salvo!</strong>
+    <span id="story-toast-sub">Quer postar essa foto no Story?</span>
+  </div>
+  <div class="story-toast-acoes">
+    <button type="button" class="btn-toast-story" id="btn-toast-story">Postar no Story</button>
+    <button type="button" class="btn-toast-fechar" id="btn-toast-fechar">Agora não</button>
+  </div>
+</div>
+
 <button type="button" class="fab-novo" id="fab-novo-checkin" aria-label="Novo check-in">+</button>
 
-<!-- Modal / Sheet de Check-in -->
 <div class="checkin-backdrop" id="checkin-backdrop" role="dialog" aria-modal="true" aria-labelledby="checkin-modal-titulo">
   <div class="checkin-modal">
     <div class="modal-topo">
@@ -1180,7 +1267,6 @@ textarea:focus {
   </div>
 </div>
 
-<!-- Modal Story / Instagram -->
 <div class="modal-insta-backdrop" id="modal-insta-checkin" role="dialog" aria-modal="true" aria-labelledby="modal-insta-titulo">
   <div class="modal-insta-card">
     <div class="modal-insta-icone" aria-hidden="true">
@@ -1200,7 +1286,8 @@ textarea:focus {
 
 <script>
 (function() {
-  // Filtro de pico no topo
+  const logoUrl = document.body.dataset.logoUrl || "/static/img/logo.jpeg";
+
   const selPicoTopo = document.getElementById("filtro-pico-topo");
   if (selPicoTopo) {
     selPicoTopo.addEventListener("change", () => {
@@ -1211,7 +1298,6 @@ textarea:focus {
     });
   }
 
-  // Abas mobile: Feed do Pico / Tarefas
   const tabFeed = document.getElementById("tab-feed-pico");
   const tabTarefas = document.getElementById("tab-tarefas");
   const colFeed = document.getElementById("col-feed-mobile");
@@ -1234,7 +1320,6 @@ textarea:focus {
   if (tabFeed) tabFeed.addEventListener("click", () => setAbaMobile("feed"));
   if (tabTarefas) tabTarefas.addEventListener("click", () => setAbaMobile("tarefas"));
 
-  // Modal de check-in (botão + Check-in e FAB +)
   const backdropChk = document.getElementById("checkin-backdrop");
   const btnAbrirChk = document.getElementById("btn-abrir-checkin");
   const fabChk = document.getElementById("fab-novo-checkin");
@@ -1254,7 +1339,6 @@ textarea:focus {
     });
   }
 
-  // Cascata Estado -> Cidade -> Pico no check-in
   const estChk = document.getElementById("id_estado_checkin");
   const cidChk = document.getElementById("id_cidade_checkin");
   const picoChk = document.getElementById("id_pico_checkin");
@@ -1290,7 +1374,6 @@ textarea:focus {
     syncChk();
   }
 
-  // Upload e prévia da foto do check-in
   const inputFoto = document.getElementById("id_foto_checkin");
   const uploadBox = document.getElementById("upload-box-checkin");
   const nomeFoto = document.getElementById("upload-nome-checkin");
@@ -1340,13 +1423,11 @@ textarea:focus {
     });
   }
 
-  // Barras de progresso das tarefas
   document.querySelectorAll(".barra-progresso-fill[data-pct]").forEach((bar) => {
     const pct = Math.max(0, Math.min(100, Number(bar.dataset.pct) || 0));
     bar.style.width = pct + "%";
   });
 
-  // Ordenação local Mais recentes / Mais antigos
   const listaEventos = document.getElementById("lista-eventos-feed");
   const btnRecentes = document.getElementById("btn-ordem-recentes");
   const btnAntigos = document.getElementById("btn-ordem-antigos");
@@ -1366,17 +1447,171 @@ textarea:focus {
   if (btnRecentes) btnRecentes.addEventListener("click", () => ordenarEventos("recentes"));
   if (btnAntigos) btnAntigos.addEventListener("click", () => ordenarEventos("antigos"));
 
-  // Modal Story / Instagram
+  function carregarImagemSegura(src, cors = true) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      if (cors) img.crossOrigin = "anonymous";
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  function desenharTextoTruncado(ctx, texto, x, y, maxW) {
+    const limpo = String(texto || "").trim();
+    if (!limpo || maxW <= 0) return;
+    if (ctx.measureText(limpo).width <= maxW) {
+      ctx.fillText(limpo, x, y);
+      return;
+    }
+    let aparado = limpo;
+    while (aparado.length > 1 && ctx.measureText(aparado + "…").width > maxW) {
+      aparado = aparado.slice(0, -1);
+    }
+    ctx.fillText(aparado + "…", x, y);
+  }
+
+  async function gerarStoryComVidroFosco(sourceBlob, meta) {
+    const objectUrl = URL.createObjectURL(sourceBlob);
+    try {
+      const foto = await carregarImagemSegura(objectUrl, false);
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext("2d");
+
+      const escala = Math.max(canvas.width / foto.width, canvas.height / foto.height);
+      const dw = foto.width * escala;
+      const dh = foto.height * escala;
+      ctx.drawImage(foto, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
+
+      // Gradiente suave na base para contraste sem caixa
+      const grad = ctx.createLinearGradient(0, canvas.height - 460, 0, canvas.height);
+      grad.addColorStop(0, "rgba(3, 12, 20, 0)");
+      grad.addColorStop(1, "rgba(3, 12, 20, 0.72)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, canvas.height - 460, canvas.width, 460);
+
+      // Logo real do site (static/img/logo.jpeg)
+      let logoImg = null;
+      try { logoImg = await carregarImagemSegura(logoUrl, true); } catch (e) {}
+
+      const x = 56;
+      const logoSize = 84;
+      const gap = 22;
+
+      function desenharLogoCircular(cy) {
+        const y = cy - logoSize / 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x + logoSize / 2, cy, logoSize / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        if (logoImg) {
+          ctx.drawImage(logoImg, x, y, logoSize, logoSize);
+        } else {
+          ctx.fillStyle = "#0b2942";
+          ctx.fillRect(x, y, logoSize, logoSize);
+        }
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(x + logoSize / 2, cy, logoSize / 2, 0, Math.PI * 2);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+        ctx.stroke();
+      }
+
+      // 1) Nome do pico (sem logo repetida)
+      const yPico = canvas.height - 230;
+      ctx.save();
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#f0f9ff";
+      ctx.font = "800 44px system-ui, -apple-system, sans-serif";
+      const picoLimpo = String(meta.pico || "Pico").replace(/\s*\([^)]*\)\s*$/g, "").trim();
+      desenharTextoTruncado(ctx, picoLimpo || "Pico", x, yPico, canvas.width - x - 56);
+      ctx.restore();
+
+      // 2) Logo real + nome SwellNow
+      const yMarca = canvas.height - 118;
+      desenharLogoCircular(yMarca);
+
+      ctx.save();
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#f0f9ff";
+      ctx.font = "800 42px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Swell", x + logoSize + gap, yMarca);
+      const wSwell = ctx.measureText("Swell").width;
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillText("Now", x + logoSize + gap + wSwell, yMarca);
+      ctx.restore();
+
+      const blobFinal = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+      if (!blobFinal) throw new Error("Falha ao exportar canvas");
+      return new File([blobFinal], "swellnow-story.jpg", { type: "image/jpeg" });
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
+
+  async function compartilharArquivoStory(file, texto, fallbackUrl = "", meta = {}) {
+    let arquivoFinal = file || null;
+
+    try {
+      let baseBlob = file || null;
+      if (!baseBlob && fallbackUrl) {
+        const resp = await fetch(fallbackUrl);
+        if (resp.ok) baseBlob = await resp.blob();
+      }
+      if (baseBlob) {
+        arquivoFinal = await gerarStoryComVidroFosco(baseBlob, meta);
+      }
+    } catch (e) {
+      arquivoFinal = file || null;
+    }
+
+    if (arquivoFinal && navigator.canShare && navigator.canShare({ files: [arquivoFinal] })) {
+      try {
+        await navigator.share({ title: "SwellNow", text: texto, files: [arquivoFinal] });
+        return;
+      } catch (e) {}
+    }
+
+    if (arquivoFinal) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(arquivoFinal);
+      a.download = arquivoFinal.name || "swellnow-story.jpg";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return;
+    }
+
+    if (fallbackUrl) {
+      window.open(fallbackUrl, "_blank", "noopener");
+      return;
+    }
+
+    if (navigator.share && texto) {
+      try { await navigator.share({ title: "SwellNow", text: texto }); } catch (e) {}
+    } else if (navigator.clipboard && texto) {
+      try { await navigator.clipboard.writeText(texto); } catch (e) {}
+    }
+  }
+
   const modalInsta = document.getElementById("modal-insta-checkin");
   const modalTitulo = document.getElementById("modal-insta-titulo");
   const modalSub = document.getElementById("modal-insta-sub");
   const btnSoSalvar = document.getElementById("btn-modal-so-salvar");
   const btnSimPostar = document.getElementById("btn-modal-sim-postar");
-  const formChk = document.getElementById("form-checkin");
   let textoStory = "";
+  let fotoStoryUrl = "";
+  let metaStory = {};
 
-  function abrirModalStory(titulo, sub, texto) {
+  function abrirModalStory(titulo, sub, texto, fotoUrl = "", meta = {}) {
     textoStory = texto || "";
+    fotoStoryUrl = fotoUrl || "";
+    metaStory = meta || {};
     if (modalTitulo) modalTitulo.textContent = titulo;
     if (modalSub) modalSub.textContent = sub;
     if (modalInsta) modalInsta.classList.add("aberto");
@@ -1393,7 +1628,24 @@ textarea:focus {
       abrirModalStory(
         `Concluí: ${titulo}`,
         `+${pts} pts no SwellNow! Quer compartilhar no Story?`,
-        `SwellNow — ${titulo} (+${pts} pts) ${desc}`.trim()
+        `SwellNow — ${titulo} (+${pts} pts) ${desc}`.trim(),
+        "",
+        { pico: titulo, sub: `+${pts} pts` }
+      );
+    });
+  });
+
+  document.querySelectorAll(".btn-story-feed").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const titulo = btn.dataset.titulo || "Check-in no pico";
+      const detalhe = btn.dataset.detalhe || "";
+      const fotoUrl = btn.dataset.fotoUrl || "";
+      abrirModalStory(
+        "Foto do pico",
+        "Quer compartilhar essa foto no Story do Instagram?",
+        `SwellNow — ${titulo}: ${detalhe}`.trim(),
+        fotoUrl,
+        { pico: titulo, sub: detalhe }
       );
     });
   });
@@ -1401,17 +1653,79 @@ textarea:focus {
   if (btnSoSalvar) btnSoSalvar.addEventListener("click", fecharModalStory);
   if (btnSimPostar) {
     btnSimPostar.addEventListener("click", async () => {
-      if (navigator.share && textoStory) {
-        try { await navigator.share({ title: "SwellNow", text: textoStory }); } catch (e) {}
-      } else if (navigator.clipboard && textoStory) {
-        try { await navigator.clipboard.writeText(textoStory); } catch (e) {}
-      }
+      await compartilharArquivoStory(null, textoStory, fotoStoryUrl, metaStory);
       fecharModalStory();
     });
   }
   if (modalInsta) {
     modalInsta.addEventListener("click", (e) => {
       if (e.target === modalInsta) fecharModalStory();
+    });
+  }
+
+  const formChk = document.getElementById("form-checkin");
+  const toastStory = document.getElementById("story-toast");
+  const toastSub = document.getElementById("story-toast-sub");
+  const btnToastStory = document.getElementById("btn-toast-story");
+  const btnToastFechar = document.getElementById("btn-toast-fechar");
+  let fotoUltimoCheckin = null;
+  let legendaUltimoCheckin = "";
+  let metaUltimoCheckin = {};
+
+  if (formChk) {
+    formChk.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btnSubmit = formChk.querySelector('button[type="submit"]');
+      const arquivoAtual = (inputFoto && inputFoto.files && inputFoto.files[0]) ? inputFoto.files[0] : null;
+      const picoNome = picoChk && picoChk.selectedOptions[0] ? picoChk.selectedOptions[0].textContent.trim() : "Pico";
+      const notaVal = document.getElementById("id_avaliacao_pico")?.value || "";
+      const comentarioVal = document.getElementById("id_comentario_checkin")?.value?.trim() || "";
+
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Salvando...";
+      }
+
+      try {
+        const resp = await fetch(formChk.action, {
+          method: "POST",
+          body: new FormData(formChk),
+          headers: { "X-Requested-With": "XMLHttpRequest" }
+        });
+        if (!resp.ok) throw new Error("Falha ao salvar");
+
+        fotoUltimoCheckin = arquivoAtual;
+        metaUltimoCheckin = { pico: picoNome, nota: notaVal, sub: comentarioVal };
+        legendaUltimoCheckin = `SwellNow — ${picoNome} (${notaVal}/5) ${comentarioVal}`.trim();
+        fecharChk();
+        formChk.reset();
+        atualizarPreviewFoto();
+
+        if (toastSub) toastSub.textContent = `${picoNome} • Quer postar no Story?`;
+        if (toastStory) toastStory.classList.add("visivel");
+      } catch (err) {
+        formChk.submit();
+      } finally {
+        if (btnSubmit) {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = "Salvar Check-in";
+        }
+      }
+    });
+  }
+
+  if (btnToastStory) {
+    btnToastStory.addEventListener("click", async () => {
+      await compartilharArquivoStory(fotoUltimoCheckin, legendaUltimoCheckin, "", metaUltimoCheckin);
+      if (toastStory) toastStory.classList.remove("visivel");
+      window.location.reload();
+    });
+  }
+
+  if (btnToastFechar) {
+    btnToastFechar.addEventListener("click", () => {
+      if (toastStory) toastStory.classList.remove("visivel");
+      window.location.reload();
     });
   }
 
