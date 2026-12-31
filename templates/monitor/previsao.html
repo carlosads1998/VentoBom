@@ -1483,6 +1483,497 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     text-overflow: ellipsis;
   }
 }
+
+/* SWELLNOW_SEARCH_V2_MOBILE */
+.sn-v2-search {
+  display: none;
+  position: relative;
+  margin: 0 0 10px;
+  z-index: 95;
+}
+.sn-v2-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(6, 22, 36, 0.96);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--glow);
+}
+.sn-v2-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+  outline: none;
+}
+.sn-v2-input::placeholder { color: var(--muted); }
+.sn-v2-btn {
+  border: 1px solid var(--border);
+  background: rgba(14, 165, 233, 0.16);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 5px 9px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sn-v2-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 7px 2px 2px;
+  scrollbar-width: none;
+}
+.sn-v2-chips::-webkit-scrollbar { display: none; }
+.sn-v2-chip {
+  flex: 0 0 auto;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  background: rgba(8, 27, 45, 0.85);
+  color: #bae6fd;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sn-v2-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52px;
+  background: rgba(5, 18, 30, 0.99);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+  max-height: 310px;
+  overflow-y: auto;
+  padding: 6px;
+}
+.sn-v2-group {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-weight: 800;
+  padding: 6px 10px 4px;
+}
+.sn-v2-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--text);
+}
+.sn-v2-row:hover, .sn-v2-row.ativo { background: rgba(14, 165, 233, 0.24); }
+.sn-v2-row mark {
+  background: rgba(250, 204, 21, 0.25);
+  color: #fef08a;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+.sn-v2-sub { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+@media (max-width: 1279px) {
+  .sn-v2-search { display: block; }
+  .mob-pico-wrap { display: none; }
+}
+
+
+/* SWELLNOW_SEARCH_V2_MOCK_REF */
+@media (max-width: 1279px) {
+  .sn-v2-search-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .sn-v2-search-row .sn-v2-bar {
+    flex: 1;
+    min-width: 0;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: rgba(6, 24, 39, 0.96);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+  .sn-v2-geo-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 84px;
+    padding: 8px 10px;
+    border-radius: 14px;
+    border: 1px solid rgba(56, 189, 248, 0.48);
+    background: rgba(10, 36, 58, 0.95);
+    color: #e0f2fe;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.1;
+    cursor: pointer;
+  }
+  .sn-v2-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(7, 25, 41, 0.92);
+    border-color: rgba(56, 189, 248, 0.35);
+    color: #e0f2fe;
+  }
+  .banner-selecionar-pico {
+    background:
+      linear-gradient(100deg, rgba(4, 18, 30, 0.95) 0%, rgba(7, 35, 58, 0.84) 55%, rgba(4, 18, 30, 0.68) 100%),
+      url("/static/img/logo.jpeg") right center / cover no-repeat;
+  }
+  .favorito-item-ref {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: linear-gradient(120deg, rgba(8, 28, 46, 0.95), rgba(6, 20, 34, 0.96));
+    border: 1px solid rgba(56, 189, 248, 0.22);
+  }
+  .favorito-thumb {
+    width: 78px;
+    height: 54px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: radial-gradient(circle at 30% 20%, #0ea5e9, #06243b);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .favorito-onda-linha {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 4px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #38bdf8;
+  }
+}
+
+
+/* SWELLNOW_MOBILE_COMPACT_MAP_FIX */
+@media (max-width: 1279px) {
+  .sn-v2-chips { display: none !important; }
+  .sn-v2-search-row { display: block; }
+  .sn-v2-bar { padding: 9px 12px; border-radius: 14px; }
+  .banner-selecionar-pico {
+    background: linear-gradient(120deg, rgba(8, 27, 45, 0.95) 0%, rgba(11, 41, 66, 0.86) 100%) !important;
+    padding: 10px 12px;
+    border-radius: 12px;
+    gap: 10px;
+  }
+  .banner-selecionar-pico-texto strong { font-size: 0.84rem; }
+  .banner-selecionar-pico-texto span { font-size: 0.72rem; line-height: 1.25; }
+  .banner-selecionar-pico-btn { padding: 6px 10px; font-size: 0.74rem; }
+  .favorito-item-ref {
+    grid-template-columns: 68px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 8px 10px;
+  }
+  .favorito-map-thumb {
+    width: 68px;
+    height: 48px;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #072438;
+    border: 1px solid rgba(56, 189, 248, 0.32);
+  }
+}
+
+
+/* SWELLNOW_FAV_MAP_THUMB_MATCH */
+@media (max-width: 1279px) {
+  .favorito-item-ref {
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 9px 10px;
+  }
+  .favorito-map-thumb {
+    position: relative;
+    width: 92px;
+    height: 62px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #072438;
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    flex-shrink: 0;
+  }
+  .favorito-map-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: brightness(0.9) contrast(1.06) saturate(0.95);
+  }
+  .favorito-map-thumb svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .favorito-map-pin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 11px;
+    height: 11px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: #0ea5e9;
+    border: 2px solid #e0f2fe;
+    box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28);
+    pointer-events: none;
+  }
+}
+
+
+/* SWELLNOW_AUTOCOMPLETE_FAV_STAR */
+.sn-v2-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sn-v2-row-nome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sn-v2-fav-btn {
+  flex-shrink: 0;
+  background: transparent;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: var(--warn);
+  border-radius: 8px;
+  padding: 3px 7px;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.sn-v2-fav-btn.ativo,
+.sn-v2-fav-btn:hover {
+  background: rgba(250, 204, 21, 0.16);
+  border-color: rgba(250, 204, 21, 0.6);
+}
+
+
+/* SWELLNOW_FAV_MAP_THUMB_CLEAN */
+.favorito-map-thumb {
+  position: relative;
+  overflow: hidden;
+}
+.favorito-map-thumb svg.fav-map-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+.favorito-map-thumb img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.favorito-map-pin {
+  z-index: 2;
+}
+
+
+/* SWELLNOW_MOBILE_CAIXA_SO_SELECTS */
+.btn-fechar-caixa-mob {
+  display: none;
+  background: rgba(14, 165, 233, 0.16);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (max-width: 1279px) {
+  .col-esquerda.painel-lateral.mob-aberto .btn-fechar-caixa-mob {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .col-esquerda.painel-lateral.mob-aberto > .painel-titulo,
+  .col-esquerda.painel-lateral.mob-aberto > .ambiente-tabs,
+  .col-esquerda.painel-lateral.mob-aberto > .recentes-wrap,
+  .col-esquerda.painel-lateral.mob-aberto > .lista-picos {
+    display: none !important;
+  }
+  .col-esquerda.painel-lateral.mob-aberto .filtros-compactos {
+    margin-bottom: 0;
+  }
+  .mob-caixa-topo-fechar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+  }
+}
+@media (min-width: 1280px) {
+  .mob-caixa-topo-fechar { display: none; }
+}
+
+
+/* SWELLNOW_MOBILE_MENU_ABAIXO_BANNER */
+@media (max-width: 1279px) {
+  .col-esquerda.painel-lateral.mob-aberto.mob-ancorado-banner {
+    margin-top: 10px;
+    margin-bottom: 12px;
+  }
+}
+
+
+/* SWELLNOW_FAV_MINIMAP_V2 */
+.favorito-map-thumb {
+  position: relative;
+  width: 92px;
+  height: 62px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #072438;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  flex-shrink: 0;
+}
+.favorito-map-thumb .fav-map-canvas {
+  width: 100%;
+  height: 100%;
+}
+.favorito-map-thumb .leaflet-container {
+  background: #072438;
+  font-family: inherit;
+}
+.favorito-map-thumb .leaflet-control-container {
+  display: none;
+}
+.favorito-map-thumb .fav-map-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.favorito-map-thumb.has-tile .fav-map-fallback {
+  opacity: 0;
+  pointer-events: none;
+}
+
+
+/* SWELLNOW_FAV_AMBIENT_METRICS */
+.favorito-item-ref {
+  grid-template-columns: 98px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 9px 10px;
+}
+.favorito-metric-box {
+  width: 98px;
+  min-height: 62px;
+  border-radius: 10px;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.favorito-metric-box.is-mar {
+  background: linear-gradient(180deg, rgba(8, 42, 86, 0.96) 0%, rgba(4, 20, 44, 0.98) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.52);
+  color: #e0f2fe;
+}
+.favorito-metric-box.is-lagoa {
+  background: linear-gradient(180deg, rgba(6, 78, 82, 0.94) 0%, rgba(4, 29, 36, 0.98) 100%);
+  border: 1px solid rgba(45, 212, 191, 0.52);
+  color: #99f6e4;
+}
+.favorito-metric-topo {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+.favorito-metric-valor {
+  font-size: 0.96rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #f0f9ff;
+}
+.favorito-metric-sub {
+  font-size: 0.66rem;
+  line-height: 1.2;
+  color: #bae6fd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.favorito-metric-box.is-lagoa .favorito-metric-sub {
+  color: #ccfbf1;
+}
+
+
+/* SWELLNOW_FAV_RESUMO_TYPO_FIX */
+.favorito-metric-box.sem-dado .favorito-metric-valor {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: #bae6fd;
+}
+.favorito-metric-box.is-lagoa.sem-dado .favorito-metric-valor {
+  color: #99f6e4;
+}
+
+
+/* SWELLNOW_FAV_BOX_POLISH */
+.favorito-metric-box {
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  min-height: 58px !important;
+  padding: 6px 8px !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.favorito-metric-box.sem-dado .favorito-metric-valor,
+.favorito-metric-box .favorito-metric-valor {
+  font-size: 0.76rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  line-height: 1 !important;
+  text-transform: uppercase;
+}
+.favorito-meta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-VTPPLGZ6KP"></script>
@@ -1636,6 +2127,21 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
       </div>
     </div>
 
+    
+    <section class="sn-v2-search" id="sn-v2-search" aria-label="Busca rápida de picos">
+      <div class="sn-v2-search-row">
+        <div class="sn-v2-bar">
+          <span aria-hidden="true">🔍</span>
+          <input id="sn-v2-input" class="sn-v2-input" type="search" autocomplete="off"
+                 placeholder="Digite o pico ou cidade (ex: Itacaré)"
+                 aria-label="Digite o pico ou cidade">
+          <button type="button" class="sn-v2-btn" id="sn-v2-clear" hidden>Limpar</button>
+          <button type="button" class="sn-v2-btn" id="sn-v2-toggle-filtros">UF/Cidade</button>
+        </div>
+</div>
+<div class="sn-v2-dropdown" id="sn-v2-dropdown" hidden></div>
+    </section>
+
     <div class="cockpit-grid">
       <aside class="col-esquerda painel-lateral" aria-label="Lista de picos">
         <div class="painel-titulo">
@@ -1643,6 +2149,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
           <span>{{ total_picos|default:picos|length }}</span>
         </div>
 
+        <div class="mob-caixa-topo-fechar"><button type="button" class="btn-fechar-caixa-mob" id="btn-fechar-col-esquerda" aria-label="Fechar seleção">Fechar ✕</button></div>
         <form method="get" id="form-filtros" class="filtros-compactos">
           <input type="hidden" name="janela" id="input-janela-hidden" value="{{ janela_ativa|default:'24h' }}">
           <select id="filtro-estado" aria-label="Estado">
@@ -2369,6 +2876,27 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   }
   window.swellnowNormalizarUf = normalizarUf;
 
+
+  window.swellnowFavoritosResumo = window.swellnowFavoritosResumo || {};
+  (function() {
+    const mapEl = document.getElementById("mapa-pico");
+    const picoId = "{{ pacote.pico.id|default:''|escapejs }}";
+    if (!picoId) return;
+    const ondaTxt = (document.getElementById("card-onda-valor")?.textContent || "").replace(",", ".").match(/[\d.]+/);
+    const ventoTxt = (document.getElementById("card-vento-valor")?.textContent || "").replace(",", ".").match(/[\d.]+/);
+    const swellAttr = document.querySelector("[data-swell-dir]")?.dataset?.swellDir;
+    const ventoAttr = document.querySelector("[data-vento-dir]")?.dataset?.ventoDir;
+    const ehKt = /kt/i.test(document.getElementById("card-vento-valor")?.textContent || "");
+    window.swellnowFavoritosResumo[String(picoId)] = {
+      onda_m: ondaTxt ? Number(ondaTxt[0]) : null,
+      periodo_s: null,
+      swell_dir: swellAttr !== undefined && swellAttr !== "" ? Number(swellAttr) : null,
+      vento_kt: ehKt && ventoTxt ? Number(ventoTxt[0]) : null,
+      vento_dir: ventoAttr !== undefined && ventoAttr !== "" ? Number(ventoAttr) : null
+    };
+    if (mapEl && !mapEl.dataset.lat) { /* noop */ }
+  })();
+
   const FAV_KEY = "swellnow_favoritos_picos";
 
   function lerFavoritos() {
@@ -2413,10 +2941,43 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
           slug: pico.slug || "",
           nome: pico.nome || "Pico",
           ambiente: pico.ambiente || "",
-          cidade: pico.cidade || ""
+          cidade: pico.cidade || "",
+          lat: pico.lat ?? "",
+          lng: pico.lng ?? ""
         }, ...atual.filter(item => String(item.id) !== String(pico.id))];
     salvarFavoritos(proxima);
-    renderizarFavoritos();
+  
+  fetch("/api/picos/")
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      if (!d || !Array.isArray(d.picos)) return;
+      let mudou = false;
+      d.picos.forEach(p => {
+        const id = String(p.id);
+        const atual = window.swellnowFavoritosResumo[id] || {};
+        const merged = {
+          onda_m: p.onda_m ?? p.ondulacao_principal_m ?? atual.onda_m ?? null,
+          periodo_s: p.periodo_s ?? p.ondulacao_principal_s ?? atual.periodo_s ?? null,
+          swell_dir: p.swell_dir ?? p.swell_dir_graus ?? atual.swell_dir ?? null,
+          vento_kt: p.vento_kt ?? atual.vento_kt ?? null,
+          vento_dir: p.vento_dir ?? p.vento_dir_graus ?? atual.vento_dir ?? null
+        };
+        if (
+          merged.onda_m != null || merged.periodo_s != null ||
+          merged.swell_dir != null || merged.vento_kt != null || merged.vento_dir != null
+        ) {
+          window.swellnowFavoritosResumo[id] = merged;
+          mudou = true;
+        }
+      });
+      if (mudou && typeof window.swellnowSincronizarFavoritos === "function") {
+        window.swellnowSincronizarFavoritos();
+      }
+    })
+    .catch(() => {});
+
+  renderizarFavoritos();
+  hidratarResumosApi();
     if (typeof window.renderEstrelasMob === "function") window.renderEstrelasMob();
   }
   window.swellnowToggleFavorito = toggleFavorito;
@@ -2438,11 +2999,38 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     }
 
     const modAtual = selModalidade ? selModalidade.value : "";
-    listaEl.innerHTML = favs.map(f => {
+    const setores = ["N", "NE", "L", "SE", "S", "SO", "O", "NO"];
+    const toRosa = (g) => {
+      const n = Number(g);
+      if (!Number.isFinite(n)) return "";
+      return setores[Math.round((((n % 360) + 360) % 360) / 45) % 8];
+    };
+
+    listaEl.innerHTML = favs.map((f) => {
       const href = montarUrlPico(f.id, f.slug, modAtual, "24h");
       const sub = [f.cidade, f.ambiente].filter(Boolean).join(" • ");
+      const ehLagoaFav = /lagoa/i.test(String(f.ambiente || ""));
+      const cacheResumo = (window.swellnowFavoritosResumo && window.swellnowFavoritosResumo[String(f.id)]) || {};
+      const resumo = Object.assign({}, cacheResumo, f.resumo || {});
+
+      let boxHtml = "";
+      if (ehLagoaFav) {
+        boxHtml = `
+          <div class="favorito-metric-box is-lagoa sem-dado" aria-hidden="true">
+            <span class="favorito-metric-valor">LAGOA</span>
+          </div>
+        `;
+      } else {
+        boxHtml = `
+          <div class="favorito-metric-box is-mar sem-dado" aria-hidden="true">
+            <span class="favorito-metric-valor">MAR</span>
+          </div>
+        `;
+      }
+
       return `
-        <div class="favorito-item">
+        <div class="favorito-item favorito-item-ref">
+          ${boxHtml}
           <a href="${href}" class="favorito-link">
             <div class="favorito-nome">${f.nome}</div>
             ${sub ? `<div class="favorito-meta">${sub}</div>` : ""}
@@ -2484,6 +3072,45 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   });
 
   window.swellnowSincronizarFavoritos = renderizarFavoritos;
+  const RESUMO_KEY = "swellnow_favoritos_resumo";
+  try {
+    const salvo = JSON.parse(localStorage.getItem(RESUMO_KEY) || "{}");
+    if (salvo && typeof salvo === "object") {
+      window.swellnowFavoritosResumo = Object.assign({}, salvo, window.swellnowFavoritosResumo || {});
+    }
+  } catch (_) {}
+
+  function hidratarResumosApi() {
+    return fetch("/api/picos/")
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (!d || !Array.isArray(d.picos)) return;
+        let mudou = false;
+        d.picos.forEach(p => {
+          const id = String(p.id);
+          const atual = window.swellnowFavoritosResumo[id] || {};
+          const ventoKtRaw = p.vento_kt ?? (typeof p.vento_kmh === "number" ? p.vento_kmh / 1.852 : null);
+          const merged = {
+            onda_m: p.onda_m ?? p.ondulacao_principal_m ?? atual.onda_m ?? null,
+            periodo_s: p.periodo_s ?? p.ondulacao_principal_s ?? atual.periodo_s ?? null,
+            swell_dir: p.swell_dir ?? p.swell_dir_graus ?? atual.swell_dir ?? null,
+            vento_kt: ventoKtRaw ?? atual.vento_kt ?? null,
+            vento_dir: p.vento_dir ?? p.vento_dir_graus ?? atual.vento_dir ?? null
+          };
+          if (
+            merged.onda_m != null || merged.periodo_s != null ||
+            merged.swell_dir != null || merged.vento_kt != null || merged.vento_dir != null
+          ) {
+            window.swellnowFavoritosResumo[id] = merged;
+            mudou = true;
+          }
+        });
+        try { localStorage.setItem(RESUMO_KEY, JSON.stringify(window.swellnowFavoritosResumo)); } catch (_) {}
+        if (mudou) renderizarFavoritos();
+      })
+      .catch(() => {});
+  }
+
   window.swellnowGetModalidade = () => (selModalidade ? selModalidade.value : "");
   renderizarFavoritos();
 
@@ -3591,8 +4218,49 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     btnMenu.setAttribute("aria-expanded", aberto ? "true" : "false");
   });
 
+  const painelPlaceholder = document.createElement("div");
+  painelPlaceholder.id = "col-esquerda-placeholder";
+  painelPlaceholder.style.display = "none";
+
+  function ancorarPainelAbaixoBanner(ativar) {
+    const painel = document.querySelector(".col-esquerda.painel-lateral");
+    const banner = document.querySelector(".banner-selecionar-pico");
+    if (!painel) return;
+
+    if (ativar && banner && window.innerWidth < 1280) {
+      if (!painelPlaceholder.parentNode && painel.parentNode) {
+        painel.parentNode.insertBefore(painelPlaceholder, painel);
+      }
+      if (banner.nextElementSibling !== painel) {
+        banner.insertAdjacentElement("afterend", painel);
+      }
+      painel.classList.add("mob-ancorado-banner");
+    } else if (painelPlaceholder.parentNode) {
+      painelPlaceholder.parentNode.insertBefore(painel, painelPlaceholder);
+      painelPlaceholder.remove();
+      painel.classList.remove("mob-ancorado-banner");
+    }
+  }
+  window.swellnowAncorarPainelAbaixoBanner = ancorarPainelAbaixoBanner;
+
   if (btnBannerPico) {
-    btnBannerPico.addEventListener("click", abrirSubmenu);
+    btnBannerPico.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (window.innerWidth < 1280) {
+        const painel = document.querySelector(".col-esquerda.painel-lateral");
+        const toggleFiltros = document.getElementById("sn-v2-toggle-filtros");
+        ancorarPainelAbaixoBanner(true);
+        if (painel) {
+          painel.classList.add("mob-aberto");
+          painel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        if (btnFiltros) btnFiltros.setAttribute("aria-expanded", "true");
+        if (toggleFiltros) toggleFiltros.setAttribute("aria-expanded", "true");
+        return;
+      }
+      abrirSubmenu(e);
+    });
   }
 
   document.addEventListener("click", (e) => {
@@ -3794,6 +4462,221 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
   if (listaInit && listaInit.children.length <= 1) {
     acionar();
   }
+})();
+</script>
+
+
+<script>
+(function() {
+  const root = document.getElementById("sn-v2-search");
+  const input = document.getElementById("sn-v2-input");
+  const clearBtn = document.getElementById("sn-v2-clear");
+  const toggleFiltros = document.getElementById("sn-v2-toggle-filtros");
+  const chipsEl = document.getElementById("sn-v2-chips");
+  const dropEl = document.getElementById("sn-v2-dropdown");
+  if (!root || !input || !dropEl) return;
+
+  let base = [];
+  let cursor = -1;
+  let flatRows = [];
+
+  const norm = (s) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+  function destacar(texto, termo) {
+    if (!termo) return texto;
+    const pos = norm(texto).indexOf(norm(termo));
+    if (pos === -1) return texto;
+    return texto.slice(0, pos) + "<mark>" + texto.slice(pos, pos + termo.length) + "</mark>" + texto.slice(pos + termo.length);
+  }
+
+  function lerSelectFallback() {
+    const sel = document.getElementById("filtro-pico") || document.getElementById("mob-sel-pico");
+    if (!sel) return [];
+    return Array.from(sel.options).filter(o => o.value).map(o => ({
+      id: o.value,
+      slug: o.dataset.slug || "",
+      nome: (o.textContent || "").replace(/\s*\([^)]*\)\s*$/, "").trim(),
+      cidade_nome: o.dataset.cidadeNome || "",
+      estado: o.dataset.estado || "",
+      ambiente_display: o.dataset.amb || ""
+    }));
+  }
+
+  async function carregar() {
+    if (base.length) return base;
+    try {
+      const r = await fetch("/api/picos/");
+      if (r.ok) {
+        const j = await r.json();
+        if (Array.isArray(j.picos) && j.picos.length) { base = j.picos; return base; }
+      }
+    } catch (_) {}
+    base = lerSelectFallback();
+    return base;
+  }
+
+  function ir(item) {
+    const janela = (document.getElementById("input-janela-hidden") || {}).value || "24h";
+    const mod = (typeof window.swellnowGetModalidade === "function" ? window.swellnowGetModalidade() : "") || "";
+    if (typeof window.swellnowMontarUrlPico === "function") {
+      window.location.href = window.swellnowMontarUrlPico(item.id, item.slug, mod, janela);
+    } else {
+      window.location.href = item.slug ? `/pico/${encodeURIComponent(item.slug)}/` : `/?pico=${encodeURIComponent(item.id)}`;
+    }
+  }
+
+  function renderChips() {
+    if (!chipsEl) return;
+    let favs = [];
+    try { favs = JSON.parse(localStorage.getItem("swellnow_favoritos_picos") || "[]"); } catch (_) {}
+    const sugestoes = favs.length
+      ? favs.slice(0, 5).map(f => ({ id: f.id, slug: f.slug, nome: f.nome }))
+      : [
+          { slug: "titanzinho", nome: "Titanzinho" },
+          { slug: "cumbuco", nome: "Cumbuco" },
+          { slug: "lagoa-do-cauipe", nome: "Lagoa do Cauípe" }
+        ];
+    chipsEl.innerHTML = sugestoes.map(s => `<button type="button" class="sn-v2-chip" data-slug="${s.slug || ""}" data-id="${s.id || ""}">${s.nome}</button>`).join("");
+    chipsEl.querySelectorAll(".sn-v2-chip").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const lista = await carregar();
+        const achei = lista.find(p => (btn.dataset.slug && p.slug === btn.dataset.slug) || (btn.dataset.id && String(p.id) === btn.dataset.id));
+        if (achei) ir(achei);
+        else { input.value = btn.textContent; input.dispatchEvent(new Event("input")); }
+      });
+    });
+  }
+
+  async function buscar() {
+    const q = input.value.trim();
+    clearBtn.hidden = !q;
+    cursor = -1;
+    if (!q) { dropEl.hidden = true; dropEl.innerHTML = ""; return; }
+    const lista = await carregar();
+    const qn = norm(q);
+
+    const picosMatch = lista.filter(p => norm(`${p.nome} ${p.slug || ""}`).includes(qn)).slice(0, 8);
+    const cidadesMatch = lista.filter(p => !picosMatch.includes(p) && norm(`${p.cidade_nome || ""} ${p.estado || ""}`).includes(qn)).slice(0, 5);
+
+    flatRows = [...picosMatch, ...cidadesMatch];
+    if (!flatRows.length) {
+      dropEl.innerHTML = '<div class="sn-v2-group">Nenhum pico encontrado</div>';
+      dropEl.hidden = false;
+      return;
+    }
+
+    let html = "";
+    let favIds = new Set();
+    try {
+      const rawFavs = JSON.parse(localStorage.getItem("swellnow_favoritos_picos") || "[]");
+      if (Array.isArray(rawFavs)) favIds = new Set(rawFavs.map(x => String(x.id)));
+    } catch (_) {}
+
+    const montarRow = (p, i, nomeHtml, subHtml) => {
+      const isFav = favIds.has(String(p.id));
+      return `
+        <div class="sn-v2-row" data-i="${i}">
+          <span class="sn-v2-row-nome">${nomeHtml}</span>
+          <span class="sn-v2-sub">${subHtml}</span>
+          <button type="button"
+                  class="sn-v2-fav-btn ${isFav ? "ativo" : ""}"
+                  data-fav-idx="${i}"
+                  aria-pressed="${isFav ? "true" : "false"}"
+                  aria-label="Favoritar ${p.nome}">${isFav ? "★" : "☆"}</button>
+        </div>
+      `;
+    };
+
+    if (picosMatch.length) {
+      html += '<div class="sn-v2-group">Picos</div>';
+      html += picosMatch.map((p, i) => montarRow(
+        p,
+        i,
+        destacar(p.nome, q),
+        `${p.cidade_nome || ""}/${p.estado || ""} • ${p.ambiente_display || p.ambiente || ""}`
+      )).join("");
+    }
+    if (cidadesMatch.length) {
+      html += '<div class="sn-v2-group">Por cidade / UF</div>';
+      html += cidadesMatch.map((p, idx) => {
+        const i = picosMatch.length + idx;
+        return montarRow(
+          p,
+          i,
+          p.nome,
+          destacar(`${p.cidade_nome || ""}/${p.estado || ""}`, q)
+        );
+      }).join("");
+    }
+    dropEl.innerHTML = html;
+    dropEl.hidden = false;
+
+    dropEl.querySelectorAll(".sn-v2-fav-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const item = flatRows[Number(btn.dataset.favIdx)];
+        if (!item) return;
+        const payload = {
+          id: String(item.id),
+          slug: item.slug || "",
+          nome: item.nome || "Pico",
+          ambiente: item.ambiente_display || item.ambiente || "",
+          cidade: [item.cidade_nome, item.estado].filter(Boolean).join(", "),
+          lat: item.latitude ?? item.lat ?? "",
+          lng: item.longitude ?? item.lng ?? ""
+        };
+        if (typeof window.swellnowToggleFavorito === "function") {
+          window.swellnowToggleFavorito(payload);
+        }
+        buscar();
+      });
+    });
+
+    dropEl.querySelectorAll(".sn-v2-row").forEach(row => {
+      row.addEventListener("click", () => ir(flatRows[Number(row.dataset.i)]));
+    });
+  }
+
+  input.addEventListener("focus", () => { carregar(); renderChips(); if (input.value.trim()) buscar(); });
+  input.addEventListener("input", buscar);
+  clearBtn.addEventListener("click", () => { input.value = ""; buscar(); input.focus(); });
+
+  input.addEventListener("keydown", (e) => {
+    const rows = Array.from(dropEl.querySelectorAll(".sn-v2-row"));
+    if (!rows.length) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); cursor = (cursor + 1) % rows.length; }
+    else if (e.key === "ArrowUp") { e.preventDefault(); cursor = (cursor - 1 + rows.length) % rows.length; }
+    else if (e.key === "Enter" && cursor >= 0) { e.preventDefault(); ir(flatRows[cursor]); return; }
+    else return;
+    rows.forEach((r, i) => r.classList.toggle("ativo", i === cursor));
+  });
+
+
+  const btnFecharCaixa = document.getElementById("btn-fechar-col-esquerda");
+  const painelFechar = document.querySelector(".col-esquerda.painel-lateral");
+  if (btnFecharCaixa && painelFechar) {
+    btnFecharCaixa.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      painelFechar.classList.remove("mob-aberto");
+      if (typeof window.swellnowAncorarPainelAbaixoBanner === "function") {
+        window.swellnowAncorarPainelAbaixoBanner(false);
+      }
+      const btnFiltroRef = document.getElementById("btn-mob-filtros") || document.getElementById("sn-v2-toggle-filtros");
+      if (btnFiltroRef) btnFiltroRef.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  if (toggleFiltros) {
+    toggleFiltros.addEventListener("click", () => {
+      const painel = document.querySelector(".col-esquerda.painel-lateral");
+      if (painel) painel.classList.toggle("mob-aberto");
+    });
+  }
+
+  document.addEventListener("click", (e) => { if (!root.contains(e.target)) dropEl.hidden = true; });
+  renderChips();
 })();
 </script>
 
