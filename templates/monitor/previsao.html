@@ -3401,7 +3401,7 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
   if (!btnMenu || !submenu || !selEst || !selCid || !selPicoMob) return;
 
-  const opts = Array.from(selPicoMob.options)
+  let opts = Array.from(selPicoMob.options)
     .filter(o => o.value !== "")
     .map(o => ({
       value: o.value,
@@ -3551,6 +3551,31 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
 
   repopular(true);
 
+  window.swellnowAtualizarOptsMob = function(picosApi) {
+    if (!Array.isArray(picosApi) || !picosApi.length) return;
+    opts = picosApi.map(p => ({
+      value: String(p.id),
+      slug: p.slug || "",
+      ambiente: p.ambiente_display || p.ambiente || "",
+      text: `${p.nome} (${p.ambiente_display || p.ambiente})`,
+      estado: normalizarUf(p.estado || ""),
+      cidadeId: String(p.cidade_id || ""),
+      cidadeNome: p.cidade_nome || "",
+      selected: ativo && String(p.id) === String(ativo.value)
+    }));
+    const ufsNovas = Array.from(new Set(opts.map(o => o.estado).filter(Boolean))).sort();
+    const ufAtual = selEst.value;
+    selEst.innerHTML = '<option value="">Todos os estados</option>';
+    ufsNovas.forEach(uf => {
+      const op = document.createElement("option");
+      op.value = uf;
+      op.textContent = uf;
+      selEst.appendChild(op);
+    });
+    if (ufAtual && ufsNovas.includes(ufAtual)) selEst.value = ufAtual;
+    repopular(true);
+  };
+
   const abrirSubmenu = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -3670,7 +3695,9 @@ th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
     };
 
     atualizarCidadesEPicos(selEst, selCid, selPico, "Selecione a cidade");
-    atualizarCidadesEPicos(mobEst, mobCid, mobPico, "Todas as cidades");
+    if (typeof window.swellnowAtualizarOptsMob === "function") {
+      window.swellnowAtualizarOptsMob(picos);
+    }
 
     if (selEst && !selEst.dataset.apiBound) {
       selEst.dataset.apiBound = "1";
