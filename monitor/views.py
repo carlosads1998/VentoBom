@@ -22,7 +22,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
-from django.views.decorators.cache import never_cache
+from django.views.decorators.cache import cache_control, never_cache
 from django.views.decorators.http import require_GET
 
 from monitor.forms import AnuncioTripForm, PerfilUsuarioForm
@@ -1225,72 +1225,97 @@ def cron_atualizar_previsoes(request):
 
 
 @require_GET
+@cache_control(public=True, max_age=120)
 def api_picos(request):
     cache_key = "swellnow_api_picos_v3"
     dados = cache.get(cache_key)
     if dados is None:
         qs = (
             Pico.objects.select_related("cidade", "cidade__estado")
+            .only(
+                "id",
+                "slug",
+                "nome",
+                "ambiente",
+                "cidade_id",
+                "cidade__nome",
+                "cidade__estado__sigla",
+            )
             .order_by("nome")
         )
         picos_lista = list(qs)
+        pico_ids = [p.id for p in picos_lista]
 
-        # Tenta buscar a ultima previsao horaria de cada pico sem travar se o model tiver outro nome
         resumo_por_pico = {}
         try:
             from monitor.models import PrevisaoHoraria
-            agora = timezone.now()
+
+            limite_futuro = timezone.now() + timedelta(hours=3)
             ultimas = (
-                PrevisaoHoraria.objects.filter(pico_id__in=[p.id for p in picos_lista])
+                PrevisaoHoraria.objects.filter(
+                    pico_id__in=pico_ids,
+                    data_hora__lte=limite_futuro,
+                )
                 .order_by("pico_id", "-data_hora")
+                .distinct("pico_id")
+                .only(
+                    "pico_id",
+                    "data_hora",
+                    "ondulacao_principal_m",
+                    "onda_total_m",
+                    "ondulacao_principal_s",
+                    "onda_total_s",
+                    "swell_dir_graus",
+                    "vento_kt",
+                    "vento_kmh",
+                    "vento_dir_graus",
+                )
             )
             for item in ultimas:
-                pid = item.pico_id
-                if pid in resumo_por_pico:
-                    continue
-                if item.data_hora and item.data_hora > agora + timedelta(hours=3):
-                    continue
-                resumo_por_pico[pid] = {
-                    "onda_m": getattr(item, "ondulacao_principal_m", None)
-                    if getattr(item, "ondulacao_principal_m", None) is not None
-                    else getattr(item, "onda_total_m", None),
-                    "periodo_s": getattr(item, "ondulacao_principal_s", None)
-                    if getattr(item, "ondulacao_principal_s", None) is not None
-                    else getattr(item, "onda_total_s", None),
-                    "swell_dir": getattr(item, "swell_dir_graus", None),
-                    "vento_kt": getattr(item, "vento_kt", None),
-                    "vento_kmh": getattr(item, "vento_kmh", None),
-                    "vento_dir": getattr(item, "vento_dir_graus", None),
+                resumo_por_pico[item.pico_id] = {
+                    "onda_m": (
+                        item.ondulacao_principal_m
+                        if item.ondulacao_principal_m is not None
+                        else item.onda_total_m
+                    ),
+                    "periodo_s": (
+                        item.ondulacao_principal_s
+                        if item.ondulacao_principal_s is not None
+                        else item.onda_total_s
+                    ),
+                    "swell_dir": item.swell_dir_graus,
+                    "vento_kt": item.vento_kt,
+                    "vento_kmh": item.vento_kmh,
+                    "vento_dir": item.vento_dir_graus,
                 }
         except Exception:
+            logger.exception("Falha ao carregar resumo de PrevisaoHoraria em api_picos")
             resumo_por_pico = {}
 
-        dados = []
-        for p in picos_lista:
-            res = resumo_por_pico.get(p.id) or {}
-            dados.append(
-                {
-                    "id": p.id,
-                    "slug": p.slug or "",
-                    "nome": p.nome,
-                    "ambiente": p.ambiente,
-                    "ambiente_display": p.get_ambiente_display(),
-                    "cidade_id": p.cidade_id or "",
-                    "cidade_nome": p.cidade.nome if p.cidade else "",
-                    "estado": (
-                        p.cidade.estado.sigla
-                        if (p.cidade and p.cidade.estado)
-                        else ""
-                    ),
-                    "onda_m": res.get("onda_m"),
-                    "periodo_s": res.get("periodo_s"),
-                    "swell_dir": res.get("swell_dir"),
-                    "vento_kt": res.get("vento_kt"),
-                    "vento_kmh": res.get("vento_kmh"),
-                    "vento_dir": res.get("vento_dir"),
-                }
-            )
-        cache.set(cache_key, dados, timeout=300)
+        dados = [
+            {
+                "id": p.id,
+                "slug": p.slug or "",
+                "nome": p.nome,
+                "ambiente": p.ambiente,
+                "ambiente_display": p.get_ambiente_display(),
+                "cidade_id": p.cidade_id or "",
+                "cidade_nome": p.cidade.nome if p.cidade else "",
+                "estado": (
+                    p.cidade.estado.sigla
+                    if (p.cidade and p.cidade.estado)
+                    else ""
+                ),
+                "onda_m": (res := resumo_por_pico.get(p.id) or {}).get("onda_m"),
+                "periodo_s": res.get("periodo_s"),
+                "swell_dir": res.get("swell_dir"),
+                "vento_kt": res.get("vento_kt"),
+                "vento_kmh": res.get("vento_kmh"),
+                "vento_dir": res.get("vento_dir"),
+            }
+            for p in picos_lista
+        ]
+        cache.set(cache_key, dados, timeout=180)
 
     return JsonResponse(
         {"picos": dados},
