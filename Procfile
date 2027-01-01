@@ -1,0 +1,1 @@
+web: gunicorn config.wsgi:application --workers 1 --timeout 60 --max-requests 200 --max-requests-jitter 50
