@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.http import HttpResponse
 from django.urls import include, path
+from django.views.decorators.cache import cache_control
 
 from monitor.sitemaps import CidadeSitemap, EstadoSitemap, PicoSitemap, StaticViewSitemap
 
@@ -12,6 +13,12 @@ sitemaps = {
     "picos": PicoSitemap,
 }
 
+BOTS_BLOQUEADOS = (
+    "tphotobot",
+    "RiverBot",
+    "SledBot",
+)
+
 
 def google_verification(request):
     return HttpResponse(
@@ -20,14 +27,25 @@ def google_verification(request):
     )
 
 
+@cache_control(public=True, max_age=3600)
 def robots_txt(request):
     lines = [
         "User-agent: *",
         "Allow: /",
         "Disallow: /admin/",
-        "Sitemap: https://swellnow.com.br/sitemap.xml",
+        "Disallow: /accounts/",
+        "",
     ]
-    return HttpResponse("\n".join(lines), content_type="text/plain")
+    for bot in BOTS_BLOQUEADOS:
+        lines.extend(
+            [
+                f"User-agent: {bot}",
+                "Disallow: /",
+                "",
+            ]
+        )
+    lines.append("Sitemap: https://swellnow.com.br/sitemap.xml")
+    return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
 
 
 urlpatterns = [
